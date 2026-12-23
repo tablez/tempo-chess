@@ -125,6 +125,7 @@ aside{gap:9px}#coach{order:-1}#review{order:-2}footer{justify-content:center}
 #played{font:600 14px/1.9 monospace;color:var(--mute);padding-top:5px}
 #steps{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 20px}
 #steps button{white-space:normal;text-align:left}
+#checkChapter{width:100%;color:var(--accent);margin-bottom:12px}
 .focusCell{outline:5px solid #eb8e20;outline-offset:-5px;z-index:4}
 #content details{padding:10px 0;border-bottom:1px solid var(--line)}
 #content summary{cursor:pointer;font-weight:bold}
@@ -145,3 +146,5 @@ aside{gap:9px}#coach{order:-1}#review{order:-2}footer{justify-content:center}
  .studying .cell i{font-size:clamp(10px,2.9cqw,13px);z-index:2}
  .studying .cell .piece{width:83%;height:83%}
 }
+
+#drills{color:var(--accent);width:100%;margin-top:10px} #steps{max-height:210px;overflow:auto}

@@ -11,7 +11,7 @@ $('gate').onsubmit=async e=>{
  let opts=null
  if(saved)try{opts=validate(saved)}catch{toast('上次的自动存档无法加载')}
  newGame(opts?.mode||'study',{...opts,paused:true,skip:true})
- if(read('inCourse',false))openCourse()
+ if(read('inCourse',false)){const id=drills.findIndex(d=>d.fen===read('drill',null));if(id>=0)enterDrill(id);else openCourse()}
  if(opts)toast('已恢复上次对局')
 }
 openings.forEach(([title],i)=>$('book').add(new Option(title,i)))

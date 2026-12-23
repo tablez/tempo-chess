@@ -18,7 +18,8 @@ async function scan(){
   let pick=todo.indexOf(Math.max(0,session.at-1))
   if(pick===-1)pick=todo.indexOf(session.at)
   const i=todo.splice(Math.max(0,pick),1)[0]
-  let r=await Engine.analyse(session.positions[i],full,moves.slice(0,i).map(uci).join(' '),valid)
+  const deep=typeof critical!=='undefined'&&critical[session.positions[i]]
+  let r=deep?snapshot(deep.choices,'Stockfish · 复核 '+deep.choices[0].depth,3):await Engine.analyse(session.positions[i],full,moves.slice(0,i).map(uci).join(' '),valid)
   if(!valid())return
   session.scores[i]=r
   for(let k of [i-1,i])if(k>=0&&session.scores[k]&&session.scores[k+1])session.labels[k]=verdict(session.scores[k],session.scores[k+1],moves[k])

@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),{Chess}=require('../chess')
 const ctx={Chess}
 vm.createContext(ctx)
-vm.runInContext(['lessons','course-data','lesson-board'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')+'\nthis.items=lessons;',ctx)
+vm.runInContext(['lessons','course-data','checkpoints','lesson-board'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n')+'\nthis.items=lessons.concat(tests);',ctx)
 let errors=0
 for(const [i,item] of ctx.items.entries()){
  try{

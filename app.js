@@ -69,7 +69,7 @@ function sync(){
  $('automatic').hidden=mode==='free'
  $('auto').checked=pref.auto;$('silent').checked=pref.silent
  $('plan').textContent=mode==='study'?openings[opening][1]:mode==='free'?'双方都由你走。可以还原一盘棋，随时切换到复盘或人机实战。':'点击棋子和目标格走棋。开启「赛后再分析」可以隐藏实时提示。'
- $('progress').hidden=mode!=='study'
+ $('progress').hidden=mode!=='study';$('drills').hidden=mode!=='study'||!drills.length
  $('progress').replaceChildren()
  if(mode==='study'){
   for(let i=0;i<lesson.length;i++){

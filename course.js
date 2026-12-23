@@ -1,7 +1,10 @@
 'use strict'
 let course=null,completed=new Set(read('completed',[])),returnView
+const passed=new Set(read('passed',[]))
+const curriculum=lessons.concat(tests)
+const testStart=ch=>lessons.length+ch*2
 function openCourse(index=read('lesson',0)){
- if(!lessons[index])index=0
+ if(!curriculum[index])index=0
  stop();epoch++
  if(!course){
   returnView=view
@@ -12,27 +15,32 @@ function openCourse(index=read('lesson',0)){
  $('app').classList.add('studying')
  $('coursePanel').hidden=$('lessonTools').hidden=false
  selected=null
- const item=lessons[index]
- course={item,index,game:makePosition(item),step:0,path:[],busy:false,done:false,help:false}
+ const item=curriculum[index],exam=index>=lessons.length
+ course={item,index,game:makePosition(item),step:0,path:[],busy:false,done:false,help:false,exam,assisted:false}
  view=item.view||'w'
  for(let el of $('tabs').children)el.classList.toggle('active',el.dataset.mode==='course')
  $('library').hidden=true
  $('chapterName').textContent='第 '+(item.ch+1)+' 章　'+chapters[item.ch][0]
- $('lessonTitle').textContent=String(index+1).padStart(2,'0')+'　'+item.title
+ $('lessonTitle').textContent=(exam?'测验 '+(index-testStart(item.ch)+1):String(index+1).padStart(2,'0'))+'　'+item.title
  $('lessonInfo').textContent=item.principle
  $('task').textContent=item.task
  $('reaction').textContent=$('played').textContent=''
  $('pass').hidden=true
  $('showMove').disabled=$('demo').disabled=false
- $('easier').disabled=!index;$('harder').disabled=index===lessons.length-1
+ $('easier').disabled=!index;$('harder').disabled=exam?index===curriculum.length-1:index===lessons.length-1
+ $('easier').textContent=exam?'回到本章':'‹ 上一课'
+ $('harder').textContent=exam?'下一题 ›':'下一课 ›'
  $('autosave').textContent='教程与棋局分开保存'
- write('inCourse',true);write('lesson',index)
+ write('inCourse',true);write('drill',null);write('lesson',index)
  updateSteps();lessonBoard()
 }
 function updateSteps(){
  let {index,item}=course
  $('stageName').textContent='本章课程'
  $('lessonCount').textContent='累计完成 '+completed.size+' / '+lessons.length
+ const first=testStart(item.ch)
+ $('checkChapter').textContent='本章测验　'+[first,first+1].filter(i=>passed.has(i)).length+' / 2　→'
+ $('checkChapter').onclick=()=>openCourse(passed.has(first)&&!passed.has(first+1)?first+1:first)
  $('steps').replaceChildren()
  lessons.forEach((l,i)=>{
   if(l.ch!==item.ch)return
@@ -103,8 +111,9 @@ function teach(s){
   const probe=new Chess(g.fen());probe.move(m)
   const otherMate=c.item.end==='mate'&&c.item.solution.length===1&&probe.in_checkmate()
   if(uci(m)!==goal&&!otherMate){
+   if(c.drill)return failLesson(drillFeedback(m))
    if(probe.in_stalemate())return failLesson('这会造成逼和。请找一着同时将军、又能封住所有出口的棋。')
-   return failLesson(m.san+' 合法，但这题练习的是指定目标。'+c.item.hint)
+  return failLesson(m.san+' 合法，但没有完成指定目标。'+(c.exam?'再试一次或查看提示。':c.item.hint))
   }
   selected=null;c.help=false
   const move=g.move(m);c.path.push(move);c.step++
@@ -126,13 +135,18 @@ function teach(s){
 function finishLesson(anim,alternate=false){
  const c=course
  c.done=true;selected=null;lessonBoard(anim)
- completed.add(c.index)
- const ok=write('completed',[...completed])
+ if(c.drill){$('task').textContent='✓　找到了首选';return finishDrill()}
+ const record=c.exam?passed:completed
+ if(!c.exam||!c.assisted)record.add(c.index)
+ const ok=write(c.exam?'passed':'completed',[...record])
  $('task').textContent='✓　练习完成'
  $('reaction').className=''
  $('reaction').textContent=(alternate?'你找到了另一种将死。对方没有合法的应将。':c.item.why)+(ok?'':' 此浏览器无法保存进度。')
  $('pass').hidden=false
- $('pass').textContent=c.index===lessons.length-1?'进入开局训练 →':'下一课　'+lessons[c.index+1].title+' →'
+ if(c.exam){
+  $('pass').textContent=c.assisted?'不看提示再试一次 →':c.index%2===0?'下一道测验 →':c.item.ch===7?'进入开局训练 →':'进入下一章 →'
+  if(c.assisted)$('reaction').textContent+=' 请再独立完成一次，计入测验进度。'
+ }else $('pass').textContent=c.index===lessons.length-1?'进入开局训练 →':'下一课　'+lessons[c.index+1].title+' →'
  $('showMove').disabled=true
  updateSteps()
 }
@@ -146,12 +160,13 @@ function courseMenu(){
   box.append(sum);box.open=ch===course.item.ch
   const p=document.createElement('p');p.className='note';p.textContent=desc;box.append(p)
   entries.forEach(i=>box.append(button((completed.has(i)?'✓ ':i+1+'  ')+lessons[i].title,()=>openCourse(i))))
+  for(let i of [testStart(ch),testStart(ch)+1])box.append(button((passed.has(i)?'✓ ':'')+'测验 '+(i%2+1),()=>openCourse(i)))
   root.append(box)
  }
 }
 function demonstration(){
  if(course.busy)return
- openCourse(course.index)
+ repeatLesson()
  const c=course
  c.busy=true
  $('showMove').disabled=true;$('demo').disabled=true
@@ -178,19 +193,26 @@ function demonstration(){
  play()
 }
 $('startCourse').onclick=()=>openCourse()
-$('lessonMenu').onclick=courseMenu
+$('lessonMenu').onclick=()=>course.drill?drillMenu():courseMenu()
 $('exitLesson').onclick=()=>closeCourse()
-$('easier').onclick=()=>openCourse(course.index-1)
-$('harder').onclick=()=>openCourse(course.index+1)
-$('replay').onclick=()=>openCourse(course.index)
+$('easier').onclick=()=>moveCourse(-1)
+$('harder').onclick=()=>moveCourse(1)
+$('replay').onclick=()=>repeatLesson()
 $('showMove').onclick=()=>{
  if(course.busy)return
- course.help=true;lessonBoard()
+ course.help=true;course.assisted=true;lessonBoard()
  $('reaction').className='';$('reaction').textContent=course.item.hint
 }
 $('demo').onclick=demonstration
 $('pass').onclick=()=>{
- if(course.demo)return openCourse(course.index)
+ if(course.demo)return repeatLesson()
+ if(course.drill)return course.assisted?repeatLesson():enterDrill((course.index+1)%drills.length)
+ if(course.exam){
+  if(course.assisted)return openCourse(course.index)
+  if(course.index%2===0)return openCourse(course.index+1)
+  if(course.item.ch===7)return newGame('study',{opening:0,color:'w'})
+  return openCourse(lessons.findIndex(l=>l.ch===course.item.ch+1))
+ }
  if(course.index+1<lessons.length)return openCourse(course.index+1)
  newGame('study',{opening:0,color:'w'})
 }

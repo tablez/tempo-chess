@@ -46,12 +46,24 @@ async function fetchParts(url,signal,notify){
      if(stopped)return
      const ctrl=new AbortController()
      controllers.add(ctrl)
-     const timer=setTimeout(()=>ctrl.abort(),32000*(retry+1))
+     let timer
+     const resetTimer=()=>{
+      clearTimeout(timer)
+      timer=setTimeout(()=>ctrl.abort(),45000*(retry+1))
+     }
+     resetTimer()
      try{
       let file=await fetch(href+(retry?'?retry='+retry:''),{signal:ctrl.signal})
       if(file.status===404){abort();throw Error('missing')}
       if(!file.ok)throw Error('HTTP '+file.status)
-      data=await file.blob()
+      const reader=file.body.getReader(),parts=[]
+      while(true){
+       const {done,value}=await reader.read()
+       if(done)break
+       resetTimer()
+       parts.push(value)
+      }
+      data=new Blob(parts)
       if(data.size!==size)throw Error('short chunk')
       try{await cache?.put(href,new Response(data))}catch{}
       break
