@@ -11,7 +11,7 @@
 <p id=plan></p><div id=coach><div class=row><b>逐步分析</b><small id=score></small></div><p id=feedback></p><p class=green id=tip></p><small id=pv></small></div>
 <button id=next onclick="advance()" class=active disabled>下一步 →</button>
 <hr><div class=row><b>棋谱</b><small id=count></small></div><p id=moves></p><button onclick="navigator.clipboard.writeText(g.pgn()).then(()=>this.textContent='已复制')">复制 PGN</button></aside></main>
-<footer>Stockfish 17.1 Lite · 本地计算　<a href="https://github.com/tablez/tempo-chess">源码与许可</a></footer></div>
+<footer><span id=engine>轻量引擎 · 正在加载 Stockfish</span> · 本地计算　<a href="https://github.com/tablez/tempo-chess">源码与许可</a></footer></div>
 <script src=chess.js></script><script>
 const $=id=>document.getElementById(id), lines=[
 ['意大利开局','快速出子，象瞄准 f7。用 c3 支持 d4。','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+'],
@@ -25,13 +25,25 @@ const $=id=>document.getElementById(id), lines=[
 ['苏格兰开局','尽早用 d4 打开中心，争取主动出子。','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6'],
 ['英格兰开局','用 c4 控制 d5，王翼象瞄准长斜线。','c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6']]
 lines.forEach(([name],i)=>$('book').add(new Option(name,i)))
+let ready=false
+function quick(){
+let val={p:100,n:320,b:330,r:500,q:900,k:0},c=new Chess(g.fen())
+function rank(){
+return c.moves({verbose:true}).map(m=>{
+let center=s=>7-Math.abs(s.charCodeAt(0)-100.5)-Math.abs(+s[1]-4.5)
+let v=(val[m.captured]||0)+(m.promotion?val[m.promotion]-100:0)+(m.san.includes('#')?100000:m.san.includes('+')?22:0)+(m.san.startsWith('O-O')?45:0)+(center(m.to)-center(m.from))*(m.piece=='k'?-6:7)
+return {san:m.san,v,u:m.from+m.to+(m.promotion||'')}
+}).sort((a,b)=>b.v-a.v)}
+let moves=rank()
+for(let m of moves){c.move(m.san);let reply=rank()[0];c.undo();m.v-=reply?.v||0;m.pv=m.san+(reply?' → '+reply.san:'')}
+results=moves.sort((a,b)=>b.v-a.v).slice(0,3);receive('bestmove fallback')}
 let g,color='w',lesson=true,line,sel,last,worker,busy,queue=false,results=[],before,ended=false
 $('gate').onsubmit=async e=>{e.preventDefault();let hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pw').value));if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!='124640bf2792a0cdce2c04e13326d67bf013bac6ce546616b04888e7c4e68631')return $('err').textContent='密码不正确';$('gate').remove();$('app').hidden=false;mode(true)}
 function mode(v){lesson=v;$('study').className=v?'active':'';$('play').className=v?'':'active';$('book').hidden=!v;$('level').hidden=v;reset()}
 function reset(){
 g=new Chess();let [,desc,s]=lines[$('book').value];line=s.split(' ');$('plan').textContent=lesson?desc:'先自己想一步，再看提示。走完后点击下一步，让电脑应手。'
 $('side').textContent=color=='w'?'执白 ⇄':'执黑 ⇄';$('me').textContent=color=='w'?'○ 我 · 白方':'● 我 · 黑方';$('op').textContent=(color=='w'?'● 黑方':'○ 白方')+(lesson?' · 示范棋谱':' · Stockfish')
-worker?.terminate();worker=new Worker('stockfish-17.1-lite-single-03e3232.js');worker.onerror=()=>$('statusText').textContent='引擎加载失败，请刷新';worker.onmessage=e=>receive(e.data);worker.postMessage('uci');worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');busy=false;analyse()}
+if(!worker){worker=new Worker('stockfish-17.1-lite-single-03e3232.js');worker.onerror=()=>{$('engine').textContent='轻量引擎 · 刷新重试 Stockfish';ready=false};worker.onmessage=e=>receive(e.data);worker.postMessage('uci');worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready')}analyse()}
 
 function render(){
 let board=$('board');board.replaceChildren();let legal=sel?g.moves({square:sel,verbose:true}).map(x=>x.to):[]
@@ -52,8 +64,10 @@ before=old;sel=null;last=g.history({verbose:true}).pop();render();results=[];end
 $('feedback').textContent=last?'刚走了 '+last.san:'点击棋子，再点击目标格。'
 if(ended){busy=false;$('statusText').textContent=g.in_checkmate()?(g.turn()==color?'你被将死':'你赢了'):'和棋';$('feedback').textContent+=' · '+$('statusText').textContent;return}
 $('statusText').textContent='计算中…';if(busy){queue=true;worker.postMessage('stop');return}
-busy=true;worker.postMessage('position fen '+g.fen());worker.postMessage('go depth 12 movetime 700')}
+busy=true;if(!ready){quick();return}worker.postMessage('position fen '+g.fen());worker.postMessage('go depth 12 movetime 700')}
 function receive(s){
+if(s=='readyok'){ready=true;$('engine').textContent='Stockfish 17.1 Lite';if(!busy&&!ended)analyse();return}
+
 let m=s.match(/multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)/)
 if(m){let t=new Chess(g.fen()),seq=m[4].trim().split(' ').slice(0,5),moves=seq.map(x=>t.move(moveObj(x))?.san);results[m[1]-1]={u:seq[0],san:moves[0],pv:moves.join(' → '),v:m[2]=='cp'?+m[3]:Math.sign(+m[3])*(100000-Math.abs(+m[3])),mate:m[2]=='mate'?+m[3]:0}}
 if(!s.startsWith('bestmove'))return
@@ -61,14 +75,14 @@ busy=false;if(queue){queue=false;analyse();return}
 let r=results[0],n=g.history().length,own=g.turn()==color
 if(!r){$('statusText').textContent='重新计算中';analyse(before);return}
 $('score').textContent=r.mate?(r.mate>0?'行棋方':'对方')+'可杀棋':'白方 '+(r.v*(g.turn()=='w'?1:-1)/100).toFixed(2)
-if(before){let loss=Math.max(0,before.v+r.v);$('feedback').textContent=last.san+' · '+(last.san==before.san?'引擎首选':(loss<40?'不错':loss<100?'略有损失':loss<200?'值得重算':'明显失误')+'，原局面首选 '+before.san+(loss<5000?'（约损失 '+(loss/100).toFixed(2)+' 兵）':''))}
+if(!ready)$('score').textContent='轻量 · 两步估算';if(before&&!ready){$('feedback').textContent=last.san+' · 轻量候选 '+before.san}else if(before&&before.mate!==undefined){let loss=Math.max(0,before.v+r.v);$('feedback').textContent=last.san+' · '+(last.san==before.san?'引擎首选':(loss<40?'不错':loss<100?'略有损失':loss<200?'值得重算':'明显失误')+'，原局面首选 '+before.san+(loss<5000?'（约损失 '+(loss/100).toFixed(2)+' 兵）':''))}
 let off=lesson&&last&&line[n-1]!=last.san
 ended=!!(off||lesson&&n>=line.length)
 $('statusText').textContent=off?'偏离主线':ended?'主线完成':own?'轮到你了':'等待应手'
 $('next').disabled=own&&!ended;$('next').textContent=off?'撤回再试':ended?'再练一次':lesson?'示范应手 →':'电脑应手 →'
 if(off)$('tip').textContent='本课练习 '+line[n-1]+'。偏离棋谱也可能是好棋。'
 else if(ended)$('tip').textContent='主线完成！换边试试。'
-else if(!own){hint();if(!n)advance()}
+else if(!own){hint();if(!n)setTimeout(()=>{if(!busy&&!g.history().length&&color=='b')advance()},100)}
 }
 function hint(){if(busy||ended)return;let r=results[0],t=new Chess(g.fen()),m=t.move(moveObj(r.u))
 $('tip').textContent=(lesson?'主线 '+line[g.history().length]+' · ':'')+'引擎 '+r.san+'（'+m.from+' → '+m.to+'）'
