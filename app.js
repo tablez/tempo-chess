@@ -261,11 +261,15 @@ function hint(){
   $('variants').append(button(path.slice(0,5).map(m=>m.san).join(' → '),()=>arrow(path[0],view)))
  }
 }
+let lastEngine=''
 function engineStatus(){
- $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪'+(Engine.cached?' · 本机缓存':''):Engine.broken?'引擎下载失败 · 重试 ↻':'Stockfish 下载 '+Engine.progress+'% · 预计算与轻量分析可用'
- if(Engine.ready&&!course){
+ const kind=Engine.ready?'17.1':Engine.fast?'10':''
+ $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪'+(Engine.cached?' · 本机缓存':''):(Engine.fast?'● Stockfish 10 · ':'')+(Engine.broken?'下载失败 · 重试 ↻':'Stockfish 17.1 下载 '+Engine.progress+'%')
+ if(kind===lastEngine)return
+ lastEngine=kind
+ if(kind&&!course){
   if(rev)scan()
-  else if(current?.grade===0)renderTurn()
+  else if(current?.grade===0||Engine.ready&&current?.source.startsWith('Stockfish 10 '))renderTurn()
  }
 }
 function lossText(v){return v.loss>=10&&v.loss<5000?'（约 −'+(v.loss/100).toFixed(2)+' 兵）':''}

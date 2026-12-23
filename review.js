@@ -13,7 +13,7 @@ async function scan(){
  const session=rev,id=++session.serial
  const full=$('quality').selectedIndex===1
  const valid=()=>rev===session&&id===session.serial
- const todo=Array.from(session.positions.keys()).filter(i=>!session.scores[i]||session.scores[i].grade<(Engine.ready?(full?2:1):0))
+ const todo=Array.from(session.positions.keys()).filter(i=>!session.scores[i]||session.scores[i].grade<(Engine.ready||Engine.fast?(full?2:1):0)||Engine.ready&&session.scores[i].source.startsWith('Stockfish 10 '))
  while(valid()&&todo.length){
   let pick=todo.indexOf(Math.max(0,session.at-1))
   if(pick===-1)pick=todo.indexOf(session.at)
