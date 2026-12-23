@@ -165,7 +165,7 @@ $('quality').onchange=()=>scan()
 $('leave').onclick=()=>{stop();rev=branch=null;previous=null;paused=true;renderTurn()}
 $('reviewGame').onclick=()=>review(1)
 document.addEventListener('keydown',e=>{
- if(!rev||$('modal').open||e.target.tagName==='SELECT')return
+ if(course||!rev||$('modal').open||e.target.tagName==='SELECT')return
  if(e.key==='Escape'&&branch)seek(rev.at)
  if(['ArrowRight','ArrowLeft'].includes(e.key)){
   e.preventDefault()

@@ -115,3 +115,33 @@ aside{gap:9px}#coach{order:-1}#review{order:-2}footer{justify-content:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sample .piece{position:static;display:block}.record{margin-bottom:9px} #content .sample{align-items:center}.swatches label{font-size:13px} #pieces{grid-template-columns:repeat(2,1fr)}
 .reviewExtras{margin-top:7px}.reviewExtras button{background:transparent;color:var(--accent);padding:5px 9px}table{font-size:14px;text-align:center;border-collapse:collapse}td,th{padding:9px 1px;border-bottom:1px solid var(--line)}
+#startCourse{width:100%;padding:10px;margin-bottom:14px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent)}
+.studying aside>section:not(#coursePanel),.studying #lessonTools+.tools{display:none}
+#coursePanel{display:grid;gap:14px}
+#lessonTitle{font-size:24px;margin:14px 0}
+#exercise{background:var(--soft);padding:15px;margin-top:16px;border-radius:12px;border-left:3px solid var(--accent)}
+#task{color:var(--accent)}
+#reaction:not(:empty){font-size:14px;margin-top:8px}
+#played{font:600 14px/1.9 monospace;color:var(--mute);padding-top:5px}
+#steps{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 20px}
+#steps button{white-space:normal;text-align:left}
+.focusCell{outline:5px solid #eb8e20;outline-offset:-5px;z-index:4}
+#content details{padding:10px 0;border-bottom:1px solid var(--line)}
+#content summary{cursor:pointer;font-weight:bold}
+#content details button{margin:6px 5px 0 0}
+@media(min-width:811px) and (max-width:1070px){nav button{font-size:13px;padding:7px 10px}.actions button{padding:7px 8px}}
+@media(max-width:810px){
+ .studying .player{min-height:30px}
+ #coursePanel{gap:8px}
+ #lessonTitle{font-size:18px;margin:6px 0}
+ #lessonInfo,#exercise{font-size:14px;line-height:1.6}
+ #exercise{margin-top:10px;padding:10px}
+}
+@media(max-width:399px){nav button{font-size:12px;letter-spacing:-.04em}nav{gap:1px}.actions button{padding:7px}.brand{font-size:25px}}
+.cell i{font-size:clamp(10px,1.95cqw,14px);opacity:.93}
+#toast{pointer-events:none}
+.studying #toast{display:none}
+@media(max-width:810px){
+ .studying .cell i{font-size:clamp(10px,2.9cqw,13px);z-index:2}
+ .studying .cell .piece{width:83%;height:83%}
+}

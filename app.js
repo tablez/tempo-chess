@@ -9,7 +9,7 @@ const uci=m=>m.from+m.to+(m.promotion||'')
 const notation=(i,s)=>Math.floor(i/2+1)+(i%2?'... ':'. ')+s
 const sanAt=i=>notation(i,moves[i].san)
 const ownTurn=()=>mode==='free'||game.turn()===color
-const shown=()=>branch?.game||rev?.game||game
+const shown=()=>course?.game||branch?.game||rev?.game||game
 const offset=()=>rev?rev.at:moves.length
 const isOff=()=>mode==='study'&&moves.length&&moves.at(-1).san!==lesson[moves.length-1]
 const complete=()=>mode==='study'&&moves.length>=lesson.length&&!isOff()
@@ -57,6 +57,8 @@ function getLesson(index,variationId){
  return sequence
 }
 function sync(){
+ $('startCourse').hidden=mode!=='study'||!!moves.length
+ $('startCourse').textContent=completed.size?'新手教程 · 已完成 '+completed.size+' / '+lessons.length+' 课 →':'第一次下棋？从新手教程开始 →'
  for(let el of $('tabs').children)el.classList.toggle('active',el.dataset.mode===(rev?'review':mode))
  $('setup').hidden=!!rev;$('review').hidden=!rev;$('reviewGame').hidden=!!rev
  $('modeName').textContent=modes[mode]
@@ -84,6 +86,7 @@ function sync(){
  $('history').querySelector('#count').textContent='棋谱　'+offset()+' / '+(mode==='study'&&!rev?lesson.length:moves.length)+' 步'
 }
 function draw(anim,reverse){
+ if(course)return lessonBoard(anim)
  let g=shown(),last=branch?.path.at(-1)||moves[offset()-1]
  drawBoard(g,view,selected,last,anim,reverse)
  arrow(null,view)
@@ -121,6 +124,7 @@ function refresh(anim,reverse){
  sync();draw(anim,reverse);historyPanel()
 }
 function newGame(nextMode=mode,opts={}){
+ if(course)closeCourse(false)
  stop();epoch++
  if(moves.length&&!opts.skip)archive(false)
  mode=nextMode;color=opts.color||color;view=color
@@ -134,6 +138,7 @@ function newGame(nextMode=mode,opts={}){
  else autosave()
 }
 function enterMove(s){
+ if(course)return teach(s)
  if(rev&&!branch||branch?.locked)return
  const b=branch?.game||game
  if(!branch&&(game.game_over()||!ownTurn()||complete()||isOff()))return
@@ -258,7 +263,7 @@ function hint(){
 }
 function engineStatus(){
  $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪'+(Engine.cached?' · 本机缓存':''):Engine.broken?'引擎下载失败 · 重试 ↻':'Stockfish 下载 '+Engine.progress+'% · 预计算与轻量分析可用'
- if(Engine.ready){
+ if(Engine.ready&&!course){
   if(rev)scan()
   else if(current?.grade===0)renderTurn()
  }

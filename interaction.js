@@ -9,7 +9,8 @@ function clearDrag(){
 }
 const boardRoot=$('board')
 boardRoot.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||$('modal').open||rev&&!branch||branch?.locked||!branch&&(!ownTurn()||complete()||isOff()))return
+ if(!e.isPrimary||e.button!==0||$('modal').open)return
+ if(course?(course.busy||course.done||course.item.solution[0].length===2):(rev&&!branch||branch?.locked||!branch&&(!ownTurn()||complete()||isOff())))return
  const el=e.target.closest('.cell'),s=el?.dataset.s,g=shown()
  if(!el||!s||g.get(s)?.color!==g.turn()||g.game_over())return
  const source=el.querySelector('.piece')

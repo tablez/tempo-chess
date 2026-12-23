@@ -11,6 +11,7 @@ $('gate').onsubmit=async e=>{
  let opts=null
  if(saved)try{opts=validate(saved)}catch{toast('上次的自动存档无法加载')}
  newGame(opts?.mode||'study',{...opts,paused:true,skip:true})
+ if(read('inCourse',false))openCourse()
  if(opts)toast('已恢复上次对局')
 }
 openings.forEach(([title],i)=>$('book').add(new Option(title,i)))
@@ -18,6 +19,8 @@ $('board').onclick=e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(s)ente
 $('tabs').onclick=e=>{
  let m=e.target.dataset.mode
  if(!m)return
+ if(m==='course')return course?courseMenu():openCourse()
+ if(course)closeCourse()
  if(m==='review'){if(!rev)review(1);return}
  if(m===mode){if(rev)$('leave').click();return}
  newGame(m)

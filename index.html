@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tempo · 国际象棋训练室</title>
 <link rel="icon" href="wN.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?rev=course1">
 </head>
 <body>
 <div id="entrance">
@@ -27,7 +27,7 @@
 <div id="app" hidden>
 <header>
 <div class="brand"><img src="wN.svg" alt="">Tempo</div>
-<nav id="tabs"><button data-mode="study">开局训练</button><button data-mode="play">人机实战</button><button data-mode="free">自由摆演</button><button data-mode="review">AI 复盘</button></nav>
+<nav id="tabs"><button data-mode="course">新手教程</button><button data-mode="study">开局训练</button><button data-mode="play">人机实战</button><button data-mode="free">自由摆演</button><button data-mode="review">AI 复盘</button></nav>
 <div class="actions">
 <button id="library" title="对局存档"><span data-icon="folder"></span>棋库</button>
 <button id="personalize"><span data-icon="sun"></span>外观</button>
@@ -39,6 +39,9 @@
 <div class="player" id="north"></div>
 <div id="surface"><div id="board"></div><svg id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
 <div class="player" id="south"></div>
+<div id="lessonTools" class="tools" hidden>
+<button id="lessonMenu">课程目录</button><button id="replay">重练</button><button id="showMove">提示</button><button id="demo">看示范</button>
+</div>
 <div class="tools">
 <button id="rotate" title="翻转棋盘"><span data-icon="flip"></span>翻转</button>
 <button id="undo"><span data-icon="undo"></span>悔棋</button>
@@ -48,7 +51,22 @@
 </div>
 </section>
 <aside>
+<section id="coursePanel" hidden>
+<div class="panel">
+<div class="split"><small id="chapterName"></small><button id="exitLesson">返回棋局</button></div>
+<h2 id="lessonTitle"></h2>
+<p id="lessonInfo"></p>
+<div id="exercise"><b id="task"></b><p id="reaction" aria-live="polite"></p><div id="played"></div></div>
+<button id="pass" class="primary"></button>
+</div>
+<div class="panel">
+<div class="split"><b id="stageName"></b><small id="lessonCount"></small></div>
+<div id="steps"></div>
+<div class="split"><button id="easier">‹ 上一课</button><button id="terms">术语速查</button><button id="harder">下一课 ›</button></div>
+</div>
+</section>
 <section class="panel" id="setup">
+<button id="startCourse">第一次下棋？从新手教程开始 →</button>
 <div class="split"><small id="modeName"></small><button id="side"></button></div>
 <select id="book" aria-label="选择开局"></select>
 <select id="level" aria-label="实战难度"><option>入门 · 偶尔随机应手</option><option>进阶 · 多种候选</option><option>挑战 · 最优应手</option></select>
@@ -86,12 +104,17 @@
 </div>
 <dialog id="modal"><div class="split"><h2 id="heading"></h2><button id="close" aria-label="关闭">✕</button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="chess.js"></script>
-<script src="openings.js"></script>
-<script src="theory.js"></script>
-<script src="extensions.js"></script><script src="engine.js"></script>
-<script src="look.js"></script>
-<script src="app.js"></script>
-<script src="interaction.js"></script>
-<script src="coach.js"></script>
-<script src="review.js"></script><script src="library.js"></script><script src="report.js"></script><script src="main.js"></script></body></html>
+<script src="chess.js?rev=course1"></script>
+<script src="openings.js?rev=course1"></script>
+<script src="theory.js?rev=course1"></script>
+<script src="extensions.js?rev=course1"></script><script src="engine.js?rev=course1"></script>
+<script src="look.js?rev=course1"></script>
+<script src="lessons.js?rev=course1"></script>
+<script src="course-data.js?rev=course1"></script>
+<script src="lesson-board.js?rev=course1"></script>
+<script src="app.js?rev=course1"></script>
+<script src="course.js?rev=course1"></script>
+<script src="interaction.js?rev=course1"></script>
+<script src="coach.js?rev=course1"></script>
+<script src="review.js?rev=course1"></script><script src="library.js?rev=course1"></script><script src="report.js?rev=course1"></script><script src="main.js?rev=course1"></script></body></html>
+
