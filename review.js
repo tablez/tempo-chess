@@ -72,11 +72,15 @@ function describe(){
  $('statusText').textContent=i?sanAt(k)+' · '+(rev.labels[k]?.text||'分析中'):'初始局面'
  if(!pre||!post){$('feedback').textContent='正在计算这一步前后的局面…';return}
  const list=pre.choices,fen=rev.positions[k],seq=variation(fen,list[0].pv)
+ const detail=i?explainVerdict(k,rev):null
  if(i){
-  $('feedback').textContent=explainVerdict(k,rev).after
+  $('feedback').textContent=detail.after
+  $('compare').hidden=false
+  $('change').textContent=evaluation(pre.cp,actual.color)+' → '+evaluation(post.cp,opponent(actual.color))
+  $('showBefore').textContent='对比走法'
   if(post.source!=='终局'&&rev.game.game_over())$('feedback').textContent+=' '+reason(rev.game)+'。'
  }
- $('advice').textContent=(i?explainVerdict(k,rev).better:'推荐 '+seq[0].san+'。'+idea(fen,seq[0],seq,k))+' 点击下方路线推演。'
+ $('advice').textContent=(i?detail.better:'推荐 '+seq[0].san+'。'+idea(fen,seq[0],seq,k))+' 点击下方路线推演。'
  $('engine').textContent=pre.source
  for(let [j,c] of list.entries()){
   const path=variation(fen,c.pv)
@@ -94,9 +98,10 @@ function beginLine(base,line=[]){
  branchLine()
 }
 function branchLine(anim,reverse=false){
- let b=branch,i=b.path.length,m=b.path.at(-1),next=b.custom?null:b.line[i]
+ let b=branch,i=b.path.length,m=b.path.at(-1),next=b.custom||b.game.game_over()?null:b.line[i]
  selected=null;draw(anim,reverse)
  emptyCoach();$('navLine').hidden=false
+ $('saveLine').hidden=!i
  $('lineBack').disabled=!i
  $('lineNext').disabled=$('linePlay').disabled=!next
  $('statusText').textContent=b.custom?'自由试走 · '+i+' 步':'候选推演 · '+i+' / '+b.line.length
@@ -138,11 +143,50 @@ function togglePlayback(line){
    seek(rev.at+1,true)
    if(rev.at===moves.length)stop()
   }
- },Math.max(1150,pref.duration+600))
+ },Math.max(+$('pace').value,pref.duration+180))
+}
+$('pace').value=String(pref.pace||1350)
+$('pace').onchange=()=>{pref.pace=+$('pace').value;write('settings',pref);if(playTimer){const line=$('linePlay').textContent==='暂停';stop();togglePlayback(line)}}
+$('showBefore').onclick=()=>{
+ const k=rev.at-1
+ if(k<0||!rev.scores[k])return
+ if(branch)return seek(rev.at)
+ stop()
+ const m=moves[k],pre=rev.scores[k],best=variation(rev.positions[k],pre.choices[0].pv)[0]
+ branch={base:k,game:construct(k),path:[],locked:true,compare:true,custom:true,line:[]}
+ draw()
+ $('showBefore').textContent='返回实战'
+ const same=m.san===best.san
+ $('feedback').textContent=same?'实战与推荐一致 · '+m.san:'橙色为实战 '+m.san+'，蓝色为推荐 '+best.san+'。'
+ $('statusText').textContent='走棋前 · '+sideName(m.color)+'行棋'
+ displayScore(pre,m.color)
+ compareArrows()
+}
+function compareArrows(){
+ let k=rev.at-1,m=moves[k],best=variation(rev.positions[k],rev.scores[k].choices[0].pv)[0]
+ arrow(m,view)
+ if(m.san!==best.san){
+  let original=$('arrows').firstElementChild
+  arrow(best,view)
+  $('arrows').firstElementChild.setAttribute('fill','#246cf2')
+  $('arrows').prepend(original)
+ }
+}
+$('saveLine').onclick=()=>{
+ if(!branch?.path.length)return
+ stop()
+ const n=branch.base
+ const alt={...snapshotGame(),title:'推演 · '+notation(n,branch.path[0].san),mode:'free',route:-1,
+  moves:moves.slice(0,n).concat(branch.path).map(m=>m.san),result:result(branch.game),
+  notes:Object.fromEntries(Object.entries(notes).filter(([k])=>+k<=n))}
+ if(shelf.some(x=>x.moves.join(' ')===alt.moves.join(' ')&&x.mode==='free'&&x.color===alt.color))return toast('棋库里已有这条路线')
+ let updated=[alt,...shelf]
+ if(write('games',updated)){shelf=updated;toast('推演已另存，原棋局保持不变')}
+ else toast('本机存储空间不足')
 }
 function resumeFrom(n){
  const sans=moves.slice(0,n).map(m=>m.san)
- newGame('play',{moves:sans,color:n%2?'b':'w'})
+ newGame('play',{moves:sans,color:n%2?'b':'w',notes:Object.fromEntries(Object.entries(notes).filter(([k])=>+k<=n))})
 }
 $('start').onclick=()=>seek(0)
 $('end').onclick=()=>seek(moves.length)

@@ -96,12 +96,18 @@ const Engine=(()=>{
   if(s==='readyok'){clearTimeout(boot);release();broken=false;ready=true;memo.clear();if(!current?.old)dropFast();else tell();return}
   if(!current)return
   const m=s.match(/depth (\d+).*multipv (\d+) score (cp|mate) (-?\d+).* pv (.+)/)
-  if(m)current.options[m[2]-1]={depth:+m[1],cp:m[3]==='cp'?+m[4]:Math.sign(+m[4])*(100000-Math.abs(+m[4])),pv:m[5].trim().split(' ').slice(0,12)}
+  if(m){
+   const depth=+m[1],place=+m[2]-1
+   current.options[depth]??=[]
+   current.options[depth][place]={depth,cp:m[3]==='cp'?+m[4]:Math.sign(+m[4])*(100000-Math.abs(+m[4])),pv:m[5].trim().split(' ').slice(0,12)}
+  }
   if(!s.startsWith('bestmove'))return
   clearTimeout(watch)
   const task=current;current=null
   if(task.old&&ready){dropFast();return task.finish(quick(task.fen))}
-  let list=task.options.filter(Boolean)
+  const depths=task.options.filter(row=>row?.[0])
+  const widest=depths.reduce((n,row)=>Math.max(n,row.filter(Boolean).length),0)
+  let list=(depths.filter(row=>row.filter(Boolean).length===widest).at(-1)||[]).filter(Boolean)
   if(!list.length)return task.finish(quick(task.fen))
   const r=snapshot(list,'Stockfish '+(task.old?'10':'17.1')+' · 深度 '+list[0].depth,task.grade)
   if(memo.size>900)memo.delete(memo.keys().next().value)

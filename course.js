@@ -111,6 +111,7 @@ function teach(s){
   const probe=new Chess(g.fen());probe.move(m)
   const otherMate=c.item.end==='mate'&&c.item.solution.length===1&&probe.in_checkmate()
   if(uci(m)!==goal&&!otherMate){
+   selected=null;lessonBoard()
    if(c.drill)return failLesson(drillFeedback(m))
    if(probe.in_stalemate())return failLesson('这会造成逼和。请找一着同时将军、又能封住所有出口的棋。')
   return failLesson(m.san+' 合法，但没有完成指定目标。'+(c.exam?'再试一次或查看提示。':c.item.hint))
@@ -153,6 +154,7 @@ function finishLesson(anim,alternate=false){
 function courseMenu(){
  modal('新手教程 · '+completed.size+' / '+lessons.length)
  const root=$('content')
+ root.append(button('查看进度与备份',trainingStats))
  for(let [ch,[name,desc]] of chapters.entries()){
   let box=document.createElement('details'),sum=document.createElement('summary')
   let entries=lessons.map((l,i)=>l.ch===ch?i:-1).filter(i=>i>=0)

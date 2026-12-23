@@ -1,6 +1,49 @@
-# Tempo
-Run with a static HTTP server. Client-side lock only.
-Stockfish.js 17.1.0 lite single, GPLv3 (Copying.txt), exact source and build scripts https://registry.npmjs.org/stockfish/-/stockfish-17.1.0.tgz
-chess.js 0.10.3 BSD (chess-LICENSE)
-Cburnett by Colin M.L. Burnett via https://github.com/lichess-org/lila/tree/master/public/piece/cburnett CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
-Stockfish.js 10.0.2 GPLv3 (Copying.txt), source package https://registry.npmjs.org/stockfish/-/stockfish-10.0.2.tgz
+# Tempo · 国际象棋训练室
+
+[打开训练室](https://tablez.github.io/tempo-chess/)
+
+## 从哪里开始
+
+- 第一次接触国际象棋，选择「新手教程」。先看题目再点棋子。可以点击起点和终点，也可以直接拖动。需要帮助时点「提示」或「看示范」。
+- 每章有两道测验。使用提示后，再独立答对一次会计入完成进度。
+- 进入「开局训练」选择主线。偏离示范并不一定是坏棋。主线完成后，可以选择中局推演或直接开始实战。
+- 「关键一步」提供两轮搜索均选为首选、再次评估领先次选至少约 0.70 兵或存在杀棋差异的局面。选择推演按钮可以查看来路与应对。
+- 「人机实战」可选择自动应手和赛后分析。「自由摆演」允许自己走双方的棋子。点击走法进入复盘。
+- 「AI 复盘」支持左右方向键、可调速回放、局势曲线、走法对比、推演、自己试走、另存推演、错题训练和逐步笔记。
+
+## 怎么读复盘
+
+评分以白方视角表示，正值对白方有利，负值对黑方有利。趋势图上方为白方占优。对比走法中，橙色是实战，蓝色是推荐。点击候选路线后可逐步走，也可以自行落子改变路线。点击「回到原局」即可恢复。
+
+程序在浏览器内运行 Stockfish。开局和部分中局使用预计算分析。首次使用时先尝试启动 Stockfish 10，同时分段加载 Stockfish 17.1 Lite。加载完成后对轻量或旧版分析进行更新。若引擎不可用，未预计算局面会显示两步估算，且不进入正式失误统计。评分和走法取决于搜索深度。教学文字来自局面规则和引擎路线，未接入外部语言模型。
+
+教学引擎会自动判定三次局面重复及五十回合和棋。没有计时裁判。开局和中局路线为教学示例，并非只有唯一正确着法。
+
+## 保存与换设备
+
+- 进行中的棋局、已保存棋局、课堂进度和外观偏好放在当前浏览器的本地存储。更换浏览器、设备或域名时不会自动同步。清除网站数据之前请导出备份。
+- 点击「保存」写入棋库。棋库可导出当前局、任意单局或所有已保存对局。JSON 包含棋谱、执棋颜色、模式和笔记。相同模式、执棋方和走法的棋局合并为一条记录。PGN 用于交换棋谱，笔记请使用 JSON。
+- 点击「复盘 JSON」另存含评估、中文分析和候选线的记录。重新导入时使用其中的实战棋谱和笔记，按当前引擎重新计算。
+- 通过「学习进度」单独导出进度，换设备后选择「合并进度 JSON」。不会清除本机已完成项目。
+- 导入仅支持从标准初始局面开始的单局 PGN 或 Tempo JSON。每盘最多 600 步。单批最多 200 盘、6,000 步、2 MB。最小可导入示例为 {"moves":["e4","e5","Nf3","Nc6"]}。
+- GitHub Pages 是公开静态托管。前端密码锁只能遮挡界面，不提供服务器身份验证，也不会加密本地存档。请勿在笔记中保存敏感信息。
+
+## 本地运行与校验
+
+在仓库目录运行以下命令，浏览器打开 http://127.0.0.1:8154/ 。
+
+    python -m http.server 8154 --bind 127.0.0.1
+
+以下检查使用 Node.js，无需安装额外的 npm 包。
+
+    node tools/course-check.cjs
+    node tools/validate.cjs
+    node tools/selftest.cjs
+
+课程和训练数据随页面提供，正常使用无需重新生成。维护者如需重算，请在工作副本中使用 tools 目录的脚本。生成全库需要较长的本地计算时间。
+
+## 许可
+
+- Stockfish.js 17.1 Lite single 与 Stockfish.js 10 按 GPLv3 分发，详见 [Copying.txt](Copying.txt)。[17.1.0 源码与构建文件](https://registry.npmjs.org/stockfish/-/stockfish-17.1.0.tgz) 和 [10.0.2 源码与构建文件](https://registry.npmjs.org/stockfish/-/stockfish-10.0.2.tgz)。分段文件由 tools/package-engine.cjs 压缩拆分，合并后得到原版引擎。
+- chess.js 0.10.3 使用 BSD 许可，见 [chess-LICENSE](chess-LICENSE)。
+- 经典棋子来自 Colin M. L. Burnett 的 [Cburnett](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett)，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 分发。

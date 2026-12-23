@@ -87,7 +87,7 @@ function sync(){
 }
 function draw(anim,reverse){
  if(course)return lessonBoard(anim)
- let g=shown(),last=branch?.path.at(-1)||moves[offset()-1]
+ let g=shown(),last=branch?(branch.path.at(-1)||moves[branch.base-1]):moves[offset()-1]
  drawBoard(g,view,selected,last,anim,reverse)
  arrow(null,view)
  for(let id of ['north','south']){
@@ -102,6 +102,7 @@ function draw(anim,reverse){
  }
 }
 function historyPanel(){
+ showNote()
  let root=$('moves'),prevScroll=root.scrollTop
  root.replaceChildren()
  if(!moves.length){root.textContent='等待第一步';root.style.display='block';return}
@@ -111,6 +112,7 @@ function historyPanel(){
   let b=button(m.san,()=>rev?seek(i+1):review(i+1))
   b.className=(i+1===offset()?'active ':'')+(rev?.labels[i]?.cls||'')
   b.title=sanAt(i)+(rev?.labels[i]?' · '+rev.labels[i].text:'')
+  if(notes[i+1]){b.title+=' · '+notes[i+1];b.classList.add('noted')}
   root.append(b)
  })
  root.scrollTop=prevScroll
@@ -131,6 +133,7 @@ function newGame(nextMode=mode,opts={}){
  opening=opts.opening??opening;level=opts.level??level;route=opts.route??-1
  lesson=getLesson(opening,route)
  game=new Chess();moves=[];rev=branch=selected=current=previous=null
+ notes={...opts.notes};gameTitle=opts.title||''
  if(opts.moves)for(let san of opts.moves)moves.push(game.move(san))
  paused=!!opts.paused
  renderTurn()
@@ -163,12 +166,14 @@ function enterMove(s){
 function playMove(m){
  previous=current;current=null;paused=false;moves.push(m)
  autosave();renderTurn(m)
+ if(complete())trackOpening()
  if(game.game_over()||complete())archive(false)
 }
 function undo(){
  if(rev||$('undo').disabled)return
  let anim=game.undo();moves.pop()
  if(!ownTurn()){game.undo();moves.pop();anim=null}
+ for(let index of Object.keys(notes))if(+index>moves.length)delete notes[index]
  paused=true;previous=current=null;autosave();renderTurn(anim,true)
 }
 function random(a){return a[Math.floor(Math.random()*a.length)]}
@@ -185,6 +190,7 @@ function displayScore(r,turn,hide=false){
  $('meter').style.width=(hide||!r?50:50+49*Math.tanh((turn==='w'?r.cp:-r.cp)/440))+'%'
 }
 function emptyCoach(){
+ $('compare').hidden=$('saveLine').hidden=true
  $('advice').textContent=$('feedback').textContent=''
  $('variants').replaceChildren();$('navLine').hidden=true;$('next').hidden=true
 }

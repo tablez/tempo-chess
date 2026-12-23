@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tempo · 国际象棋训练室</title>
 <link rel="icon" href="wN.svg">
-<link rel="stylesheet" href="style.css?rev=lab1">
+<link rel="stylesheet" href="style.css?rev=lab2">
 </head>
 <body>
 <div id="entrance">
@@ -78,6 +78,7 @@
 <div class="split"><b>整盘复盘</b><select id="quality" aria-label="复盘深度"><option>快速</option><option>精细</option></select><button id="leave">返回对局</button></div>
 <div id="summary" aria-live="polite"></div>
 <div id="plot"></div>
+<div id="legend" class="split"><span>上方白优 · 下方黑优</span><label>回放速度 <select id="pace"><option value="2400">慢速</option><option value="1350" selected>标准</option><option value="760">快速</option></select></label></div>
 <div class="split" id="transport">
 <button id="start" title="开头">|‹</button><button id="prev" title="上一步（←）">‹</button><button id="run">播放</button><button id="forward" title="下一步（→）">›</button><button id="end" title="结尾">›|</button>
 </div>
@@ -89,31 +90,34 @@
 <div class="meter"><div id="meter"></div></div>
 <h2 id="statusText"></h2>
 <p id="feedback" aria-live="polite"></p>
+<div class="split" id="compare" hidden><button id="showBefore">对比走法</button><small id="change"></small></div>
 <div id="advice"></div>
 <div id="variants"></div>
 <div class="split" id="navLine" hidden><button id="lineBack">‹</button><button id="linePlay">播放推演</button><button id="lineNext">›</button><button id="lineExit">回到原局</button></div>
+<button id="saveLine" hidden>另存推演为新棋局</button>
 <button id="next" class="primary"></button>
 </section>
 <section class="panel" id="history">
-<div class="split"><small id="count"></small><button id="reviewGame">逐步复盘 ↗</button></div>
+<div class="split"><small id="count"></small><button id="memoButton">写笔记</button><button id="reviewGame">逐步复盘 ↗</button></div>
+<p id="memoText" hidden></p>
 <div id="moves"></div>
 </section>
 </aside>
 </main>
-<footer><button id="engineInfo"></button><span id="autosave"></span><a href="https://github.com/tablez/tempo-chess">源码与许可 ↗</a></footer>
+<footer><button id="engineInfo"></button><button id="growth">学习进度 ↗</button><span id="autosave"></span><a href="https://github.com/tablez/tempo-chess">源码与许可 ↗</a></footer>
 </div>
 <dialog id="modal"><div class="split"><h2 id="heading"></h2><button id="close" aria-label="关闭">✕</button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="chess.js?rev=lab1"></script>
-<script src="openings.js?rev=lab1"></script>
-<script src="theory.js?rev=lab1"></script>
-<script src="extensions.js?rev=lab1"></script><script src="download.js?rev=lab1"></script><script src="engine.js?rev=lab1"></script>
-<script src="look.js?rev=lab1"></script>
-<script src="lessons.js?rev=lab1"></script>
-<script src="course-data.js?rev=lab1"></script>
-<script src="checkpoints.js?rev=lab1"></script><script src="lesson-board.js?rev=lab1"></script>
-<script src="app.js?rev=lab1"></script>
-<script src="course.js?rev=lab1"></script>
-<script src="interaction.js?rev=lab1"></script>
-<script src="coach.js?rev=lab1"></script>
-<script src="critical.js?rev=lab1"></script><script src="drills.js?rev=lab1"></script><script src="review.js?rev=lab1"></script><script src="library.js?rev=lab1"></script><script src="report.js?rev=lab1"></script><script src="main.js?rev=lab1"></script></body></html>
+<script src="chess.js?rev=lab2"></script>
+<script src="openings.js?rev=lab2"></script>
+<script src="theory.js?rev=lab2"></script>
+<script src="extensions.js?rev=lab2"></script><script src="download.js?rev=lab2"></script><script src="engine.js?rev=lab2"></script>
+<script src="look.js?rev=lab2"></script>
+<script src="lessons.js?rev=lab2"></script>
+<script src="course-data.js?rev=lab2"></script>
+<script src="checkpoints.js?rev=lab2"></script><script src="lesson-board.js?rev=lab2"></script>
+<script src="app.js?rev=lab2"></script>
+<script src="course.js?rev=lab2"></script>
+<script src="interaction.js?rev=lab2"></script>
+<script src="coach.js?rev=lab2"></script>
+<script src="critical.js?rev=lab2"></script><script src="drills.js?rev=lab2"></script><script src="review.js?rev=lab2"></script><script src="library.js?rev=lab2"></script><script src="report.js?rev=lab2"></script><script src="progress.js?rev=lab2"></script><script src="main.js?rev=lab2"></script></body></html>

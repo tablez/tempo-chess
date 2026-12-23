@@ -1,7 +1,30 @@
 'use strict'
 let shelf=read('games',[])
+let notes={},gameTitle=''
+function showNote(){
+ const str=notes[offset()]||''
+ $('memoText').hidden=!str;$('memoText').textContent=str
+ $('memoButton').disabled=!offset()
+ $('memoButton').textContent=str?'编辑笔记':'写笔记'
+}
+$('memoButton').onclick=()=>{
+ stop()
+ const n=offset()
+ if(!n)return
+ modal('实战笔记 · '+sanAt(n-1))
+ const area=document.createElement('textarea')
+ area.rows=6;area.maxLength=800;area.placeholder='我当时在防什么？忽略了对方哪一着？';area.value=notes[n]||''
+ const save=button('保存到棋库',()=>{
+  let value=area.value.trim()
+  if(value)notes[n]=value
+  else delete notes[n]
+  historyPanel();autosave();archive();$('modal').close()
+ })
+ save.className='primary'
+ $('content').append(area,save);area.focus()
+}
 function snapshotGame(){
- return {format:'Tempo',version:1,date:new Date().toISOString(),title:mode==='study'?openings[opening][0]:modes[mode],
+ return {format:'Tempo',version:1,date:new Date().toISOString(),title:gameTitle||(mode==='study'?openings[opening][0]:modes[mode]),notes:{...notes},
   mode,color,level,opening,route,result:result(),moves:moves.map(m=>m.san)}
 }
 function validate(obj){
@@ -20,7 +43,9 @@ function validate(obj){
   const base=getLesson(idx,route)
   if(!sans.slice(0,-1).every((s,i)=>s===base[i])||sans.length>base.length)type='free'
  }
- return {format:'Tempo',version:1,mode:type,color:obj.color==='b'?'b':'w',level:[0,1,2].includes(obj.level)?obj.level:1,opening:idx,route,
+ const cleanNotes={}
+ for(let i=1;i<=sans.length;i++)if(typeof obj.notes?.[i]==='string')cleanNotes[i]=obj.notes[i].trim().slice(0,800)
+ return {format:'Tempo',version:1,notes:cleanNotes,mode:type,color:obj.color==='b'?'b':'w',level:[0,1,2].includes(obj.level)?obj.level:1,opening:idx,route,
  title:typeof obj.title==='string'?obj.title.trim().slice(0,64)||'导入棋局':'导入棋局',
  date:Number.isFinite(Date.parse(obj.date))?new Date(obj.date).toISOString():new Date().toISOString(),result:result(c),moves:sans}
 }
@@ -31,7 +56,7 @@ function archive(manual=true){
  if(!moves.length)return
  let obj=snapshotGame(),same=x=>x.moves.join(' ')===obj.moves.join(' ')&&x.mode===obj.mode&&x.color===obj.color
  let old=shelf.find(same)
- if(old)obj.title=old.title
+ if(old){obj.title=old.title;if(!manual)obj.notes={...old.notes,...obj.notes}}
  let next=[obj,...shelf.filter(x=>!same(x))]
  if(write('games',next)){shelf=next;if(manual)toast('已保存到棋库')}
  else toast('保存失败，请导出 JSON 备份')
@@ -72,10 +97,11 @@ async function importFile(file){
   if(!data.length||data.length>200||data.reduce((n,x)=>n+(x?.moves?.length||0),0)>6000)throw Error('单次请导入 1 至 200 盘，合计不超过 6000 步')
   let valid=[]
   for(let x of data){valid.push(validate(x));if(valid.length%5===0)await new Promise(ok=>setTimeout(ok,0))}
-  let merged=[],seen=new Set()
+  let merged=[],seen=new Map()
   for(const obj of valid.concat(shelf)){
    const key=JSON.stringify([obj.moves,obj.mode,obj.color])
-   if(!seen.has(key)){seen.add(key);merged.push(obj)}
+   if(!seen.has(key)){seen.set(key,obj);merged.push(obj)}
+   else{const entry=seen.get(key);entry.notes={...obj.notes,...entry.notes}}
   }
   if(!write('games',merged))throw Error('本地存储空间不足')
   shelf=merged;library();$('importMsg').textContent='已校验 '+valid.length+' 盘，相同记录已合并。'
@@ -92,16 +118,17 @@ function library(){
  root.innerHTML='<p class="note">存档仅保存在当前设备的浏览器中。跨设备使用时请导出 JSON。</p><div class="split" id="downloads"></div><input type="file" accept=".json,.pgn" id="upload" hidden><div role="status" id="importMsg"></div><input id="search" placeholder="搜索名称或棋谱，例如 e4 e5"><div id="records"></div>'
  let batch=button('全部 JSON',()=>download('tempo-library.json',JSON.stringify(shelf,null,2),'application/json'))
  batch.disabled=!shelf.length
- $('downloads').append(button('导入 JSON / PGN',()=>$('upload').click()),batch)
+ $('downloads').append(button('导入 JSON / PGN',()=>$('upload').click()),batch,button('学习进度',trainingStats))
  if(moves.length)$('downloads').append(button('当前 JSON',()=>exportGame(snapshotGame())),button('当前 PGN',()=>exportGame(snapshotGame(),true)))
  $('upload').onchange=e=>{importFile(e.target.files[0]);e.target.value=''}
  function list(){
   let el=$('records');el.replaceChildren()
   for(const obj of shelf){
-   if(!(obj.title+' '+obj.moves.join(' ')).toLowerCase().includes($('search').value.toLowerCase().trim()))continue
+   if(!(obj.title+' '+obj.moves.join(' ')+' '+Object.values(obj.notes||{}).join(' ')).toLowerCase().includes($('search').value.toLowerCase().trim()))continue
    let item=document.createElement('section'),name=document.createElement('b'),desc=document.createElement('p'),bar=document.createElement('div')
    item.className='record';name.textContent=obj.title;desc.className='note'
    desc.textContent=new Date(obj.date).toLocaleString('zh-CN')+' · '+obj.moves.length+' 步 · '+(obj.result==='*'?'未终局':obj.result)
+   if(Object.keys(obj.notes||{}).length)desc.textContent+=' · '+Object.keys(obj.notes).length+' 条笔记'
    bar.className='split'
    bar.append(button('复盘',()=>loadGame(obj,true)),button('载入',()=>loadGame(obj)),button('JSON',()=>exportGame(obj)),button('PGN',()=>exportGame(obj,true)),button('改名',()=>{
     let title=prompt('棋局名称',obj.title)?.trim()

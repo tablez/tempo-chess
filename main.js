@@ -30,7 +30,7 @@ $('book').onchange=()=>newGame('study',{opening:+$('book').value})
 $('side').onclick=()=>newGame(mode,{color:opponent(color),route})
 $('lock').onclick=()=>location.reload()
 $('personalize').onclick=appearance
-$('rotate').onclick=()=>{view=opponent(view);selected=null;draw();if(branch)arrow(branch.custom?null:branch.line[branch.path.length],view)}
+$('rotate').onclick=()=>{view=opponent(view);selected=null;draw();if(branch?.compare)compareArrows();else if(branch)arrow(branch.custom?null:branch.line[branch.path.length],view)}
 $('close').onclick=()=>$('modal').close()
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&e.clientX<$('modal').getBoundingClientRect().left)$('modal').close()})
 $('restart').onclick=()=>newGame(mode,{route})

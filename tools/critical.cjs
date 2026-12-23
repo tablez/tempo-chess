@@ -24,7 +24,7 @@ function candidates(bank){
    const fen=g.fen(),key=fen.split(' ').slice(0,4).join(' ')
    let r=theory[fen]||bank[fen]
    if(!r)break
-   if(r.length>=3&&r[0].cp>=-80&&r[0].cp-r[1].cp>=70&&!seen.has(key)&&!checks[fen]){
+   if(r.length>=3&&r[0].cp>=-80&&r[0].cp-r[1].cp>=70&&!seen.has(key)&&!Object.hasOwn(checks,fen)){
     seen.add(key)
     list.push({fen,index:i,route,ply,head:g.history(),best:r[0].pv[0],gap:r[0].cp-r[1].cp})
    }
@@ -36,11 +36,12 @@ function candidates(bank){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 async function build(){
- let count=0
- while(Date.now()<Date.parse('2026-12-23T23:32:00+08:00')){
+ let count=Object.values(checks).filter(Boolean).length
+ const deadline=Date.parse(process.argv[4])||Infinity
+ while(Date.now()<deadline){
   const bank=parse(input),list=candidates(bank)
   if(!list.length){
-   if(Object.keys(bank).length>=955||Date.now()>Date.parse('2026-12-23T23:29:00+08:00'))break
+   if(!Number.isFinite(deadline)||Object.keys(bank).length>=960||Date.now()>deadline)break
    await wait(45000);continue
   }
   const item=list[0]

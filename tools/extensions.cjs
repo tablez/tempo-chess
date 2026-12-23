@@ -19,7 +19,7 @@ async function build(){
  for(let ply=0;ply<=16&&!g.game_over();ply++){
   let fen=g.fen()
   if(!bank[fen]&&!theory[fen]){
-   if(Date.now()>Date.parse('2026-12-23T23:31:00+08:00'))return send('quit')
+   if(Date.now()>(Date.parse(process.argv[3])||Infinity))return send('quit')
    pending=[]
    const result=new Promise(r=>resolve=r)
    send('position startpos moves '+g.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')).join(' '))

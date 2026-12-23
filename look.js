@@ -68,7 +68,7 @@ function appearance(){
  '<label class="split">移动动画<select id="speed">'+[0,160,310,500,750].map((n,i)=>'<option value="'+n+'">'+['关闭','快速','流畅','舒缓','慢放'][i]+'</option>').join('')+'</select></label>'+
  '<div class="split">'+[['coord','坐标'],['marks','落点'],['sound','音效']].map(([k,label])=>'<label><input id="'+k+'" type="checkbox"> '+label+'</label>').join('')+'</div><div class="split"><button id="restore">恢复默认</button><button id="apply" class="primary">完成</button></div>'
  function update(refresh=false){
-  paint();write('settings',pref);draw()
+  paint();write('settings',pref);draw();if(branch?.compare)compareArrows()
   if(refresh)appearance()
  }
  for(let [k,palette] of Object.entries(themes)){
@@ -112,6 +112,13 @@ function indexOfSquare(s,flip=false){
 }
 function drawBoard(game,view,selected,last,anim,reverse=false){
  let root=$('board'),flip=view==='b',check=game.in_check()
+ let taken=null
+ if(anim?.captured&&!reverse){
+  let cell=anim.flags.includes('e')?anim.to[0]+anim.from[1]:anim.to
+  let i=indexOfSquare(cell,flip)
+  const old=root.children[i]?.querySelector('.piece')
+  if(old)taken={node:old.cloneNode(true),i}
+ }
  let targets=selected&&pref.marks?game.moves({square:selected,verbose:true}).map(m=>m.to):[]
  let nodes=document.createDocumentFragment()
  for(let i=0;i<64;i++){
@@ -131,6 +138,13 @@ function drawBoard(game,view,selected,last,anim,reverse=false){
  chime(anim.captured)
  let duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:pref.duration
  if(!duration)return
+ if(taken){
+  const ghost=taken.node
+  ghost.style.zIndex=1
+  root.children[taken.i].append(ghost)
+  ghost.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.58)'}],
+   {duration:Math.max(90,duration*.65),easing:'ease-out',fill:'forwards'}).onfinish=()=>ghost.remove()
+ }
  function glide(a,b){
   if(reverse)[a,b]=[b,a]
   let from=indexOfSquare(a,flip),to=indexOfSquare(b,flip),piece=root.children[to].querySelector('.piece')

@@ -148,3 +148,14 @@ aside{gap:9px}#coach{order:-1}#review{order:-2}footer{justify-content:center}
 }
 
 #drills{color:var(--accent);width:100%;margin-top:10px} #steps{max-height:210px;overflow:auto}
+#memoText{background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:128px;overflow:auto;font-size:14px}
+#moves button.noted:after{content:'•';color:#ef9954;padding-left:2px}
+textarea{width:100%;resize:vertical}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats>div{padding:14px 12px;background:var(--soft);border-radius:14px}
+.stats b{display:block;font-size:21px;margin:4px 0}.stats progress{width:100%;height:8px;accent-color:var(--accent)}
+details .split span{flex:1}.greenText,#growth{color:var(--accent)}
+#legend{font-size:12px;color:var(--mute);margin:0 0 7px}
+#pace{padding:4px 6px}
+#compare{margin:9px 0}#change{letter-spacing:0;text-align:right}
+#saveLine{margin-top:10px;width:100%;color:var(--accent)}
