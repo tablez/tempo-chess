@@ -44,16 +44,17 @@ function construct(n){
  for(let i=0;i<n;i++)g.move(moves[i])
  return g
 }
-function buildLesson(){
- lesson=openings[opening][2].split(' ');goal=lesson.length
- if(route<0)return
- let b=new Chess();lesson.forEach(s=>b.move(s))
+function getLesson(index,variationId){
+ let sequence=openings[index][2].split(' ')
+ if(variationId<0)return sequence
+ let b=new Chess();sequence.forEach(s=>b.move(s))
  for(let j=0;j<16&&!b.game_over();j++){
-  let r=Engine.lookup(b.fen()),c=r?.choices[j?0:route]
+  let r=Engine.lookup(b.fen()),c=r?.choices[j?0:variationId]
   if(!c)break
   let m=b.move(uciMove(c.pv[0]));if(!m)break
-  lesson.push(m.san)
+  sequence.push(m.san)
  }
+ return sequence
 }
 function sync(){
  for(let el of $('tabs').children)el.classList.toggle('active',el.dataset.mode===(rev?'review':mode))
@@ -124,13 +125,13 @@ function newGame(nextMode=mode,opts={}){
  if(moves.length&&!opts.skip)archive(false)
  mode=nextMode;color=opts.color||color;view=color
  opening=opts.opening??opening;level=opts.level??level;route=opts.route??-1
- buildLesson()
+ lesson=getLesson(opening,route)
  game=new Chess();moves=[];rev=branch=selected=current=previous=null
  if(opts.moves)for(let san of opts.moves)moves.push(game.move(san))
  paused=!!opts.paused
  renderTurn()
  if(moves.length)autosave()
- else write('current',null)
+ else autosave()
 }
 function enterMove(s){
  if(rev&&!branch||branch?.locked)return
@@ -210,7 +211,7 @@ function renderTurn(anim,reverse=false){
   action('查看全线复盘 →',()=>review(1))
   $('variants').append(button('从这里人机实战',()=>resumeFrom(moves.length)))
   if(route<0){
-   for(let i=0;i<3;i++)if(hasRoute(i))$('variants').append(button('中局推演 '+(i+1)+' · 继续练习 16 步',()=>newGame('study',{moves:moves.map(m=>m.san),route:i})))
+   for(let i=0;i<3;i++)if(hasRoute(i))$('variants').append(button('中局推演 '+(i+1)+' · 继续练习 '+(getLesson(opening,i).length-moves.length)+' 步',()=>newGame('study',{moves:moves.map(m=>m.san),route:i})))
   }
   return
  }
@@ -233,7 +234,7 @@ function renderTurn(anim,reverse=false){
    },Math.max(pref.duration+200,850))
   }
  }
- Engine.analyse(game.fen(),false,moves.map(uci).join(' ')).then(note)
+ Engine.analyse(game.fen(),false,moves.map(uci).join(' '),()=>token===epoch).then(note)
 }
 function hasRoute(i){
  const c=Engine.lookup(game.fen())?.choices[i]
@@ -256,7 +257,7 @@ function hint(){
  }
 }
 function engineStatus(){
- $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪':Engine.broken?'引擎加载较慢 · 重试 ↻':'正在加载 Stockfish · 预计算与轻量分析可用'
+ $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪'+(Engine.cached?' · 本机缓存':''):Engine.broken?'引擎下载失败 · 重试 ↻':'Stockfish 下载 '+Engine.progress+'% · 预计算与轻量分析可用'
  if(Engine.ready){
   if(rev)scan()
   else if(current?.grade===0)renderTurn()

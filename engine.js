@@ -11,7 +11,7 @@ function variation(fen,pv){
 }
 const evaluation=(cp,turn)=>{
  const w=turn==='w'?cp:-cp
- if(Math.abs(w)>99000)return (w>0?'白':'黑')+'方杀棋 '+(100000-Math.abs(w))
+ if(Math.abs(w)>99000)return (w>0?'白':'黑')+'方'+(Math.abs(w)===100000?'将死获胜':'杀棋 '+(100000-Math.abs(w)))
  return '白 '+(w>0?'+':'')+(w/100).toFixed(2)
 }
 function snapshot(choices,source,grade){
@@ -19,30 +19,67 @@ function snapshot(choices,source,grade){
 }
 const Engine=(()=>{
  const memo=new Map()
- let worker,ready=false,current,boot,broken=false,watch
+ let worker,ready=false,current,boot,broken=false,watch,progress=0,controller,blob,cached=false
+ const asset='stockfish-17.1-lite-single-03e3232'
+ const cacheKey='tempo-engine-17.1-03e3232'
  const tell=()=>window.dispatchEvent(new Event('enginechange'))
- function init(){
-  if(worker)return
-  broken=false
+ async function init(){
+  if(worker||controller)return
+  broken=false;progress=0;cached=false
+  const cancel=controller=new AbortController()
   try{
-   worker=new Worker('stockfish-17.1-lite-single-03e3232.js')
+   const url=new URL(asset+'.wasm',location.href).href
+   let cache,data
+   try{
+    cache=await caches.open(cacheKey)
+    const response=await cache.match(url)
+    if(response){
+     data=await response.blob()
+     if(data.size!==7280741){data=null;await cache.delete(url)}
+     else cached=true
+    }
+   }catch{}
+   if(!data){
+    const response=await fetch(url,{signal:cancel.signal})
+    if(!response.ok)throw Error('engine HTTP '+response.status)
+    const reader=response.body.getReader(),parts=[]
+    let received=0
+    while(true){
+     const {value,done}=await reader.read()
+     if(done)break
+     received+=value.byteLength;parts.push(value)
+     let pct=Math.floor(received*100/7280741)
+     if(pct!==progress){progress=pct;tell()}
+    }
+    if(received!==7280741)throw Error('engine incomplete')
+    data=new Blob(parts,{type:'application/wasm'})
+    cache?.put(url,new Response(data)).catch(()=>{})
+   }
+   if(controller!==cancel)return
+   blob=URL.createObjectURL(data)
+   worker=new Worker(asset+'.js#'+encodeURIComponent(blob))
    worker.onerror=fail
    worker.onmessage=e=>message(e.data)
    worker.postMessage('uci')
    worker.postMessage('setoption name MultiPV value 3')
    worker.postMessage('isready')
-   boot=setTimeout(()=>{if(!ready){broken=true;tell()}},18000)
-  }catch{fail()}
+   boot=setTimeout(()=>{if(!ready)fail()},24000)
+  }catch{if(controller===cancel)fail()}
+ }
+ function release(){
+  if(blob)URL.revokeObjectURL(blob)
+  blob=null;controller?.abort();controller=null
  }
  function fail(){
-  clearTimeout(boot);clearTimeout(watch)
+  clearTimeout(boot);clearTimeout(watch);release()
+  if(cached&&window.caches)caches.delete(cacheKey).catch(()=>{})
   worker?.terminate();worker=null;ready=false;broken=true
   const job=current;current=null
   if(job)job.finish(quick(job.fen))
   tell()
  }
  function message(s){
-  if(s==='readyok'){clearTimeout(boot);broken=false;ready=true;tell();return}
+  if(s==='readyok'){clearTimeout(boot);release();broken=false;ready=true;tell();return}
   if(!current)return
   const m=s.match(/depth (\d+).*multipv (\d+) score (cp|mate) (-?\d+).* pv (.+)/)
   if(m)current.options[m[2]-1]={depth:+m[1],cp:m[3]==='cp'?+m[4]:Math.sign(+m[4])*(100000-Math.abs(+m[4])),pv:m[5].trim().split(' ').slice(0,12)}
@@ -60,14 +97,20 @@ const Engine=(()=>{
   const book=(typeof theory==='undefined'?null:theory[fen])||(typeof extensions==='undefined'?null:extensions[fen])
   if(book)return snapshot(book,'Stockfish · 预计算 '+book[0].depth,3)
  }
- async function analyse(fen,quality=false,history=''){
+ async function analyse(fen,quality=false,history='',valid=()=>true){
   let r=lookup(fen)
   if(r)return r
   const key=history||fen,grade=quality?2:1
   r=memo.get(key)
   if(r&&r.grade>=grade)return r
   if(!ready)return r||quick(fen)
-  while(current)await current.done
+  while(current){
+   await current.done
+   if(!valid())return null
+   const found=memo.get(key)
+   if(found&&found.grade>=grade)return found
+   if(!ready)return found||quick(fen)
+  }
   let finish
   const done=new Promise(res=>finish=res)
   current={key,fen,finish,grade,done,options:[]}
@@ -95,7 +138,8 @@ const Engine=(()=>{
   return list.length?snapshot(list,'轻量 · 两步估算',0):{choices:[],cp:g.in_checkmate()?-100000:0,grade:3,source:'终局'}
  }
  return {init,analyse,lookup,get ready(){return ready},get broken(){return broken},
-  retry(){if(!ready){worker?.terminate();worker=null;clearTimeout(boot);init();tell()}}}
+  get progress(){return progress},get cached(){return cached},
+  retry(){if(!ready){worker?.terminate();worker=null;clearTimeout(boot);release();init();tell()}}}
 })()
 function verdict(pre,after,actual){
  const top=pre.choices[0]?.pv[0],same=top===actual.from+actual.to+(actual.promotion||'')

@@ -18,7 +18,7 @@ async function scan(){
   let pick=todo.indexOf(Math.max(0,session.at-1))
   if(pick===-1)pick=todo.indexOf(session.at)
   const i=todo.splice(Math.max(0,pick),1)[0]
-  let r=await Engine.analyse(session.positions[i],full,moves.slice(0,i).map(uci).join(' '))
+  let r=await Engine.analyse(session.positions[i],full,moves.slice(0,i).map(uci).join(' '),valid)
   if(!valid())return
   session.scores[i]=r
   for(let k of [i-1,i])if(k>=0&&session.scores[k]&&session.scores[k+1])session.labels[k]=verdict(session.scores[k],session.scores[k+1],moves[k])
@@ -106,7 +106,7 @@ function branchLine(anim,reverse=false){
  if(b.game.game_over())$('engine').textContent='推演结束'
  else{
   const fen=b.game.fen()
-  Engine.analyse(fen).then(r=>{
+  Engine.analyse(fen,false,'',()=>branch===b&&b.game.fen()===fen).then(r=>{
    if(branch!==b||b.game.fen()!==fen)return
    displayScore(r,b.game.turn())
    if(!next){

@@ -17,8 +17,8 @@ function validate(obj){
  let type=['study','play','free'].includes(obj.mode)?obj.mode:'free'
  const route=[0,1,2].includes(obj.route)?obj.route:-1
  if(type==='study'){
-  const base=openings[idx][2].split(' ')
-  if(!sans.slice(0,base.length).every((s,i)=>s===base[i])||sans.length>base.length)type='free'
+  const base=getLesson(idx,route)
+  if(!sans.slice(0,-1).every((s,i)=>s===base[i])||sans.length>base.length)type='free'
  }
  return {format:'Tempo',version:1,mode:type,color:obj.color==='b'?'b':'w',level:[0,1,2].includes(obj.level)?obj.level:1,opening:idx,route,
  title:typeof obj.title==='string'?obj.title.trim().slice(0,64)||'导入棋局':'导入棋局',

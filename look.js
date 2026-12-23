@@ -136,8 +136,14 @@ function drawBoard(game,view,selected,last,anim,reverse=false){
   let from=indexOfSquare(a,flip),to=indexOfSquare(b,flip),piece=root.children[to].querySelector('.piece')
   if(!piece)return
   let step=root.clientWidth/8,dx=(from%8-to%8)*step,dy=((from>>3)-(to>>3))*step
+  const dropped=dropOrigin?.to===b
+  if(dropped){
+   const rect=piece.getBoundingClientRect()
+   dx=dropOrigin.x-rect.x-rect.width/2
+   dy=dropOrigin.y-rect.y-rect.height/2
+  }
   piece.style.zIndex=5
-  piece.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration,easing:'cubic-bezier(.24,.72,.24,1)'}).onfinish=()=>piece.style.zIndex=''
+  piece.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:dropped?Math.min(duration,140):duration,easing:'cubic-bezier(.24,.72,.24,1)'}).onfinish=()=>piece.style.zIndex=''
  }
  glide(anim.from,anim.to)
  if(anim.flags.includes('k'))glide('h'+anim.from[1],'f'+anim.from[1])

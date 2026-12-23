@@ -37,6 +37,8 @@ nav button{padding:9px 18px}
 main{display:grid;grid-template-columns:minmax(450px,var(--size)) minmax(355px,414px);gap:clamp(18px,3vw,42px);justify-content:center}
 .stage{min-width:0;align-self:start;position:sticky;top:4px}
 #surface{position:relative}
+#board .cell:has(.piece){touch-action:none;cursor:grab}
+#board .cell:has(.piece):active{cursor:grabbing}
 #arrows{position:absolute;inset:0;width:100%;pointer-events:none;z-index:6}
 .cell{border:0;border-radius:0;padding:0;position:relative;display:grid;place-items:center;aspect-ratio:1;color:#263933;background:var(--light);user-select:none;touch-action:manipulation}
 .cell.dark{background:var(--dark)}
