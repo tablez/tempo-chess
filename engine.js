@@ -115,7 +115,8 @@ const Engine=(()=>{
   task.finish(r)
  }
  function lookup(fen){
-  const book=(typeof theory==='undefined'?null:theory[fen])||(typeof extensions==='undefined'?null:extensions[fen])
+  const book=(typeof theory==='undefined'?null:theory[fen])||(typeof extensions==='undefined'?null:extensions[fen])||
+   (typeof replies==='undefined'?null:replies[fen])
   if(book)return snapshot(book,'Stockfish · 预计算 '+book[0].depth,3)
  }
  async function analyse(fen,quality=false,history='',valid=()=>true){

@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict')
 const {Chess}=require('../chess')
 const ctx={pref:{},Chess,assert,console,read:(_,v)=>v,write:()=>true,$:()=>({}),window:{dispatchEvent(){}},document:{addEventListener(){}}}
 vm.createContext(ctx)
-let parts=['openings','theory','extensions','critical','engine','app','coach','lessons','course-data','checkpoints','lesson-board','library','drills','review']
+let parts=['openings','theory','extensions','replies','critical','engine','app','coach','lessons','course-data','checkpoints','lesson-board','library','drills','review']
 const src=parts.map(name=>fs.readFileSync(name+'.js','utf8')).join('\n')
 ctx.pieceNames={k:'王',q:'后',b:'象',n:'马',r:'车',p:'兵'}
 vm.runInContext(src+String.raw`
@@ -53,7 +53,7 @@ for(let item of drills){
 }
 assert.throws(()=>validate({moves:['e4','e4']}))
 assert.throws(()=>validate({moves:['f3','e5','g4','Qh4#','e4']}))
-for(const [fen,rows] of Object.entries({...theory,...extensions})){
+for(const [fen,rows] of Object.entries({...theory,...extensions,...replies})){
  for(let choice of rows){
   let seq=variation(fen,choice.pv)
   assert.equal(seq.length,choice.pv.length)

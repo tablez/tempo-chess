@@ -47,3 +47,4 @@
 - Stockfish.js 17.1 Lite single 与 Stockfish.js 10 按 GPLv3 分发，详见 [Copying.txt](Copying.txt)。[17.1.0 源码与构建文件](https://registry.npmjs.org/stockfish/-/stockfish-17.1.0.tgz) 和 [10.0.2 源码与构建文件](https://registry.npmjs.org/stockfish/-/stockfish-10.0.2.tgz)。分段文件由 tools/package-engine.cjs 压缩拆分，合并后得到原版引擎。
 - chess.js 0.10.3 使用 BSD 许可，见 [chess-LICENSE](chess-LICENSE)。
 - 经典棋子来自 Colin M. L. Burnett 的 [Cburnett](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett)，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 分发。
+校验额外预计算路线可运行 node tools/reply-check.cjs。专项题中有两条候选只有四步，其他候选均包含至少五步。
