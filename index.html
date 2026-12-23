@@ -1,95 +1,96 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Tempo · 国际象棋训练室</title>
-<style>
-*{box-sizing:border-box}body{background:#101916;color:#eff4eb;margin:0 auto;padding:20px;max-width:1080px;font:15px/1.65 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:22px}strong{font:italic bold 32px Georgia;color:#d5f683}main{display:grid;grid-template-columns:1.6fr 1fr;gap:26px}aside,form{padding:22px;background:#1c2925;border:1px solid #34453d;border-radius:20px}button,select,input{font:inherit;border:0;border-radius:9px;background:#30413b;color:inherit;padding:10px;cursor:pointer}button:hover{filter:brightness(1.2)}.green,b{color:#d5f683}.active,form button{background:#d5f683;color:#172317}select,input,form button{width:100%;margin:7px 0}small,label{color:#abc0b6}h2{margin:10px 0}p{margin:9px 0}hr{border:0;border-top:1px solid #374740;margin:18px 0}
-#board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;margin:10px 0;aspect-ratio:1}#board button{position:relative;padding:0;border-radius:0;background:#e6e7cf;display:grid;place-items:center}#board .dark{background:#719685}img{position:absolute;width:91%;pointer-events:none}i{position:absolute;font: bold 10px Arial;color:#284639;left:2px;top:1px}.dark i{color:white}.last{box-shadow:inset 0 0 0 60px #ffdb4655}.pick{outline:4px solid #edab27;outline-offset:-4px}.dot:after{content:'';width:28%;aspect-ratio:1;background:#112a2388;z-index:1;border-radius:50%}#moves{max-height:108px;overflow:auto;word-spacing:6px;color:#c2d0ca}#coach{background:#101b17;padding:14px;border-radius:12px;margin:14px 0}form{max-width:370px;margin:14vh auto;text-align:center;padding:35px}#app[hidden]{display:none}a{color:inherit}footer{text-align:center;margin:18px;font-size:12px;color:#81988e}@media(max-width:760px){main{display:block}aside{margin-top:14px;padding:14px}body{padding:12px}header{margin-bottom:10px}}
-</style>
-<form id=gate><strong>♞ Tempo</strong><h2>国际象棋训练室</h2><input required type=password id=pw placeholder=输入访问密码 autocomplete=current-password><button>进入训练室 →</button><p id=err></p></form>
-<div id=app hidden><header><strong>♞ Tempo</strong><small>国际象棋训练室</small><button onclick="location.reload()">锁定</button></header>
-<main><section><div class=row><b id=op></b><small id=statusText></small></div><div id=board></div><div class=row><span id=me></span><button onclick="undo()">↶ 悔棋</button><button onclick="hint()">提示</button><button onclick="reset()">重练</button></div></section>
-<aside><div class=row><button id=study onclick="mode(true)">开局训练</button><button id=play onclick="mode(false)">人机实战</button><button id=side onclick="color=color=='w'?'b':'w';reset()"></button></div>
-<select id=book onchange="reset()"></select><select id=level hidden onchange="reset()"><option value=0>入门 · 偶尔随机应手</option><option value=1>进阶 · 候选前三</option><option value=2>挑战 · 最佳应手</option></select>
-<p id=plan></p><div id=coach><div class=row><b>逐步分析</b><small id=score></small></div><p id=feedback></p><p class=green id=tip></p><small id=pv></small></div>
-<button id=next onclick="advance()" class=active disabled>下一步 →</button>
-<hr><div class=row><b>棋谱</b><small id=count></small></div><p id=moves></p><button onclick="navigator.clipboard.writeText(g.pgn()).then(()=>this.textContent='已复制')">复制 PGN</button></aside></main>
-<footer><span id=engine>轻量引擎 · 正在加载 Stockfish</span> · 本地计算　<a href="https://github.com/tablez/tempo-chess">源码与许可</a></footer></div>
-<script src=chess.js></script><script>
-const $=id=>document.getElementById(id), lines=[
-['意大利开局','快速出子，象瞄准 f7。用 c3 支持 d4。','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+'],
-['西班牙开局','用象牵制黑方对 e5 的防守，易位后把车放上 e 线。','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5'],
-['后翼弃兵','以 c 兵挑战 d5，争夺中心。','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O'],
-['西西里防御 · 纳道尔夫','黑方从侧翼争夺中心，a6 限制白马进入 b5。','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'],
-['法兰西防御','锁住中心后，黑方用 c5 反击白方兵链的根部。','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6'],
-['卡罗康防御','先把浅格象走到兵链外，再用 e6 巩固中心。','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5'],
-['伦敦体系','先出象再走 e3，用 c3 支撑 d4。','d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6'],
-['王印度防御','黑方让白兵占据中心，王翼象出动后用 e5 反击。','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5'],
-['苏格兰开局','尽早用 d4 打开中心，争取主动出子。','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6'],
-['英格兰开局','用 c4 控制 d5，王翼象瞄准长斜线。','c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6']]
-lines.forEach(([name],i)=>$('book').add(new Option(name,i)))
-let ready=false
-function quick(){
-let val={p:100,n:320,b:330,r:500,q:900,k:0},c=new Chess(g.fen())
-function rank(){
-return c.moves({verbose:true}).map(m=>{
-let center=s=>7-Math.abs(s.charCodeAt(0)-100.5)-Math.abs(+s[1]-4.5)
-let v=(val[m.captured]||0)+(m.promotion?val[m.promotion]-100:0)+(m.san.includes('#')?100000:m.san.includes('+')?22:0)+(m.san.startsWith('O-O')?45:0)+(center(m.to)-center(m.from))*(m.piece=='k'?-6:7)
-return {san:m.san,v,u:m.from+m.to+(m.promotion||'')}
-}).sort((a,b)=>b.v-a.v)}
-let moves=rank()
-for(let m of moves){c.move(m.san);let reply=rank()[0];c.undo();m.v-=reply?.v||0;m.pv=m.san+(reply?' → '+reply.san:'')}
-results=moves.sort((a,b)=>b.v-a.v).slice(0,3);receive('bestmove fallback')}
-let g,color='w',lesson=true,line,sel,last,worker,busy,queue=false,results=[],before,ended=false
-$('gate').onsubmit=async e=>{e.preventDefault();let hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pw').value));if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!='124640bf2792a0cdce2c04e13326d67bf013bac6ce546616b04888e7c4e68631')return $('err').textContent='密码不正确';$('gate').remove();$('app').hidden=false;mode(true)}
-function mode(v){lesson=v;$('study').className=v?'active':'';$('play').className=v?'':'active';$('book').hidden=!v;$('level').hidden=v;reset()}
-function reset(){
-g=new Chess();let [,desc,s]=lines[$('book').value];line=s.split(' ');$('plan').textContent=lesson?desc:'先自己想一步，再看提示。走完后点击下一步，让电脑应手。'
-$('side').textContent=color=='w'?'执白 ⇄':'执黑 ⇄';$('me').textContent=color=='w'?'○ 我 · 白方':'● 我 · 黑方';$('op').textContent=(color=='w'?'● 黑方':'○ 白方')+(lesson?' · 示范棋谱':' · Stockfish')
-if(!worker){worker=new Worker('stockfish-17.1-lite-single-03e3232.js');worker.onerror=()=>{$('engine').textContent='轻量引擎 · 刷新重试 Stockfish';ready=false};worker.onmessage=e=>receive(e.data);worker.postMessage('uci');worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready')}analyse()}
-
-function render(){
-let board=$('board');board.replaceChildren();let legal=sel?g.moves({square:sel,verbose:true}).map(x=>x.to):[]
-for(let j=0;j<64;j++){
-let i=color=='w'?j:63-j,s='abcdefgh'[i%8]+(8-(i>>3)),p=g.get(s),el=document.createElement('button')
-el.className=((i%8+(i>>3))%2?'dark ':'')+([last?.from,last?.to].includes(s)?'last ':'')+(sel==s?'pick ':'')+(legal.includes(s)?'dot':'')
-el.dataset.s=s;el.innerHTML='<i>'+(j%8?'':s[1])+(j>=56?s[0]:'')+'</i>'+(p?'<img src="'+p.color+p.type.toUpperCase()+'.svg">':'');el.onclick=()=>clickSq(s);board.append(el)}
-$('moves').textContent=g.history().map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ')||'等待第一步';$('moves').scrollTop=99999;$('count').textContent=g.history().length+(lesson?' / '+line.length:'')+' 步'}
-function clickSq(s){
-if(busy||ended||g.turn()!=color)return
-if(g.get(s)?.color==color){sel=sel==s?null:s;return render()}
-if(!sel)return
-let m=g.move({from:sel,to:s,promotion:g.get(sel).type=='p'&&/[18]/.test(s)?(prompt('升变 q 后 / r 车 / b 象 / n 马','q')||'q'):'q'})
-if(m)analyse(results[0])}
-function moveObj(u){return {from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}}
-function analyse(old){
-before=old;sel=null;last=g.history({verbose:true}).pop();render();results=[];ended=g.game_over();$('next').disabled=true;$('tip').textContent=$('score').textContent=$('pv').textContent=''
-$('feedback').textContent=last?'刚走了 '+last.san:'点击棋子，再点击目标格。'
-if(ended){busy=false;$('statusText').textContent=g.in_checkmate()?(g.turn()==color?'你被将死':'你赢了'):'和棋';$('feedback').textContent+=' · '+$('statusText').textContent;return}
-$('statusText').textContent='计算中…';if(busy){queue=true;worker.postMessage('stop');return}
-busy=true;if(!ready){quick();return}worker.postMessage('position fen '+g.fen());worker.postMessage('go depth 12 movetime 700')}
-function receive(s){
-if(s=='readyok'){ready=true;$('engine').textContent='Stockfish 17.1 Lite';if(!busy&&!ended)analyse();return}
-
-let m=s.match(/multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)/)
-if(m){let t=new Chess(g.fen()),seq=m[4].trim().split(' ').slice(0,5),moves=seq.map(x=>t.move(moveObj(x))?.san);results[m[1]-1]={u:seq[0],san:moves[0],pv:moves.join(' → '),v:m[2]=='cp'?+m[3]:Math.sign(+m[3])*(100000-Math.abs(+m[3])),mate:m[2]=='mate'?+m[3]:0}}
-if(!s.startsWith('bestmove'))return
-busy=false;if(queue){queue=false;analyse();return}
-let r=results[0],n=g.history().length,own=g.turn()==color
-if(!r){$('statusText').textContent='重新计算中';analyse(before);return}
-$('score').textContent=r.mate?(r.mate>0?'行棋方':'对方')+'可杀棋':'白方 '+(r.v*(g.turn()=='w'?1:-1)/100).toFixed(2)
-if(!ready)$('score').textContent='轻量 · 两步估算';if(before&&!ready){$('feedback').textContent=last.san+' · 轻量候选 '+before.san}else if(before&&before.mate!==undefined){let loss=Math.max(0,before.v+r.v);$('feedback').textContent=last.san+' · '+(last.san==before.san?'引擎首选':(loss<40?'不错':loss<100?'略有损失':loss<200?'值得重算':'明显失误')+'，原局面首选 '+before.san+(loss<5000?'（约损失 '+(loss/100).toFixed(2)+' 兵）':''))}
-let off=lesson&&last&&line[n-1]!=last.san
-ended=!!(off||lesson&&n>=line.length)
-$('statusText').textContent=off?'偏离主线':ended?'主线完成':own?'轮到你了':'等待应手'
-$('next').disabled=own&&!ended;$('next').textContent=off?'撤回再试':ended?'再练一次':lesson?'示范应手 →':'电脑应手 →'
-if(off)$('tip').textContent='本课练习 '+line[n-1]+'。偏离棋谱也可能是好棋。'
-else if(ended)$('tip').textContent='主线完成！换边试试。'
-else if(!own){hint();if(!n)setTimeout(()=>{if(!busy&&!g.history().length&&color=='b')advance()},100)}
-}
-function hint(){if(busy||ended)return;let r=results[0],t=new Chess(g.fen()),m=t.move(moveObj(r.u))
-$('tip').textContent=(lesson?'主线 '+line[g.history().length]+' · ':'')+'引擎 '+r.san+'（'+m.from+' → '+m.to+'）'
-$('pv').textContent=(t.in_check()?'将军，迫使对手应将。':m.captured?'吃子后留意对方回吃。':m.san.startsWith('O-O')?'保护王并让车参与。':'')+'参考变化 '+r.pv}
-function advance(){if(busy)return;if(ended)return last.san!=line[g.history().length-1]?undo():reset()
-if(g.turn()==color)return
-let ms=g.moves(),l=$('level').value,r=results.filter(Boolean)
-g.move(lesson?line[g.history().length]:l==0&&Math.random()<.35?ms[Math.floor(Math.random()*ms.length)]:r[l==2?0:Math.floor(Math.random()*r.length)].san);analyse(results[0])}
-function undo(){if(busy||g.history().length<=(color=='b'?1:0))return;g.undo();if(g.turn()!=color)g.undo();analyse()}
-</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempo · 国际象棋训练室</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="entrance">
+<section class="cover">
+<div class="brand"><img src="wN.svg" alt="">Tempo</div>
+<div class="puzzle" aria-hidden="true" id="puzzle"></div>
+<div class="caption"><span>01　/　意大利开局</span><span>WHITE TO MOVE</span></div>
+</section>
+<form id="gate">
+<div class="kicker">TEMPO　 /　 CHESS STUDIO</div>
+<h1>国际象棋训练室</h1>
+<p>从一着好棋，到看懂一整盘。</p>
+<label for="pw">访问密码</label>
+<input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="输入密码">
+<button class="primary">进入训练室　→</button>
+<div id="err" role="alert"></div>
+</form>
+</div>
+<div id="app" hidden>
+<header>
+<div class="brand"><img src="wN.svg" alt="">Tempo</div>
+<nav id="tabs"><button data-mode="study">开局训练</button><button data-mode="play">人机实战</button><button data-mode="free">自由摆演</button><button data-mode="review">AI 复盘</button></nav>
+<div class="actions">
+<button id="library" title="对局存档"><span data-icon="folder"></span>棋库</button>
+<button id="personalize"><span data-icon="sun"></span>外观</button>
+<button id="lock" title="锁定" aria-label="锁定" data-icon="lock"></button>
+</div>
+</header>
+<main>
+<section class="stage">
+<div class="player" id="north"></div>
+<div id="surface"><div id="board"></div><svg id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
+<div class="player" id="south"></div>
+<div class="tools">
+<button id="rotate" title="翻转棋盘"><span data-icon="flip"></span>翻转</button>
+<button id="undo"><span data-icon="undo"></span>悔棋</button>
+<button id="hint"><span data-icon="bulb"></span>提示</button>
+<button id="save"><span data-icon="save"></span>保存</button>
+<button id="restart"><span data-icon="plus"></span>新局</button>
+</div>
+</section>
+<aside>
+<section class="panel" id="setup">
+<div class="split"><small id="modeName"></small><button id="side"></button></div>
+<select id="book" aria-label="选择开局"></select>
+<select id="level" aria-label="实战难度"><option>入门 · 偶尔随机应手</option><option>进阶 · 多种候选</option><option>挑战 · 最优应手</option></select>
+<p id="plan"></p>
+<div id="progress"></div>
+<div class="split" id="automatic"><label><input id="auto" type="checkbox"> 自动应手</label><label><input id="silent" type="checkbox"> 赛后再分析</label></div>
+</section>
+<section id="review" class="panel" hidden>
+<div class="split"><b>整盘复盘</b><select id="quality" aria-label="复盘深度"><option>快速</option><option>精细</option></select><button id="leave">返回对局</button></div>
+<div id="summary" aria-live="polite"></div>
+<div id="plot"></div>
+<div class="split" id="transport">
+<button id="start" title="开头">|‹</button><button id="prev" title="上一步（←）">‹</button><button id="run">播放</button><button id="forward" title="下一步（→）">›</button><button id="end" title="结尾">›|</button>
+</div>
+<div class="split"><button id="mistake">定位失误</button><button id="try">从这步重下</button><button id="continue">从这里实战</button></div>
+<div class="split reviewExtras"><button id="report">对局报告</button><button id="quiz">错题训练</button><button id="notes">复盘 JSON</button></div>
+</section>
+<section class="panel" id="coach">
+<div class="split"><small id="engine"></small><span id="score"></span></div>
+<div class="meter"><div id="meter"></div></div>
+<h2 id="statusText"></h2>
+<p id="feedback" aria-live="polite"></p>
+<div id="advice"></div>
+<div id="variants"></div>
+<div class="split" id="navLine" hidden><button id="lineBack">‹</button><button id="linePlay">播放推演</button><button id="lineNext">›</button><button id="lineExit">回到原局</button></div>
+<button id="next" class="primary"></button>
+</section>
+<section class="panel" id="history">
+<div class="split"><small id="count"></small><button id="reviewGame">逐步复盘 ↗</button></div>
+<div id="moves"></div>
+</section>
+</aside>
+</main>
+<footer><button id="engineInfo"></button><span id="autosave"></span><a href="https://github.com/tablez/tempo-chess">源码与许可 ↗</a></footer>
+</div>
+<dialog id="modal"><div class="split"><h2 id="heading"></h2><button id="close" aria-label="关闭">✕</button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="chess.js"></script>
+<script src="openings.js"></script>
+<script src="theory.js"></script>
+<script src="extensions.js"></script><script src="engine.js"></script>
+<script src="look.js"></script>
+<script src="app.js"></script>
+<script src="coach.js"></script>
+<script src="review.js"></script><script src="library.js"></script><script src="report.js"></script><script src="main.js"></script></body></html>

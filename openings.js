@@ -1,0 +1,22 @@
+const openings=[['意大利开局','快速出子，象瞄准 f7。用 c3 支持 d4。','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+'],
+['西班牙开局','用象牵制黑方对 e5 的防守，易位后把车放上 e 线。','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5'],
+['后翼弃兵','以 c 兵挑战 d5，争夺中心。','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O'],
+['西西里防御 · 纳道尔夫','黑方从侧翼争夺中心，a6 限制白马进入 b5。','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'],
+['法兰西防御','锁住中心后，黑方用 c5 反击白方兵链的根部。','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6'],
+['卡罗康防御','先把浅格象走到兵链外，再用 e6 巩固中心。','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5'],
+['伦敦体系','先出象再走 e3，用 c3 支撑 d4。','d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6'],
+['王印度防御','黑方让白兵占据中心，王翼象出动后用 e5 反击。','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5'],
+['苏格兰开局','尽早用 d4 打开中心，争取主动出子。','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6'],
+['英格兰开局','用 c4 控制 d5，王翼象瞄准长斜线。','c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6'],
+['四马开局','先用双马控制中心，易位后再决定何时打开局面。','e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O'],
+['维也纳开局','用 Nc3 先守住 e4，随后用 f 兵争夺中心。','e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7'],
+['双马防御','黑马反击 e4。白马进攻 f7 后，及时用 d5 阻断白象。','e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5'],
+['俄罗斯防御','黑马反击 e4，先赶走白马，再吃回中心兵。','e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5'],
+['北欧防御','黑方立即反击 e4，白方趁攻击黑后的机会出马。','e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6'],
+['皮尔茨防御','白方先占中心，黑方用侧翼子力向中心施压。','e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O'],
+['斯拉夫防御','黑方用 c6 支持 d5，给浅格象保留出路。','d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5'],
+['尼姆佐印度防御','牵制 c3 马以限制 e4，同时尽快易位。','d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5'],
+['加泰罗尼亚开局','白象在 g2 沿长斜线向后翼施压。','d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O'],
+['西西里防御 · 龙式','黑象在 g7 瞄准长斜线，留意白方异侧易位后的进攻。','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7']
+]
+if(typeof module!=='undefined') module.exports=openings

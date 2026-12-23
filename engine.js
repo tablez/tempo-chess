@@ -1,0 +1,109 @@
+'use strict'
+const uciMove=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})
+function variation(fen,pv){
+ const board=new Chess(fen),path=[]
+ for(const u of pv){
+  const m=board.move(uciMove(u))
+  if(!m)break
+  path.push(m)
+ }
+ return path
+}
+const evaluation=(cp,turn)=>{
+ const w=turn==='w'?cp:-cp
+ if(Math.abs(w)>99000)return (w>0?'白':'黑')+'方杀棋 '+(100000-Math.abs(w))
+ return '白 '+(w>0?'+':'')+(w/100).toFixed(2)
+}
+function snapshot(choices,source,grade){
+ return {choices,source,grade,cp:choices[0].cp}
+}
+const Engine=(()=>{
+ const memo=new Map()
+ let worker,ready=false,current,boot,broken=false,watch
+ const tell=()=>window.dispatchEvent(new Event('enginechange'))
+ function init(){
+  if(worker)return
+  broken=false
+  try{
+   worker=new Worker('stockfish-17.1-lite-single-03e3232.js')
+   worker.onerror=fail
+   worker.onmessage=e=>message(e.data)
+   worker.postMessage('uci')
+   worker.postMessage('setoption name MultiPV value 3')
+   worker.postMessage('isready')
+   boot=setTimeout(()=>{if(!ready){broken=true;tell()}},18000)
+  }catch{fail()}
+ }
+ function fail(){
+  clearTimeout(boot);clearTimeout(watch)
+  worker?.terminate();worker=null;ready=false;broken=true
+  const job=current;current=null
+  if(job)job.finish(quick(job.fen))
+  tell()
+ }
+ function message(s){
+  if(s==='readyok'){clearTimeout(boot);broken=false;ready=true;tell();return}
+  if(!current)return
+  const m=s.match(/depth (\d+).*multipv (\d+) score (cp|mate) (-?\d+).* pv (.+)/)
+  if(m)current.options[m[2]-1]={depth:+m[1],cp:m[3]==='cp'?+m[4]:Math.sign(+m[4])*(100000-Math.abs(+m[4])),pv:m[5].trim().split(' ').slice(0,12)}
+  if(!s.startsWith('bestmove'))return
+  clearTimeout(watch)
+  const task=current;current=null
+  let list=task.options.filter(Boolean)
+  if(!list.length)return task.finish(quick(task.fen))
+  const r=snapshot(list,'Stockfish · 深度 '+list[0].depth,task.grade)
+  if(memo.size>900)memo.delete(memo.keys().next().value)
+  memo.set(task.key,r)
+  task.finish(r)
+ }
+ function lookup(fen){
+  const book=(typeof theory==='undefined'?null:theory[fen])||(typeof extensions==='undefined'?null:extensions[fen])
+  if(book)return snapshot(book,'Stockfish · 预计算 '+book[0].depth,3)
+ }
+ async function analyse(fen,quality=false,history=''){
+  let r=lookup(fen)
+  if(r)return r
+  const key=history||fen,grade=quality?2:1
+  r=memo.get(key)
+  if(r&&r.grade>=grade)return r
+  if(!ready)return r||quick(fen)
+  while(current)await current.done
+  let finish
+  const done=new Promise(res=>finish=res)
+  current={key,fen,finish,grade,done,options:[]}
+  watch=setTimeout(fail,8000)
+  worker.postMessage(history?'position startpos moves '+history:'position fen '+fen)
+  worker.postMessage(quality?'go depth 18 movetime 1600':'go depth 13 movetime 410')
+  return done
+ }
+ function quick(fen){
+  const value={p:100,n:320,b:330,r:500,q:900,k:0}
+  let g=new Chess(fen),base=0
+  for(const p of g.board().flat())if(p)base+=value[p.type]*(p.color===g.turn()?1:-1)
+  const center=s=>7-Math.abs(s.charCodeAt(0)-100.5)-Math.abs(+s[1]-4.5)
+  const rank=()=>g.moves({verbose:true}).map(m=>({
+   u:m.from+m.to+(m.promotion||''),
+   score:(value[m.captured]||0)+(m.promotion?value[m.promotion]-100:0)+(m.san.includes('#')?99999:m.san.includes('+')?18:0)+(m.san.startsWith('O-O')?45:0)+(center(m.to)-center(m.from))*(m.piece==='k'?-6:7)
+  })).sort((a,b)=>b.score-a.score)
+  const list=rank().map(m=>{
+   g.move(uciMove(m.u))
+   const reply=rank()[0]
+   const cp=g.in_checkmate()?99999:reply?.score>95000?-99999:!reply?0:base+m.score-reply.score
+   g.undo()
+   return {cp,pv:reply?[m.u,reply.u]:[m.u]}
+  }).sort((a,b)=>b.cp-a.cp).slice(0,3)
+  return list.length?snapshot(list,'轻量 · 两步估算',0):{choices:[],cp:g.in_checkmate()?-100000:0,grade:3,source:'终局'}
+ }
+ return {init,analyse,lookup,get ready(){return ready},get broken(){return broken},
+  retry(){if(!ready){worker?.terminate();worker=null;clearTimeout(boot);init();tell()}}}
+})()
+function verdict(pre,after,actual){
+ const top=pre.choices[0]?.pv[0],same=top===actual.from+actual.to+(actual.promotion||'')
+ if(!pre.grade||!after.grade)return {text:same?'轻量首选':'轻量参考',cls:'',loss:null}
+ const loss=same?0:Math.max(0,pre.cp+after.cp)
+ if(same)return {text:'首选',cls:'best',loss}
+ if(pre.cp>99000&&after.cp>=-99000)return {text:'错过杀棋',cls:'bad',loss}
+ if(after.cp>99000&&pre.cp>=-99000)return {text:'允许对方杀棋',cls:'bad',loss}
+ if(Math.abs(pre.cp)>99000&&Math.abs(after.cp)>99000)return {text:'杀棋变化',cls:'',loss:0}
+ return {text:loss<40?'好棋':loss<100?'不够准确':loss<200?'失误':'严重失误',cls:loss>=100?'bad':'',loss}
+}
