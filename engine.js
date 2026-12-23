@@ -40,20 +40,10 @@ const Engine=(()=>{
     }
    }catch{}
    if(!data){
-    const response=await fetch(url,{signal:cancel.signal})
-    if(!response.ok)throw Error('engine HTTP '+response.status)
-    const reader=response.body.getReader(),parts=[]
-    let received=0
-    while(true){
-     const {value,done}=await reader.read()
-     if(done)break
-     received+=value.byteLength;parts.push(value)
-     let pct=Math.floor(received*100/7280741)
-     if(pct!==progress){progress=pct;tell()}
-    }
-    if(received!==7280741)throw Error('engine incomplete')
-    data=new Blob(parts,{type:'application/wasm'})
-    cache?.put(url,new Response(data)).catch(()=>{})
+    data=await fetchEngine(url,cancel.signal,pct=>{
+     if(controller===cancel&&progress!==pct){progress=pct;tell()}
+    })
+    if(cache)cache.put(url,new Response(data)).then(()=>caches.delete('tempo-chunks-03e3232')).catch(()=>{})
    }
    if(controller!==cancel)return
    blob=URL.createObjectURL(data)
