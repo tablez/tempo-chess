@@ -50,7 +50,7 @@ async function run(){
  assert(!x.legal(s).some(m=>String(m)==='40,41'))
  s.b[40]=0;assert(x.check(s.b,1))
  let c=go.courses.find(c=>c.title.includes('打劫'))
- s=c.moves.slice(0,7).reduce(go.play,go.make())
+ s=c.moves.slice(0,7).reduce(go.play,go.make(9))
  assert(!go.legal(s).some(m=>m[1]===72))
  s=go.play(go.play(go.make(),[-1,-1]),[-1,-1]);assert.equal(s.win,-1)
  for(let side of [1,-1]){

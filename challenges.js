@@ -27,7 +27,7 @@ function task(k,i){
  let ring=[start-1,start+length,...white.flatMap(j=>[j-9,j+9])]
  const finish=ring.splice((i*3)%ring.length,1)[0]
  let seq=ring.flatMap((p,j)=>[p,white[j]??[0,2,6,8,1,7][j-length]]).concat(finish)
- return {moves:seq.map(p=>[-1,p]),text:'轮到黑方。找到白方一块棋的最后一口气，提掉 '+length+' 颗白子。'}
+ return {n:9,moves:seq.map(p=>[-1,p]),text:'轮到黑方。找到白方一块棋的最后一口气，提掉 '+length+' 颗白子。'}
 }
 export function challenges(k){
  return Array.from({length:16},(_,i)=>({title:({xiang:'一步将死',go:'紧气提子',five:i>=8?'唯一防守':'一手成五'})[k]+' · '+(i+1),task:true,...task(k,i)}))

@@ -11,7 +11,7 @@ function group(b,i,A){
  return {cells,libs}
 }
 function key(b){return b.join('')}
-function make(n=9){
+function make(n=19){
  let b=Array(n*n).fill(0)
  return {n,b,t:1,keys:[key(b)],pass:0,taken:[0,0],last:-1}
 }
@@ -163,6 +163,6 @@ const courses=[
  ['19 路 · 小目守角','在小目旁补一手小飞，构筑角部根据地。','D3 Q16 F4 D16 Q4',19],
  ['19 路 · 点三三','深入对方星位下方取角。沿边长出，体会角地与外势的交换。','D4 C3 C4 D3 E3 E2 E4 F2',19]
 ].map(([title,text,path,n=9])=>({title,text,n,moves:path.split(' ').map(p=>[-1,columns.indexOf(p[0])+(n-Number(p.slice(1)))*n])}))
-export default {valid:(s,[a,i])=>a===-1&&(i===-1||!!place(s,i)),names:['黑方','白方'],make,legal,play,analyze,courses,area,columns,sizes:[9,13,19],stones:true,scale:100,
+export default {valid:(s,[a,i])=>a===-1&&(i===-1||!!place(s,i)),names:['黑方','白方'],make,legal,play,analyze,courses,area,columns,sizes:[19,13,9],stones:true,scale:100,
  status:s=>'提子　黑 '+s.taken[0]+' · 白 '+s.taken[1]+(s.pass?'　上手停着':''),
  rules:'黑先，禁自杀和全局同形。连续两次停着按盘面数子，白贴 7.5 目。请先提净死子，未提的棋子按活子计算。点「数子」可看当前盘面。'}

@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=hall1'
+import {paint,square} from './grid.js?rev=board1'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -60,6 +60,7 @@ export function mount(root,k,g){
  const state=()=>branch?branch.state:states[at]
  const turn=()=>state().t
  const size=g.sizes?.[0]||g.make().n
+ const preferred=()=>g.sizes?.includes(get('boardSize',0))?get('boardSize',0):size
  const check=(obj,strict=true)=>{
   if(!obj||obj.game!==k||!Array.isArray(obj.moves)||obj.moves.length>1200||!(g.sizes||[size]).includes(obj.n))throw Error('棋盘或格式错误')
   const clean=make(obj.n,obj.mode==='free'?'free':'play',obj.side===-1?-1:1,[0,1,2].includes(obj.level)?obj.level:1)
@@ -114,17 +115,18 @@ export function mount(root,k,g){
  }
  function start(n=game.n,mode=game.mode,side=game.side,level=game.level){
   if(active?.moves.length)save(active)
+  if(g.sizes)put('boardSize',n)
   open(make(n,mode,side,level))
  }
  function restore(){open(active||make(size))}
  function newDialog(mode='play'){
-  modal('新对局','<p>'+esc(g.rules)+'</p><div class="settings">'+(g.sizes?'<label>棋盘<select id="size">'+options(g.sizes.map(n=>n+' × '+n),g.sizes.indexOf(game.n))+'</select></label>':'')+
+  modal('新对局','<p>'+esc(g.rules)+'</p><div class="settings">'+(g.sizes?'<label>棋盘<select id="size">'+options(g.sizes.map(n=>n+' × '+n),g.sizes.indexOf(preferred()))+'</select></label>':'')+
    '<label>模式<select id="kind">'+options(['人机实战','双人 / 自由摆演'],mode==='free'?1:0)+'</select></label><label>执方<select id="side">'+options(names,game.side<0?1:0)+'</select></label><label>AI 难度<select id="level">'+options(levels,game.level)+'</select></label></div>'+btn('begin','开始对局','primary'))
   action('begin',()=>start(g.sizes?g.sizes[+q('size').value]:size,+q('kind').value?'free':'play',+q('side').value?-1:1,+q('level').value))
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=hall1');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=board1');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -143,7 +145,7 @@ export function mount(root,k,g){
   draw()
  }
  function ask(s,l,actual,cb){
-  if(!worker)worker=new Worker('./think.js?rev=hall1')
+  if(!worker)worker=new Worker('./think.js?rev=board1')
   let token=++request
   worker.onmessage=e=>{
    if(token!==request)return
@@ -245,6 +247,13 @@ export function mount(root,k,g){
   let t=flip?-1:1
   q('north').innerHTML='<b>'+who(-t)+(game.mode==='play'?(-t===game.side?' · 我':' · AI'):'')+'</b><small>'+esc(g.status?.(s)||'')+'</small>'
   q('south').innerHTML='<b>'+who(t)+(game.mode==='play'?(t===game.side?' · 我':' · AI'):'')+'</b><small>'+s.n+(g.rows?' × '+g.rows:g.sizes?' 路':'')+'　·　第 '+at+' 步</small>'
+  if(g.sizes&&!view&&!c){
+   const sizes=document.createElement('select')
+   sizes.id='boardSize';sizes.setAttribute('aria-label','棋盘大小，切换后开始新局')
+   sizes.innerHTML=options(g.sizes.map(n=>n+' × '+n+(n===size?' 标准':'')),g.sizes.indexOf(s.n))
+   sizes.onchange=()=>{const n=g.sizes[+sizes.value];if(at&&!done(s)&&!confirm('当前棋局会保存到战绩。切换棋盘并开始新局？')){sizes.value=g.sizes.indexOf(s.n);return}start(n)}
+   q('north').append(sizes)
+  }
   if(g.layout)q('south').lastChild.textContent='第 '+at+' 步'
   board()
   q('modes').innerHTML=(practice.length?btn('study','新手教程',c?'on':'')+btn('opening','开局训练')+btn('tactics','关键一步'):'')+btn('match','人机实战',!view&&game.mode==='play'?'on':'')+btn('free','双人摆演',!view&&game.mode==='free'?'on':'')+btn('rules','规则')
@@ -451,5 +460,6 @@ export function mount(root,k,g){
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(at+(e.key==='ArrowLeft'?-1:1))}
  })
  let saved=get('active',null)
- try{open(saved||make(size))}catch{open(make(size));toast('上次自动存档无法读取')}
+ if(k==='go'&&saved?.moves?.length===0&&!get('boardSize',0))saved.n=size
+ try{open(saved||make(preferred()))}catch{open(make(size));toast('上次自动存档无法读取')}
 }

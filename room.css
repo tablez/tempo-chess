@@ -22,9 +22,11 @@ nav button.on,#steps button.on{background:var(--accent);color:var(--ink)}
 .tools button,.lessonrow button:first-child{flex:1}
 .stage{width:100%;display:grid;justify-items:center;position:sticky;top:10px}
 .tactics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.stage>.spread{width:min(100%,var(--max,calc(100dvh - 250px)));min-width:min(100%,340px);padding:10px 3px}
+.stage>.spread{width:min(100%,max(330px,calc((100dvh - 235px)*var(--boardRatio,1))));padding:8px 3px;gap:6px;flex-wrap:wrap}
+#boardSize{font-weight:600;font-size:13px;padding:5px 8px;color:var(--accent)}
+.goBoard .lines text,.fiveBoard .lines text{font-size:.37px}
 .stage .spread small{text-align:right}
-.surface{width:min(100%,max(330px,calc((100dvh - 250px)*var(--ratio))));position:relative;container-type:inline-size;user-select:none;touch-action:manipulation;border-radius:2.4%;background:linear-gradient(140deg,#fff2,transparent 60%,#5428000e),var(--wood);box-shadow:inset 0 0 0 1px #6b44182a,0 8px 0 color-mix(in srgb,var(--wood) 70%,#4f280e),0 15px 26px -12px #45261055;margin-bottom:10px}
+.surface{width:min(100%,max(330px,calc((100dvh - 235px)*var(--ratio))));position:relative;container-type:inline-size;user-select:none;touch-action:manipulation;border-radius:2.4%;background:linear-gradient(140deg,#fff2,transparent 60%,#5428000e),var(--wood);box-shadow:inset 0 0 0 1px #6b44182a,0 8px 0 color-mix(in srgb,var(--wood) 70%,#4f280e),0 15px 26px -12px #45261055;margin-bottom:10px}
 .lines{position:absolute;inset:0;width:100%;height:100%;fill:var(--stroke);stroke:var(--stroke);stroke-width:.022}
 .lines text{font:500 .29px 'Segoe UI','Microsoft YaHei',sans-serif;text-anchor:middle;dominant-baseline:central;stroke:none}
 .lines.turned text{transform-box:fill-box;transform-origin:center;transform:rotate(180deg)}
@@ -74,8 +76,11 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 @media(max-width:790px){
  .room{grid-template-columns:minmax(0,1fr);max-width:600px;margin:6px auto 24px;gap:4px}
  .stage{grid-row:1;position:static}.stage>.spread,.surface{width:100%}
- .goBoard .lines text,.fiveBoard .lines text{font-size:.43px}
- .roomHead nav button{padding:8px 6px;font-size:12px}
+ .goBoard .lines text,.fiveBoard .lines text{font-size:.48px}
+ #boardSize{padding:5px 3px;font-size:12px}
+ .roomHead nav button{padding:8px 4px;font-size:12px}
+ .roomHead nav:has(#tactics){display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:2px}
+ @media(max-width:365px){.roomHead nav:has(#tactics){grid-template-columns:repeat(3,minmax(0,1fr))}}
  .roomHead{padding:10px 3%}.roomHead strong{font-size:17px}
  .roomHead button,.room button,dialog button,dialog select{font-size:13px;padding:8px}
  .roomHead nav{justify-content:flex-start;gap:4px}.roomHead>.row{gap:4px}

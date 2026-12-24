@@ -36,11 +36,12 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
  const {w,h,points,svg}=g.layout?g.layout(s):board(s,g,k)
  const {flip,selected,targets,last,tip,area}=opt
  const coords=i=>{let [x,y]=points[i];return [100*(flip?w-x:x)/w,100*(flip?h-y:y)/h]}
- const stones=g.stones
- let body='<svg viewBox="0 0 '+w+' '+h+'" style="transform:rotate('+(flip?180:0)+'deg)" class="lines '+(flip?'turned':'')+'">'+svg+'</svg>'
- el.style.aspectRatio=w+'/'+h
+ const stones=g.stones,ratio=w/h*(k==='go'?23/24:1)
+ let body='<svg preserveAspectRatio="none" viewBox="0 0 '+w+' '+h+'" style="transform:rotate('+(flip?180:0)+'deg)" class="lines '+(flip?'turned':'')+'">'+svg+'</svg>'
+ el.style.aspectRatio=String(ratio)
  el.style.setProperty('--units',w)
- el.style.setProperty('--ratio',w/h)
+ el.style.setProperty('--ratio',ratio)
+ el.parentElement.style.setProperty('--boardRatio',ratio)
  el.className='surface '+k+'Board'
  const at=el.dataset.pos
  el.dataset.pos=s.b.join(',')+'/'+s.t
@@ -53,7 +54,7 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
   if(last?.includes(i)&&last.slice(0,2).includes(i))classes.push('recent')
   if(tip?.slice(0,2).includes(i))classes.push('tip')
   if(s.glow?.includes(i))classes.push('won')
-  let label=(g.coord?.(s,i)||square(i,g.cols||s.n,g.columns))+(p?' '+g.names[p>0?0:1]+(g.sym?.(p,s,i)||''):'')
+  let label=(g.coord?.(s,i)||(k==='xiang'?'九八七六五四三二一'[i%9]+'路 第'+(10-(i/9|0))+'行':square(i,g.cols||s.n,g.columns)))+(p?' '+g.names[p>0?0:1]+(g.sym?.(p,s,i)||''):'')
   body+='<button class="'+classes.join(' ')+'" aria-label="'+label+'" title="'+label+'" style="left:'+x+'%;top:'+y+'%" data-i="'+i+'">'
   if(p)body+='<span class="man '+(stones?'stone ':'')+(p===1||p>0?'first':'second')+'">'+(g.sym?.(p,s,i)||'')+'</span>'
   else if(area?.territory[i])body+='<i class="territory '+(area.territory[i]===1?'first':'second')+'"></i>'

@@ -22,8 +22,8 @@ window.Tempo=(()=>{
  function warm(active){
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=open1','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=hall1'])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=open1','room.css?rev=hall1')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=board1','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=board1'])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=board1','room.css?rev=board1')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -66,14 +66,14 @@ window.Tempo=(()=>{
   }
  }
  async function launch(k){
-  if(k==='chess')return location.replace('chess.html?rev=open1')
+  if(k==='chess')return location.replace('chess.html?rev=board1')
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='room.css?rev=hall1'
+  link.rel='stylesheet';link.href='room.css?rev=board1'
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=open1'),import('./'+k+'.js?rev=hall1'),ready,import('./grid.js?rev=hall1'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=hall1')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=board1'),import('./'+k+'.js?rev=board1'),ready,import('./grid.js?rev=board1'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=board1')]:[])])
    document.title=catalog[k][0]+' · Tempo'
    room.mount(root,k,game.default)
    warm(k)
