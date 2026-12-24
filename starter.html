@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新手教程 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc14">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="path.css?rev=zc12">
+<link rel="stylesheet" href="starter.css?rev=zc27">
+</head>
+<body>
+<header class="pathHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a>
+ <a class="home" href="./?hall=1">‹ 大厅</a>
+ <a class="home" id="back" href="./?hall=1">返回实战</a>
+ <button id="paths">选课</button><button id="results">学习记录</button>
+</header>
+<main class="school">
+ <section id="topic">
+  <nav id="subjects" aria-label="选择棋种"></nav>
+  <div class="unit">
+   <div class="spread"><span id="number"></span></div>
+   <h1 id="title">载入练习…</h1>
+   <p id="goal"></p>
+  </div>
+ </section>
+ <section class="stage">
+  <div id="north" class="spread"><b id="turn"></b><span id="round"></span></div>
+  <div id="board"></div>
+  <div id="south" class="spread"><span id="legend"></span><button id="rules">规则</button></div>
+ </section>
+ <aside id="coach">
+  <div id="comment" aria-live="polite"></div>
+  <div id="actions"></div>
+  <div id="memory" role="status"></div>
+ </aside>
+ <section id="road">
+  <div class="spread"><b>新手教程</b><span id="track"></span></div>
+  <div class="routes" id="list"></div>
+  <div class="spread" id="testBar"><span id="best"></span><button id="exam">六题小考</button></div>
+ </section>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<script src="lobby.js?rev=zc27"></script>
+<script type="module" src="starter.js?rev=zc27"></script>
+</body></html>

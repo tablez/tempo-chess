@@ -2,6 +2,12 @@
 
 [打开训练室](https://tablez.github.io/tempo-chess/)
 
+## 飞行棋、跳棋与斗兽棋新手教程
+
+从各游戏的「新手教程」进入，或直接打开[飞行棋](https://tablez.github.io/tempo-chess/starter.html?rev=zc27&game=flight)、[跳棋](https://tablez.github.io/tempo-chess/starter.html?rev=zc27&game=star)、[斗兽棋](https://tablez.github.io/tempo-chess/starter.html?rev=zc27&game=jungle)。每款六课，先在真实棋盘上跟练，再独立做一道变式。看示范不会记为独立通过。看走前、重播走法可对照路线。飞行棋使用固定教学点数，实战仍然随机掷骰。
+
+选课里有六题小考，每课一道新局面，按第一次合法走法计分。答错可以在「学习记录」中重练，补练不会改写原成绩。课程进度、小考中断位置和最近 20 次小考成绩仅保存在本机当前浏览器，与实战战绩分开保存。刷新后可点「继续小考」回到未完成的题目。
+
 ## 我的开局树
 
 在[开局研究室](https://tablez.github.io/tempo-chess/lines.html?rev=zc26)或成长档案打开[我的开局树](https://tablez.github.io/tempo-chess/branches.html?rev=zc26)。按棋种、尺寸、本人执色和对局来源筛选。绿色表示自己的实战，蓝色表示只见于教学的走法，金色标出当前对照的下一手。点数字或走法可沿分支前进。还没有战绩时可以直接练习 58 条教学路线。五子棋教学使用 15 路。

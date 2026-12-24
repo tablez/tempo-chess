@@ -23,8 +23,8 @@ window.Tempo=(()=>{
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const current=get('choices',{}),likes=new Set((Array.isArray(current.likes)?current.likes:[]).filter(valid))
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc21','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc24':'zc11')])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc20a','room.css?rev=zc14')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc21','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc24':k==='flight'?'zc27':'zc11')])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc27','room.css?rev=zc14')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -73,7 +73,7 @@ window.Tempo=(()=>{
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc20a'),import('./'+k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc24':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc24')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc27'),import('./'+k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc24':k==='flight'?'zc27':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc24')]:[])])
    const route=new URL(location.href)
    route.hash=tag;route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

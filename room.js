@@ -402,6 +402,10 @@ export function mount(root,k,g){
   }
   board()
   q('modes').innerHTML=(practice.length?btn('study','新手教程',c?'on':'')+btn('opening','开局训练')+btn('tactics','关键一步'):'')+btn('match','人机实战',!view&&game.mode==='play'?'on':'')+btn('free','双人摆演',!view&&game.mode==='free'?'on':'')+btn('rules','规则')
+  if(['flight','star','jungle'].includes(k)){
+   q('modes').insertAdjacentHTML('afterbegin',btn('starter','新手教程'))
+   action('starter',()=>location.assign('starter.html?rev=zc27&game='+k))
+  }
   if(practice.length){
    for(const [id,text] of Object.entries({study:'教程',opening:'开局',tactics:'战术',match:'人机',free:'双人'})){
     const button=q(id),label=button.textContent

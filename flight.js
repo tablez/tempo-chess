@@ -26,7 +26,7 @@ function pos(j,d){
  if(d>=52)return (j<4?52:58)+d-52
  return (d+(j<4?1:27))%52
 }
-function build(p,t,quickLaunch){
+export function build(p,t,quickLaunch){
  let b=Array(72).fill(0)
  p.forEach((d,j)=>{if(d<57)b[pos(j,d)]+=j<4?1:-1})
  let o={b,p,n:16,t,quickLaunch}

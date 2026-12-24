@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "bc88c71ba6da",
+ "version": "cc5a64d240c2",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -163,8 +163,8 @@
    7342
   ],
   "flight.js": [
-   "61a7aa1705e0cbfe4a23e8f3d1ce741cca72a2477c71e19a1163d1384b897e09",
-   4301
+   "70a975618cb3e4dcd5eb15bb009776ba4d4204712a5dc992b32b59712087f161",
+   4308
   ],
   "go.js": [
    "096394450842c4a6103ed0648b2518e9983307dfc68d998a15ec11938f621e08",
@@ -195,7 +195,7 @@
    10828
   ],
   "index.html": [
-   "7e1ea9b01382f9585ecfa0fc329c2b9d319a093a7a5caf4c2ddc0c12d1720e4a",
+   "35d839611d78d57546641accac50cf0ad7c89d10241682dad3ab4dad12820caa",
    627
   ],
   "interaction.js": [
@@ -271,8 +271,8 @@
    1896
   ],
   "lobby.js": [
-   "d7899c1389df021ea0e98935493fe2c331a65409446f822d3cddbc643d726b75",
-   6664
+   "f082a36dfad6b779ed890c3b0216c4fc81f45032ad3042a463faec67ca6a030d",
+   6702
   ],
   "look.js": [
    "6120e5ddd1495e9a01a0adeea57c08b02b7598328d06af4bb500d36813438f0b",
@@ -427,8 +427,8 @@
    29481
   ],
   "room.js": [
-   "1d4b625e4f40c04d91f0ea565718c1af5c1ccebcccedbccef69d457313795701",
-   45333
+   "5af9f8829765457b8618456f46f1e04dee76eb85a54af4c5018f73c727ef9611",
+   45534
   ],
   "skill-ai.js": [
    "0fb8789c620ad2c57adebc587ba2a9cc0c0cdeb65ed17bd866b70b218ae16f4b",
@@ -457,6 +457,22 @@
   "star.js": [
    "879e5c320dc2afbfa6999705d7a230cf9f179d9b5a4ab30da6941fcebb001258",
    3217
+  ],
+  "starter-model.js": [
+   "b62e57d20ad3d74bd28b6aec4e512c0e0d03055eb0758b1120cf5844d08f2fb2",
+   10688
+  ],
+  "starter.css": [
+   "3e0b2c8ada5cf5f1794fe60572e185bc4e617c99a50bd34cac9d9af40ef21d85",
+   3623
+  ],
+  "starter.html": [
+   "10eeefa3c8307236ae8bea2bb286dd295d8840b8e85a33a6822937ad21e4db7f",
+   1914
+  ],
+  "starter.js": [
+   "9cca8ccb6061cce7ab98af40f751562bd7561238679bef1f9cecf6d5556c44c8",
+   12623
   ],
   "stockfish-17.1-lite-single-03e3232.js": [
    "1c8265e52fdaef797684b4979b42c5dcfe0350df3e11a87e48e4ec5f86e0ca5c",
