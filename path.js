@@ -304,5 +304,7 @@ window.addEventListener('storage',e=>{
 const asked=url.searchParams.get('game')
 const first=book.games.includes(asked)?asked:book.game
 const step=url.searchParams.get('step')
-if(/^(?:[0-9]|1[0-5])$/.test(step))goto(first,Math.floor(step/4),step%4,false,false,true)
+const independent=url.searchParams.get('retry')==='1'&&step%4>=2
+url.searchParams.delete('retry')
+if(/^(?:[0-9]|1[0-5])$/.test(step))goto(first,Math.floor(step/4),step%4,independent,false,!independent)
 else goto(...book.last(first),false,false,true)

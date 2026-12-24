@@ -41,11 +41,11 @@ window.Tempo=(()=>{
  async function lobby(){
   root.innerHTML='<main class="loading">正在打开游戏大厅…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='hall.css?rev=zc14'
+  link.rel='stylesheet';link.href='hall.css?rev=zc17'
   try{
    const ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [hall]=await Promise.all([import('./hall.js?rev=zc14'),ready,import('./hall-art.js?rev=zc11'),import('./hall-data.js?rev=zc11')])
+   const [hall]=await Promise.all([import('./hall.js?rev=zc17'),ready,import('./hall-art.js?rev=zc11'),import('./hall-data.js?rev=zc11')])
    hall.mountHall(root,(...args)=>{link.remove();launch(...args)},brand)
   }catch(err){
    console.error(err)

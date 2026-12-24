@@ -1,6 +1,7 @@
 import {types,boards,boardRow,puzzleRow,fmt,esc,name} from './hall-data.js?rev=zc11'
 import {entries} from './progress-store.js?rev=zc11'
 import {picture} from './hall-art.js?rev=zc11'
+import {assessments} from './records.js?rev=zc17'
 const q=id=>document.getElementById(id)
 function collect(){
  const all=[],seen=new Set()
@@ -19,6 +20,11 @@ function collect(){
   if(Array.isArray(list))for(const s of list)include(k,s,false)
   else invalid++
  }
+ for(const k of boards.slice(0,4)){
+  const data=assessments(k)
+  if(!data)invalid++
+  else all.push(...data)
+ }
  for(const slot of entries()){
   if(!slot.s){invalid++;continue}
   const row=puzzleRow(slot.k,slot.s,slot.active)
@@ -30,26 +36,27 @@ function collect(){
 export function openVault(dialog,start,activate){
  const {all,invalid}=collect()
  let category=start,limit=24
- const tabs=[['all','全部'],['active','可继续'],['replay','未回放'],['review','未复盘'],['done','已结束']]
+ const tabs=[['all','全部'],['active','可继续'],['replay','未回放'],['review','未复盘'],['done','已结束'],['skill','评测']]
  const btn=(id,text,cl='')=>'<button class="'+cl+'" data-v-action="'+id+'">'+text+'</button>'
  dialog.innerHTML='<div class="vHead"><h2>对局中心</h2><button id="closeVault" aria-label="关闭">✕</button></div>'+
  '<div class="vFilters"><select id="vGame" aria-label="按游戏筛选"><option value="">全部游戏</option>'+types.map(k=>'<option value="'+k+'">'+name(k)+'</option>').join('')+'</select>'+
  '<input id="vQuery" type="search" placeholder="搜索游戏、局名或日期" aria-label="搜索对局"></div>'+
  '<div id="vTabs">'+tabs.map(([k,t])=>'<button data-v-tab="'+k+'">'+t+'</button>').join('')+'</div>'+
- '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
+ '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc17">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
  const list=q('vItems')
  function draw(){
   const needle=q('vQuery').value.trim().toLowerCase(),k=q('vGame').value
   const filtered=all.filter(r=>(!k||k===r.k)&&(!needle||[name(r.k),r.title,fmt(r.t),r.detail].join(' ').toLowerCase().includes(needle))&&
-   (category==='all'||category==='active'&&(r.active||r.puzzle)&&!r.done||category==='done'&&r.done||
-    (r.moves>0&&!r.puzzle&&(category==='review'&&!r.reviewed||category==='replay'&&!r.replayed))))
+   (category==='all'||category==='skill'&&r.skill||category==='active'&&(r.active||r.puzzle)&&!r.done||category==='done'&&r.done||
+    (r.moves>0&&!r.puzzle&&(category==='review'&&(!r.skill||r.done)&&!r.reviewed||category==='replay'&&!r.skill&&!r.replayed))))
   for(const el of dialog.querySelectorAll('[data-v-tab]'))el.setAttribute('aria-pressed',el.dataset.vTab===category)
   q('vTotal').textContent=filtered.length+' 局　·　按最近时间排列'+(invalid?'　·　跳过 '+invalid+' 份异常记录':'')
   const rows=filtered.slice(0,limit)
   list.innerHTML=rows.map((r,i)=>{
    let actions=''
    if(!r.done&&(r.active||r.puzzle))actions+=btn('resume','继续','primary')
-   if(!r.puzzle&&r.moves>0){
+   if(r.skill&&r.done)actions+=btn('analysis',r.reviewed?'✓ 赛后分析':'赛后分析',r.reviewed?'visit seen':'visit')
+   if(!r.skill&&!r.puzzle&&r.moves>0){
     if(r.active||r.id){
      actions+=btn('replay',r.replayed?'✓ 回放':'回放','visit'+(r.replayed?' seen':''))
      actions+=btn('review',r.reviewed?'✓ 复盘':'复盘','visit'+(r.reviewed?' seen':''))

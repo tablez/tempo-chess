@@ -1,4 +1,4 @@
-import {arena,levels,strengths,progress,expected,validBook,sizes} from './skill-model.js?rev=zc14'
+import {arena,levels,strengths,progress,expected,validBook,sizes,markReviewed} from './skill-model.js?rev=zc17'
 import {opponent} from './skill-ai.js?rev=zc14'
 import {paint} from './grid.js?rev=zc12'
 
@@ -217,6 +217,7 @@ function analyze(){
    trial.push(frame)
   }
   const match=trial[0]?.label===frames[at].label
+  if(trial.length&&review)markReviewed(k,review.r)
   variation={frames:trial,show:0,text:trial.length?data.source+'。'+(match?'本手与首选一致。':'可以比较 '+trial[0].label+'。')+'试算不影响评测分。':'本机暂时无法给出建议，可以重试。'}
   controls()
  }
@@ -294,13 +295,16 @@ function records(){
  }).join('')
  dialog(name(k)+' · 评测记录','<div class="totals">'+group+'</div>'+(active()?'<p>当前评测已自动保存。'+btn('restore','返回当前局')+'</p>':'')+(rows.length?recent.map(({r,score,change},i)=>'<div class="exercise"><div><b>'+outcome(r.result)+' · '+levels[r.level]+' · '+who(r.side)+'</b><small>'+format(r.date)+'　'+r.moves.length+' 手</small></div><b>'+score+' 分 '+sign(change)+'</b>'+btn('record'+i,'复盘')+'</div>').join(''):'<p>还没有评测记录。普通练习对局不参与评分。</p>'))
  on('restore',()=>open(k,true))
- recent.forEach((row,i)=>on('record'+i,()=>{
+ recent.forEach((row,i)=>on('record'+i,()=>showRecord(row)))
+}
+function showRecord(row){
+  if(!row)return dialog('记录不存在','<p>请返回成长档案刷新后重试。</p>')
   let history
   try{history=t.restore(row.r)}catch{return dialog('棋谱异常','<p>无法还原这盘棋，原数据已保留。</p>')}
+  markReviewed(k,row.r)
   stop();q('sheet').close()
   frames=history;review=row;side=row.r.side;level=row.r.level;flip=!!side&&!t.g.stones;at=frames.length-1
   render()
- }))
 }
 on('paths',records);on('close',()=>q('sheet').close());on('flip',()=>{flip=!flip;board()})
 on('mistakes',()=>dialog('棋力指数怎么算？','<p>本站的 0–100 分练习指数，仅用于对比自己在同一棋种下的表现。没有与正式等级分或其他玩家校准。每种棋从 50 分起算，首盘结束后显示。</p><p>按对局结果计分。胜得 1，和得 0.5，负得 0。入门、标准、挑战三档的参考分为 30、50、70。挑战更强对手时，胜局加分更多，败局扣分更少。</p><p>预期得分 = 1 ÷ (1 + 10 的 ((对手参考分 − 当前分) ÷ 40) 次方)。变化 = 系数 × (实际得分 − 预期得分)，取整后限制在 0–100 分。前 5 局系数 24，第 6 至 15 局为 14，之后为 9。</p><p>不计普通对局、未完局或未出手取消的对局。走棋后认输计负。国际象棋最多 600 手，其余最多 900 手，达到上限未分胜负计和。'+rules()+'</p><p>对局与战绩保存在当前浏览器。清理网站数据将丢失这些记录。</p>'))
@@ -311,4 +315,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(at+(e.key==='ArrowLeft'?-1:1))}
 })
 const wanted=url.searchParams.get('game')
-open(games.includes(wanted)?wanted:games.find(g=>Tempo.get(key(g),{})?.active)||'chess')
+const requested=url.searchParams.get('record'),resume=url.searchParams.get('resume')==='1'
+url.searchParams.delete('record');url.searchParams.delete('resume')
+open(games.includes(wanted)?wanted:games.find(g=>Tempo.get('skill.v1.'+g,{})?.active)||'chess',resume&&!requested)
+if(requested)showRecord(rows.find(x=>x.r.id===requested))

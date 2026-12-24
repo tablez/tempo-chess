@@ -312,3 +312,10 @@
 }
 #entry .skillHero .bannerArt{right:0;width:49%;transform-origin:right bottom}
 @media(max-width:460px){#entry .skillHero .bannerArt{width:42%}}
+
+#entry #profile{font-weight:650;color:var(--accent);padding:7px;font-size:14px;white-space:nowrap}
+#entry #profile:hover{text-decoration:underline}
+@media(max-width:830px){#entry #profile{font-size:13px;padding:6px 3px}}
+@media(max-width:480px){#entry #profile span{display:none}#entry #vault svg{display:none}}
+@media(max-width:390px){#entry .mastInner .subtitle{font-size:8px;letter-spacing:0}#entry .mastButtons{gap:3px}#entry .mastButtons button,#entry #school{font-size:12px;padding:6px 4px}}
+@media(max-width:349px){#entry .mastInner .subtitle{font-size:7px}#entry .mastInner .logo{font-size:17px}#entry .mastInner .logo i{width:14px;height:14px}}

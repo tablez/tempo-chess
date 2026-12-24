@@ -331,4 +331,7 @@ window.addEventListener('storage',e=>{
  }
 })
 const wanted=url.searchParams.get('game')
-open(keys.includes(wanted)?wanted:db.game)
+const retry=url.searchParams.get('retry'),color=url.searchParams.get('side')
+url.searchParams.delete('retry');url.searchParams.delete('side')
+if(db.ids.get(retry)?.k===wanted&&['0','1'].includes(color))train('fixed',+color,retry)
+else open(keys.includes(wanted)?wanted:db.game)

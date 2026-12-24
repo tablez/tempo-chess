@@ -8,9 +8,9 @@ export function mountHall(root,open,brand){
  const likes=new Set(Array.isArray(saved.likes)?saved.likes.filter(k=>types.includes(k)):[])
  const tabs=[['all','全部'],['classic','经典棋类'],['casual','休闲对战'],['logic','益智'],['likes','收藏']]
  let pick=main||'chess',filter='all',info,departure=false
- root.innerHTML='<div id="entry"><header class="mast"><div class="mastInner">'+brand+'<span class="subtitle">Puzzle · 10 in 1 with AI</span><div class="mastButtons"><a id="school" href="path.html?rev=zc13">四棋学堂</a><button id="vault">'+glyph('archive')+'对局中心</button><button id="themeMenu" aria-label="大厅外观" title="大厅外观">'+glyph('sun')+'</button></div></div></header>'+
- '<main class="hall"><div class="feature"><section class="skillHero"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><span id="dailyDate"></span><h1><a href="skill.html?rev=zc14">棋力评测</a></h1><p>与 AI 实战，记录四种棋的进步</p><div id="dailyAction"><a href="skill.html?rev=zc14" id="skillHub"><b>开始评测 '+glyph('arrow')+'</b></a><a class="dailyCard" href="daily.html?rev=zc12"></a></div></div></section>'+
- '<div class="portals"><a id="linesHub" href="lines.html?rev=zc13"><i>'+glyph('play')+'</i><div><b>开局研究室</b><small>58 条路线<span> · 分支探索与对练</span></small></div>'+glyph('arrow')+'</a>'+[['labHub','lab','实战训练'],['progressHub','progress','益智进度']].map(([id,f,t])=>'<a id="'+id+'" href="'+f+'.html?rev=zc11"><i>'+glyph(f)+'</i><div><b>'+t+'</b><small></small></div>'+glyph('arrow')+'</a>').join('')+'</div></div>'+
+ root.innerHTML='<div id="entry"><header class="mast"><div class="mastInner">'+brand+'<span class="subtitle">Puzzle · 10 in 1 with AI</span><div class="mastButtons"><a id="profile" href="profile.html?rev=zc17"><span>成长</span>档案</a><a id="school" href="path.html?rev=zc13">四棋学堂</a><button id="vault">'+glyph('archive')+'对局中心</button><button id="themeMenu" aria-label="大厅外观" title="大厅外观">'+glyph('sun')+'</button></div></div></header>'+
+ '<main class="hall"><div class="feature"><section class="skillHero"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><span id="dailyDate"></span><h1><a href="skill.html?rev=zc17">棋力评测</a></h1><p>与 AI 实战，记录四种棋的进步</p><div id="dailyAction"><a href="skill.html?rev=zc17" id="skillHub"><b>开始评测 '+glyph('arrow')+'</b></a><a class="dailyCard" href="daily.html?rev=zc12"></a></div></div></section>'+
+ '<div class="portals"><a id="linesHub" href="lines.html?rev=zc17"><i>'+glyph('play')+'</i><div><b>开局研究室</b><small>58 条路线<span> · 分支探索与对练</span></small></div>'+glyph('arrow')+'</a>'+[['labHub','lab','实战训练'],['progressHub','progress','益智进度']].map(([id,f,t])=>'<a id="'+id+'" href="'+f+'.html?rev=zc11"><i>'+glyph(f)+'</i><div><b>'+t+'</b><small></small></div>'+glyph('arrow')+'</a>').join('')+'</div></div>'+
  '<section id="recent" hidden></section>'+
  '<section class="collection"><div class="catalogTitle"><h2>游戏库</h2><div class="filterButtons" role="group" aria-label="游戏分类">'+tabs.map(([id,text])=>'<button data-category="'+id+'">'+text+'</button>').join('')+'</div></div>'+
  '<div class="cards"></div><div id="noCards" hidden>点游戏右上角的星标，把喜欢的游戏收藏到这里。<button id="allGames">查看全部</button></div></section>'+
@@ -39,7 +39,7 @@ export function mountHall(root,open,brand){
   clearTimeout(notify.id);notify.id=setTimeout(()=>{if(q('info'))q('info').hidden=true},4200)
  }
  function showVault(tab='all'){
-  import('./hall-vault.js?rev=zc11').then(({openVault})=>{
+  import('./hall-vault.js?rev=zc17').then(({openVault})=>{
    if(dialog.isConnected&&!dialog.open)openVault(dialog,tab,activate)
   }).catch(()=>notify('暂时无法读取对局中心，请检查网络或浏览器存储。'))
  }
@@ -48,6 +48,7 @@ export function mountHall(root,open,brand){
   departure=true
   const k=item.k
   try{
+   if(item.skill)return location.assign('skill.html?rev=zc17&game='+k+(item.active?'&resume=1':'&record='+item.id))
    if(item.puzzle){
     const m=await import('./progress-store.js?rev=zc11')
     const slot=item.slot||m.entries().find(x=>x.k===k&&x.active)
@@ -129,6 +130,7 @@ export function mountHall(root,open,brand){
  dialog.onclick=e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
  let timer
  function sync(e){
+  if(e.type==='pageshow'&&e.persisted)departure=false
   if(e.type==='storage'&&e.key&&!e.key.startsWith('tempo.'))return
   clearTimeout(timer)
   timer=setTimeout(refresh,120)
