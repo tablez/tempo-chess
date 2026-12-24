@@ -4,9 +4,10 @@ import {library} from './lines-data.js?rev=zc13'
 import {notebook} from './lines-store.js?rev=zc13'
 import {categories,archivePlan,verifyArchive,stable,output} from './profile-archive.js?rev=zc20a'
 
+import {learning,storageKey,learnPlan,verifyLearning,learnOutput} from './learning-pack.js?rev=zc31'
 const format='ZChess.Training.1'
-export const keys=[...games,'path','lines',...categories]
-const exactKey=k=>k==='path'||k==='lines'?'tempo.'+k+'.v1':scoreKey(k)
+export const keys=[...games,'path','lines',...categories,...learning]
+const exactKey=k=>learning.includes(k)?storageKey(k):k==='path'||k==='lines'?'tempo.'+k+'.v1':scoreKey(k)
 const routes=notebook(library(openings)).ids
 const paths=new Set(games.flatMap(k=>Array.from({length:16},(_,i)=>k+Math.floor(i/4)+(i%4))))
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
@@ -135,11 +136,12 @@ function mergeCourse(k,local,remote,plan){
 export function parse(text){
  let file
  try{file=JSON.parse(text)}catch{throw Error('文件不是有效的 JSON，未写入任何数据。')}
- check([format,'ZChess.Training.2'].includes(file?.format)&&object(file.sections)&&keys.some(k=>Object.hasOwn(file.sections,k)),'请选择成长档案导出的备份包。单独棋谱请在对应棋类的战绩中导入。')
+ check([format,'ZChess.Training.2','ZChess.Training.3'].includes(file?.format)&&object(file.sections)&&keys.some(k=>Object.hasOwn(file.sections,k)),'请选择成长档案导出的备份包。单独棋谱请在对应棋类的战绩中导入。')
  return file.sections
 }
 export function inspect(k,sections){
  check(keys.includes(k))
+ if(learning.includes(k))return learnPlan(k,sections)
  if(categories.includes(k))return archivePlan(k,sections)
  const key=exactKey(k),before=localStorage.getItem(key)
  const plan={k,key,before,added:0,updated:0,skipped:0,conflicts:0}
@@ -166,6 +168,7 @@ export function inspect(k,sections){
  return plan
 }
 export async function validate(plan,signal){
+ if(learning.includes(plan.k))return verifyLearning(plan,signal)
  if(categories.includes(plan.k))return verifyArchive(plan,signal)
  await checkMoves(plan.k,plan.verify||plan.data,signal)
  plan.checked=true
@@ -173,8 +176,8 @@ export async function validate(plan,signal){
 export function bundle(plans,privateText=false){
  check(plans.length>0&&plans.every(x=>x.checked&&x.data))
  check(plans.every(p=>p.inputs?stable(p):localStorage.getItem(p.key)===p.before),'本机记录已变化，请重新打开备份。')
- const sections=Object.fromEntries(plans.map(x=>[x.k,x.inputs?output(x,privateText):x.data]))
- const json=JSON.stringify({format:plans.some(x=>x.inputs)?'ZChess.Training.2':format,created:Date.now(),sections})
+ const sections=Object.fromEntries(plans.map(x=>[x.k,x.learning?learnOutput(x,privateText):x.inputs?output(x,privateText):x.data]))
+ const json=JSON.stringify({format:plans.some(x=>x.learning)?'ZChess.Training.3':plans.some(x=>x.inputs)?'ZChess.Training.2':format,created:Date.now(),sections})
  check(new Blob([json]).size<=16*1024*1024,'文件超过 16 MB，请减少所选项目后分批下载。')
  return json
 }

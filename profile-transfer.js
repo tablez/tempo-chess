@@ -1,8 +1,8 @@
-import {keys,inspect,validate,parse,apply,bundle} from './profile-pack.js?rev=zc20a'
+import {keys,inspect,validate,parse,apply,bundle} from './profile-pack.js?rev=zc31'
 import {name} from './hall-data.js?rev=zc18'
 const q=id=>document.getElementById(id)
-const title=k=>k.includes('-')?name(k.split('-')[1]):k==='lines'?'开局研究室':k==='path'?'四棋学堂':name(k)+'评测'
-const group=k=>k.startsWith('match-')?'普通对局':k.startsWith('lab-')?'实战题库':'评测与学习进度'
+const title=k=>k==='sprint'?'限手挑战 · 四棋':k==='tactic'?'连招实训 · 四棋':k.includes('-')?name(k.split('-')[1]):k==='lines'?'开局研究室':k==='path'?'四棋学堂':name(k)+'评测'
+const group=k=>k==='sprint'||k==='tactic'?'实战闯关':k.startsWith('compose-')?'自摆局面':k.startsWith('starter-')?'新手教程':k.startsWith('match-')?'普通对局':k.startsWith('lab-')?'实战题库':'评测与学习进度'
 let session=0
 export async function show(file,done){
  const dialog=q('transfer'),options=q('options'),run=q('confirm'),state=q('state')
@@ -13,7 +13,7 @@ export async function show(file,done){
  const current=()=>dialog.open&&serial===session
  const all=q('selectAll')
  q('caption').textContent=file?'导入预览':'备份成长档案'
- q('help').textContent=file?'文件只在本机检查。同局保留本机笔记和当前局，合并查看标记。走法分叉时另存一局，题目只更新较新的进度。':'选择想带走的记录，下载本地 JSON。默认不包含自定义标题和对局笔记。'
+ q('help').textContent=file?'文件只在本机检查。保留本机当前局、笔记与草稿。不同草稿存为收藏。闯关次数取较大值，保留独立最佳。小考保留本机顺序。':'选择想带走的记录，下载本地 JSON。默认隐藏局面名称、自定义标题和对局笔记。'
  q('personal').checked=false
  q('privacy').hidden=true
  state.textContent='正在读取…'
@@ -38,10 +38,10 @@ export async function show(file,done){
    const toggle=header.querySelector('button')
    toggle.disabled=!members.length
    toggle.textContent=members.length===0?'无可选项':checked.length===members.length?'取消本组':'选择本组'
-   if(checked.length&&section!=='评测与学习进度')totals.push(checked.reduce((n,x)=>n+x.plan.count,0)+(section==='普通对局'?' 局':' 题'))
+   if(checked.length&&['普通对局','实战题库'].includes(section))totals.push(checked.reduce((n,x)=>n+x.plan.count,0)+(section==='普通对局'?' 局':' 题'))
   }
   const summary=file?['将合并 '+changes+' 条记录']:totals
-  q('privacy').hidden=!!file||!pick.some(x=>x.plan.inputs)
+  q('privacy').hidden=!!file||!pick.some(x=>x.plan.inputs||x.plan.k.startsWith('compose-'))
   state.textContent=(n?['已选择 '+n+' 项',...summary].join(' · '):(list.length?'请勾选需要的项目。':file?'没有可合并的新记录。':'目前没有可备份的训练记录。'))+(errors?' · 已跳过 '+errors+' 项':'')
  }
  all.onclick=()=>{
@@ -54,7 +54,7 @@ export async function show(file,done){
   const sections=file?parse(await file.text()):null
   if(!current())return
   q('transferBody').scrollTop=0
-  const order=keys.filter(x=>x.includes('-')).concat(keys.filter(x=>!x.includes('-')))
+  const order=[...new Set(keys.map(group))].flatMap(g=>keys.filter(k=>group(k)===g))
   for(const k of order){
    if(sections&&!Object.hasOwn(sections,k))continue
    const label=document.createElement('label')
@@ -108,7 +108,7 @@ export async function show(file,done){
     detail.textContent='已跳过 · '+e.message
    }
   }
-  if(!headings.size)options.innerHTML='<p class="nothing">'+(file?'文件中没有记录':'完成一盘对局或收录一道实战题后，就能在这里备份。')+'</p>'
+  if(!headings.size)options.innerHTML='<p class="nothing">'+(file?'文件中没有记录':'完成练习、保存局面或开始一盘对局后，就能在这里备份。')+'</p>'
   q('transferBody').scrollTop=0
   for(const {box} of list)box.disabled=false
   update()

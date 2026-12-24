@@ -1,3 +1,5 @@
+import {planPanel} from './review-set.js?rev=zc31'
+import {summary} from './profile-learning.js?rev=zc31'
 import {games,ordinary,assessments,sign,color} from './records.js?rev=zc18'
 import {esc,name,fmt} from './hall-data.js?rev=zc18'
 import {picture} from './hall-art.js?rev=zc11'
@@ -9,12 +11,12 @@ import {due,readCards} from './lab-store.js?rev=zc11'
 
 const q=id=>document.getElementById(id),url=new URL(location.href)
 const sections={all:'全部',skill:'棋力评测',match:'普通对局',pending:'待复盘'}
-const filters=['全部','学堂','开局','实战']
+const filters=['全部','学堂','开局','实战','限手','连招']
 const liveKey=url.searchParams.get('game'),favorite=Tempo.get('choices',{})?.main
 let k=[liveKey,favorite].find(x=>games.includes(x))||'chess',tab='all',filter=0,limit=10,more=4
 let records,queue
 const skill=g=>'skill.html?rev=zc22&game='+g
-const path=g=>'path.html?rev=zc17&game='+g
+const path=g=>'path.html?rev=zc30&game='+g
 const study=g=>'lines.html?rev=zc26&game='+g
 const lab=g=>'lab.html?rev=zc11&game='+g
 const link=(href,title,cl='')=>'<a class="'+cl+'" href="'+href+'">'+title+'</a>'
@@ -85,7 +87,7 @@ function paintQueue(){
  q('queueCount').textContent=queue.length
  q('chips').innerHTML=filters.map((f,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filter)+'">'+f+'</button>').join('')
  q('todo').innerHTML=items.slice(0,more).map(x=>link(x.href,'<small>'+filters[x.type]+' · '+esc(x.detail)+'</small><b>'+esc(x.title)+'<span>重练 →</span></b>','task')).join('')||
-  '<div class="clear"><b>'+(filter?'该分类没有待练项目':'今天没有待重练的内容')+'</b><p>学堂与开局的薄弱项、到期的实战题会集中在这里。</p></div>'
+  '<div class="clear"><b>'+(filter?'该分类没有待练项目':'今天没有待重练的内容')+'</b><p>学堂、开局、闯关的薄弱项和到期的实战题都会在这里显示。</p></div>'
  if(items.length>more){
   q('todo').insertAdjacentHTML('beforeend','<button id="moreTasks">再显示 '+Math.min(8,items.length-more)+' 项</button>')
   q('moreTasks').onclick=()=>{more+=8;paintQueue()}
@@ -116,11 +118,14 @@ function paintRecords(){
  }
 }
 function render(){
+ const casual=q('casual')?.open
+ const learning=summary(k)
  const books=Object.fromEntries(games.map(g=>[g,assessments(g)]))
  const school=journal(),lines=notebook(library(openings))
  const {cards,invalid}=readCards(),mine=cards.filter(c=>c.k===k)
  const tests=books[k]||[],matches=ordinary(k).sort((a,b)=>b.t-a.t)
  const errors=games.filter(g=>!books[g]).map(g=>name(g)+'评测')
+ errors.push(...learning.errors)
  if(school.warning)errors.push('学堂')
  if(lines.warning)errors.push('开局')
  if(invalid.length)errors.push('实战题')
@@ -132,6 +137,7 @@ function render(){
  const retry=school.review().filter(([g])=>g===k)
  const weak=lines.review().filter(x=>x.k===k)
  queue=[
+  ...learning.todo,
   ...retry.map(([,i,j])=>({type:1,title:syllabus[k][i][0],detail:j===2?'独立题':'变式题',href:path(k)+'&step='+(i*4+j)+'&retry=1'})),
   ...weak.map(r=>({type:2,title:lines.ids.get(r.id).section.rows.find(x=>x.id===r.id).title,detail:color(k,r.side)+(r.miss?' · 偏离 '+r.miss+' 次':'')+(r.hint?' · 提示 '+r.hint+' 次':''),href:study(k)+'&retry='+r.id+'&side='+r.side})),
   ...dueCards.map(c=>({type:3,title:c.theme,detail:'第 '+c.moves.length+' 手 · '+(c.rounds?'已到期':'新题'),href:lab(k)+'&id='+c.id}))
@@ -147,8 +153,10 @@ function render(){
  goal('开局研究室',studied,routes.length*2,'项',study(k),'同一条路线按执色分别统计')+
  '<a class="lab spread" href="branches.html?rev=zc26&game='+k+'"><b>我的开局树 ↗</b><span>看实战分支与胜率</span></a>'+
  '<a class="lab spread" href="'+lab(k)+'"><b>实战训练 ↗</b><span>已攻克 '+passed+' / '+mine.length+' 题</span></a></section></div>'+
-  weekly(tests,matches)+'<div class="columns"><aside class="box"><h2>待重练 <span id="queueCount"></span></h2><div id="chips"></div><div id="todo"></div></aside>'+
+  weekly(tests,matches)+learning.html+'<div class="columns"><aside class="box"><h2>待重练 <span id="queueCount"></span></h2><div id="chips"></div><div id="todo"></div></aside>'+
  '<section class="box archive"><div class="spread"><h2>对局记录 <span id="recordCount"></span></h2><input id="search" type="search" placeholder="搜索名称、日期或难度" aria-label="搜索对局"></div><div id="tabs"></div><div id="rows"></div></section></div>'
+ planPanel(k,learning.todo)
+ if(casual)q('casual').open=true
  q('search').value=text
  q('search').oninput=()=>{limit=10;paintRecords()}
  q('chips').onclick=e=>{if(e.target.dataset.filter){filter=+e.target.dataset.filter;more=4;paintQueue()}}
@@ -164,7 +172,7 @@ q('games').onclick=e=>{
 }
 async function transfer(file){
  try{
-  const {show}=await import('./profile-transfer.js?rev=zc20a')
+  const {show}=await import('./profile-transfer.js?rev=zc31')
   await show(file,text=>{render();message(text)})
  }catch(e){message(e.message)}
 }

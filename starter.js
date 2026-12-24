@@ -242,3 +242,15 @@ function choose(e){
 q('list').onclick=q('details').onclick=choose
 const initial=new URLSearchParams(location.search).get('game')
 change(keys.includes(initial)?initial:'flight')
+const query=new URL(location.href),unit=query.searchParams.get('unit'),view=query.searchParams.get('view')
+if(unit!==null||view){
+ query.searchParams.delete('unit')
+ query.searchParams.delete('view')
+ history.replaceState(null,'',query)
+ if(view==='records')records()
+ else if(view==='exam')startTest()
+ else if(unit!==null&&index(+unit)){
+  const n=+unit,review=book.weak.includes(n)
+  enter(n,review?2:book.lessons[n]===1?1:0,review)
+ }
+}

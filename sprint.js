@@ -1,6 +1,7 @@
+import {setMode,setControls} from './review-set.js?rev=zc31'
 import {cards,kinds} from './sprint-deck.js?rev=zc30'
 import {challenge,rawStep} from './sprint-model.js?rev=zc30'
-import {warning,row,read,last,record,save,restore} from './sprint-store.js?rev=zc30'
+import {warning,row,read,last,record,save,restore} from './sprint-store.js?rev=zc31'
 import {opponent} from './skill-ai.js?rev=zc17'
 import {paint} from './grid.js?rev=zc12'
 const q=id=>document.getElementById(id)
@@ -28,6 +29,7 @@ function reset(){
 function load(i,fresh=false){
  halt();reset();study=null
  id=i;c=cards[id];k=c.k;m=challenge(c,Chess);ai=opponent(k)
+ const suffix=setMode(k,'sprint',i)
  used=false;line=[m.root]
  if(!fresh){
   const data=restore(id,m)
@@ -38,7 +40,7 @@ function load(i,fresh=false){
  index=line.length-1
  record(id)
  q('sheet').close()
- history.replaceState(null,'','?rev=zc30&stage='+id)
+ history.replaceState(null,'','?rev=zc31&stage='+id+suffix)
  q('school').href='path.html?rev=zc30&game='+k
  q('basic').href='tactic.html?rev=zc25&game='+k
  copy('title',c.title);copy('goal',m.goal)
@@ -280,7 +282,7 @@ function draw(){
   b.dataset.step=i;b.setAttribute('aria-pressed',String(index===i));b.disabled=!!busy||!!error
   b.onclick=()=>jump(i);rail.append(b)
  })
- actions();comment();board()
+ actions();comment();board();setControls(!!v?.win&&!used)
 }
 function dialog(title){
  copy('sheetTitle',title)

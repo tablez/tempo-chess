@@ -267,7 +267,11 @@ on('guide',()=>dialog('如何摆局',
  '<p>不同棋种分别保留本机草稿。命名局面每种棋最多 60 份。对练过程仅在本标签页暂存，不计入评测和战绩。可用 JSON 迁移单个局面。</p>'))
 const requested=route.searchParams.get('game')
 change(subjects.includes(requested)?requested:'chess')
-if(route.searchParams.has('bring')){
+if(route.searchParams.has('shelf')){
+ route.searchParams.delete('shelf')
+ history.replaceState(null,'',route)
+ shelf()
+}else if(route.searchParams.has('bring')){
  try{
   const value=JSON.parse(sessionStorage.getItem('tempo.compose.bring'))
   const entry=validate(value)

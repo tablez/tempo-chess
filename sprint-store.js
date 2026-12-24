@@ -1,3 +1,4 @@
+import {inSet,setTurn} from './review-set.js?rev=zc31'
 import {cards} from './sprint-deck.js?rev=zc30'
 import {rawStep} from './sprint-model.js?rev=zc30'
 const key='sprint.v1',tab='tempo.sprint.turn.'
@@ -36,14 +37,15 @@ export function record(id,status,line,used){
 }
 export function save(id,line,used){
  try{
-  sessionStorage.setItem(tab+id,JSON.stringify({raw:line.slice(1).map(rawStep),used}))
+  sessionStorage.setItem(setTurn(tab+id),JSON.stringify({raw:line.slice(1).map(rawStep),used}))
   temp=''
  }catch{temp='进度暂时无法在刷新后恢复。'}
 }
 export function restore(id,model){
  try{
-  const data=JSON.parse(sessionStorage.getItem(tab+id))
+  const data=JSON.parse(sessionStorage.getItem(setTurn(tab+id)))
   if(data===null){
+   if(inSet())return
    const latest=row(id).latest
    if(!latest)return
    if(!object(latest)||typeof latest.used!=='boolean')throw Error()

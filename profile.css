@@ -183,3 +183,69 @@ dialog p{font-size:13px;margin:12px 0}
  .meter:has(.point:nth-of-type(6)) .chart small{bottom:-24px}
  .weekly{padding:11px 13px;gap:6px;font-size:13px;margin-top:12px}
 }
+/* Practice checkpoints keep the same local navigation on narrow screens. */
+.learning{margin-top:16px}
+.learnTitle{gap:7px;flex-wrap:wrap}
+.learnGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,.86fr);gap:15px;margin-top:12px}
+.learnGrid>div{min-width:0;background:var(--wash);padding:14px;border-radius:14px}
+.learning b{font-size:14px}
+.learning small{font-size:12px;color:var(--mute)}
+.learning .spread{gap:5px}
+.learning a{font-size:13px}
+.key,.key span{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--mute)}
+.key span{gap:5px}
+.key i{width:10px;height:10px;border-radius:3px}
+.tiles{display:flex;gap:5px;margin:10px 0}
+.tile{display:grid;place-items:center;flex:auto;min-width:0;height:34px;border-radius:8px;font-variant-numeric:tabular-nums}
+.tile:hover,.tile:focus-visible{text-decoration:none;outline:2px solid var(--accent);outline-offset:1px}
+.state0{background:var(--panel);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.state1{background:#dbe9fc;color:#205693}
+.state2{background:#13715c;color:white}
+.state3{background:#ffe5af;color:#76460c;box-shadow:inset 0 0 0 1px #dda54185}
+.state3:before{content:none}
+.shelf{display:grid;gap:10px}
+.shelf .suggest{display:flex;align-items:center;background:var(--panel);padding:0 10px;border-radius:8px;height:34px}
+.draft{font-weight:550}
+#casual{border-top:1px solid var(--line);margin-top:15px}
+#casual summary{cursor:pointer;font-size:14px;font-weight:650;color:var(--accent);padding:13px 0 2px}
+#casual summary span{font-size:12px;margin-left:10px;font-weight:450;color:var(--mute)}
+#casual .learnGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.miniCourse>.spread{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.miniCourse>.spread a{font-size:12px}
+@media(max-width:910px){
+ .learnGrid{gap:9px}
+ .learnGrid>div{padding:12px 10px}
+ .tiles{gap:4px}
+ .learning a{font-size:12px}
+}
+@media(max-width:740px){
+ .learnGrid,#casual .learnGrid{grid-template-columns:1fr 1fr}
+ .miniCourse:last-child,.shelf{grid-column:1/-1}
+ .shelf{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .shelf .spread{display:block}
+ .shelf .suggest{padding:0 7px}
+ .learning b{font-size:13px}
+ .learning small{font-size:11px}
+ .learning{margin-top:12px}
+}
+@media(max-width:520px){
+ .learnGrid,#casual .learnGrid{grid-template-columns:1fr}
+ .tile{height:36px}
+ .tiles{gap:6px;margin:8px 0}
+ .learning .suggest{font-size:13px}
+ .learning .key{gap:7px}
+ .learnTitle .key span{font-size:11px;gap:3px}
+ .learnTitle .key i{width:8px;height:8px}
+ .learnGrid>div{padding:10px 12px}
+ .shelf .suggest{font-size:12px}
+}
+@media(max-width:375px){
+ .shelf{display:grid;grid-template-columns:1fr 1fr}
+ .shelf .spread{grid-column:1/-1;display:flex}
+ #casual summary span{display:block;margin:4px 0 0 15px}
+}
+#trainingSet:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;scroll-margin-top:22px;padding:10px 14px;border:1px solid var(--line);border-radius:13px}
+#trainingSet small{margin-top:3px}
+#trainingSet button{padding:9px 14px;font-size:13px}
+#endSet{margin-left:6px}
+@media(max-width:520px){#trainingSet:not([hidden]){padding:10px}#trainingSet button{font-size:12px}}

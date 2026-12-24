@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "4047e63d738d",
+ "version": "97a958b8e1d7",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -103,12 +103,12 @@
    8668
   ],
   "compose.html": [
-   "93dfdb24581bf746873345a64ed06022fccfc92d225c82b8c430d02b32f1b893",
+   "934a8387883721fae61088645e32fc20f1c3e84c828a514b46d2d791faad25c6",
    1820
   ],
   "compose.js": [
-   "8b51b81bc79ad8feb2d773652d9919784bc4fe4f2169759f5dc5feb61e4a99be",
-   14971
+   "88e4f73955ffffe00a2a001129f29957a5528c49f7febcafbde87076efab3334",
+   15096
   ],
   "course-data.js": [
    "7a8565fcb9d694bad458256edb5490b7d0c86d100bf773d704c7e33cbfa04a17",
@@ -211,7 +211,7 @@
    19316
   ],
   "hall.js": [
-   "2ad0b71be1f0f9f00a9f860bd0425806bd8b904606c34a6f3134ac788c079b76",
+   "72e5b63eb94e46b70efdcc3975a9beff84f708acb3b280696905a9d9fab0ad5a",
    10918
   ],
   "hint-panel.css": [
@@ -223,7 +223,7 @@
    9365
   ],
   "index.html": [
-   "9ba419896280734091112b1b5b6dfea0ac97d5a6e750b00819fe26073d062880",
+   "22863f46ead08d0318658aa77e4c337a73dcb0966ee4aba2098221228bb96fad",
    627
   ],
   "interaction.js": [
@@ -253,6 +253,14 @@
   "lab.js": [
    "efe6fe2f8b0d82dcf12c626b3de18b32a1e738bb8eb9d162910836e213e068d2",
    23197
+  ],
+  "learning-check.js": [
+   "171e2990187d7df00529452e38ccfe2cefdb91e9222faff3f1ed25bdbd16550e",
+   1543
+  ],
+  "learning-pack.js": [
+   "5fdaf74faa15ca4d850a92f26bdb6b67c5a5d315e01e68d9deb80a16cbb19ace",
+   7955
   ],
   "lesson-board.js": [
    "4d835eb672926130470e855e0cc95109eebf251c1e7a5c0196b46539124263c6",
@@ -299,7 +307,7 @@
    1896
   ],
   "lobby.js": [
-   "ab04e8b27050b2f7c9bd3c99945a430ce1f3662e96a06c709f98e9c0268b5c0c",
+   "8230c91b2a7cd9d190d57253379548b1073ad9706895d89233a4f75358da5bda",
    6702
   ],
   "logic-hints.js": [
@@ -362,25 +370,29 @@
    "49be5ddd2daf68fc3760396fb7fc49e51b981bbf7f5d50ccc88fd6eda3b35c03",
    868
   ],
+  "profile-learning.js": [
+   "279ec13945411263207355482b27514229c3f8c84c874c92b567afcaf67d20ba",
+   3879
+  ],
   "profile-pack.js": [
-   "89321938adaf85e0a8979dbf948f989160128ab1d3b7d7bb25decdc1447977e1",
-   9233
+   "280f4141e6fd75fcd1efcb494efa71f53ef5dea58e1db8ecdb7a78daced9f1c8",
+   9604
   ],
   "profile-transfer.js": [
-   "5572c90f21c15e881ff6a31ea5df8442957817aa410a4591528a91971ad9dafe",
-   6013
+   "e19a3399717777e87a6492ac8f5dc781f17e0562fe765bd01254c163b57bcae2",
+   6296
   ],
   "profile.css": [
-   "46362ebd0be5e5ac2faed5d2a78792717ffd5d3ab887c8cb2ff408b9a227cccf",
-   9487
+   "ac7d66812ff8b40cba447e0090d186844d118ef5d2f68ec319031f12bcfc4f32",
+   12751
   ],
   "profile.html": [
-   "b0b3c14182d033db44f28b074e597033ff116bd18480952db1d40e5a3f11f4b3",
-   2076
+   "7c7d93bd2d6ba2911629a21cf293cf71f423fa09ba629d1e7a489ec624150458",
+   2129
   ],
   "profile.js": [
-   "f9498a0d61f68f0720eca656869333ae87ac318726e5098f5ea93da812681550",
-   12293
+   "426f50b3d80d5b4e868774b095ace19ad6632cc29671aec38b03433736e7de9a",
+   12615
   ],
   "progress-center.js": [
    "edeb10e6b49ad940cbdda43b4fdbda118a5faf3c357560a1ad45b63878b80184",
@@ -450,6 +462,10 @@
    "b9d0e44a63ded69f91a5c57a94d7ef901e43f1f5c5729e254b92ddc8168f51b9",
    5636
   ],
+  "review-set.js": [
+   "c8764b4fe31e2ebc93aaaba12cf575765acb54407281366a25fd28cc7eb78427",
+   5878
+  ],
   "review.js": [
    "50b6fbaac5b90365010f94e569969ed5913ad6882d022cf038575389901b47cb",
    10948
@@ -503,20 +519,20 @@
    4180
   ],
   "sprint-store.js": [
-   "2095f971a5f252e5d1eb3701e970cadb26487971227c51f95b6582f6110e7bc2",
-   2255
+   "635d6f1b13a918b11969d857f8eab681148b63639b88a1d06e58b75a9637583a",
+   2349
   ],
   "sprint.css": [
    "1edc169f540f3e5ff26546763fa79805c966347e2ce84c37513dcb40c5c15f86",
    4346
   ],
   "sprint.html": [
-   "bc43a7b6fda2b8b0b9365427d6c033baf50fbafa4748fec6770c897c0b4509c4",
+   "dd78a12da86929fcec5f6ebb6f82d60a8bff2ab4fb3a6804ffa01afafd72c576",
    2442
   ],
   "sprint.js": [
-   "69085cb663b791dcdd2337210693b1c82e190836fe701eb81507fdfc2220976c",
-   15917
+   "6c858b15dc08cc290637a0c8bf55d4256de5b9c4614a41cb15268bbd649bbbd0",
+   16050
   ],
   "star.js": [
    "879e5c320dc2afbfa6999705d7a230cf9f179d9b5a4ab30da6941fcebb001258",
@@ -531,12 +547,12 @@
    3623
   ],
   "starter.html": [
-   "10eeefa3c8307236ae8bea2bb286dd295d8840b8e85a33a6822937ad21e4db7f",
+   "a4389111cf872305d88fc317a5fdf779c5e57bc63c136473c743dacaefc79eb8",
    1914
   ],
   "starter.js": [
-   "9cca8ccb6061cce7ab98af40f751562bd7561238679bef1f9cecf6d5556c44c8",
-   12623
+   "89e46eb7b7369e3a92ec42c22809d13e0efc87b218a8ead3ca9ea485d40e40ec",
+   13064
   ],
   "stockfish-17.1-lite-single-03e3232.js": [
    "1c8265e52fdaef797684b4979b42c5dcfe0350df3e11a87e48e4ec5f86e0ca5c",
@@ -567,16 +583,16 @@
    5949
   ],
   "tactic.css": [
-   "e47ae1eaf9be96be2603c8ea3df113291bbb5fc4d6484ea7f6a4cc8490366437",
-   5639
+   "83fb13e5d36d5a203f6903fddcf9c84742b810bf6babef6147ea91989130f7d0",
+   6315
   ],
   "tactic.html": [
-   "b5b40cb9c73a3b531aff20ac5c9080d94a448da407bcad68de88bc3adc5ba46f",
+   "e7dc82702ba4b7045e33119565e08388f194db8715d386d60ab3bf926f1764ce",
    2309
   ],
   "tactic.js": [
-   "17e36f8021e0557b4700e64c247f6b2fca0f708db9eb0019f946147f912d44f0",
-   14666
+   "8f038afb3f11243d72a3906c9aa83b3e255aa19add6ed62cca6f63bbaf61a89a",
+   14825
   ],
   "theory.js": [
    "7503c4d6438e697e8209aac5066bd51fdbfa14f925b3631c89a602b9581fa6e8",

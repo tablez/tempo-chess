@@ -1,3 +1,4 @@
+import {setMode,setTurn,setControls} from './review-set.js?rev=zc31'
 import {sets,subjects} from './tactic-set.js?rev=zc25'
 import {lesson} from './tactic-model.js?rev=zc25'
 import {paint} from './grid.js?rev=zc12'
@@ -38,7 +39,7 @@ function update(event){
  if(!warning&&!Tempo.put(key,book))warning='未能保存进度。请检查本机存储空间。'
 }
 function save(){
- try{sessionStorage.setItem(tab+num,JSON.stringify({moves:historyList.map(x=>x.m),used,hint}))}
+ try{sessionStorage.setItem(setTurn(tab+num),JSON.stringify({moves:historyList.map(x=>x.m),used,hint}))}
  catch{tabWarning='本次局面无法在刷新后恢复。'}
 }
 const won=()=>historyList.at(-1)?.won
@@ -49,12 +50,13 @@ function advance(row){
 function openLesson(n,resume=true){
  clearTimeout(timer)
  num=n;k=game(n)
+ const suffix=setMode(k,'tactic',n)
  lab=lesson(k,(n%6)>>1,n%2,Chess)
  card=lab.card;turn=lab.initial
  hint=0;wrong=null;escape=false;used=false;focus=null;info='';frame=null;selected=null;historyList=[]
  if(resume){
   try{
-   const saved=JSON.parse(sessionStorage.getItem(tab+n))
+   const saved=JSON.parse(sessionStorage.getItem(setTurn(tab+n)))
    if(saved&&Array.isArray(saved.moves)&&saved.moves.length<=lab.limit&&typeof saved.used==='boolean'&&[0,1,2].includes(saved.hint)){
     for(const m of saved.moves){
      const row=Array.isArray(m)&&turn.judge(m)
@@ -66,7 +68,7 @@ function openLesson(n,resume=true){
   }catch{turn=lab.initial;historyList=[];info='上次局面无法恢复，已回到本关起点。'}
  }
  update();save()
- history.replaceState(null,'','?rev=zc25&route='+n)
+ history.replaceState(null,'','?rev=zc31&route='+n+suffix)
  q('sheet').close()
  q('basic').href=q('school').href='path.html?rev=zc25&game='+k
  q('title').textContent=card.title
@@ -168,6 +170,7 @@ function comment(){
   if(n!==undefined)openLesson(n,false);else sheet('paths')
  })
  on('review',()=>look(0));on('prev',()=>look(focus-1));on('forward',()=>look(focus+1));on('resume',()=>look(null))
+ setControls(!!won()&&!used)
 }
 function look(i){
  if(frame)return
