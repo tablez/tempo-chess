@@ -271,3 +271,32 @@
  #entry #vault svg{display:none}
  #entry .mastInner .subtitle{font-size:9px}
 }
+#linesHub i{background:#e2eff7;color:#195979}
+#linesHub i svg{fill:currentColor}
+.portals{gap:8px;grid-template-rows:repeat(3,1fr)}
+.portals a{padding:8px 16px;gap:12px}
+.portals i{width:38px;padding:9px;border-radius:11px}
+.portals b{font-size:16px}
+.portals small{margin:0;font-size:12px}
+@media(max-height:820px) and (min-width:681px){
+ .portals a{padding:5px 14px;gap:10px}
+ .portals i{width:34px;padding:8px}
+ .portals b{font-size:15px}
+ .portals small{font-size:11px}
+}
+@media(max-width:680px){
+ .portals{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:6px}
+ .portals a{padding:7px 2px;gap:5px;justify-content:center}
+ .portals i{width:29px;padding:6px}
+ .portals b{font-size:14px}
+ .portals small{font-size:11px}
+}
+@media(max-width:420px){
+ .portals i{width:23px;padding:4px;border-radius:7px}
+ .portals b{font-size:13px}
+ .portals a{gap:4px}
+}
+@media(max-width:355px){
+ .portals i{display:none}
+ .portals a{text-align:center}
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开局研究室 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc11">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="path.css?rev=zc12">
+<link rel="stylesheet" href="lines.css?rev=zc13">
+</head>
+<body>
+<header class="pathHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a class="home" href="./?hall=1">‹ 大厅</a>
+ <strong>开局研究室</strong>
+ <button id="paths">开局库</button>
+ <button id="mistakes">待重练</button>
+</header>
+<main class="school">
+ <section id="topic">
+  <nav id="subjects" aria-label="选择棋种"></nav>
+  <div class="unit">
+   <div class="spread"><span id="number">分支探索</span><button id="units">换路线 ⌄</button></div>
+   <h1 id="title">开局研究室</h1>
+   <div id="phases" aria-label="模式"></div>
+   <p id="goal">准备棋谱…</p>
+  </div>
+ </section>
+ <section class="stage">
+  <div id="north" class="spread"><b id="turn"></b><button id="flip">翻转 ⇅</button></div>
+  <div id="board"></div>
+  <div id="south" class="spread"><span id="legend"></span><span id="index"></span></div>
+ </section>
+ <aside id="coach">
+  <div id="timeline"></div>
+  <div id="actions"></div>
+  <div id="choices"></div>
+  <div id="comment" aria-live="polite"></div>
+  <div id="memory" role="status"></div>
+ </aside>
+ <section id="road"></section>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<script src="lobby.js?rev=zc12"></script>
+<script src="chess.js?rev=history1"></script>
+<script src="openings.js?rev=history1"></script>
+<script type="module">
+import('./lines.js?rev=zc13').catch(e=>{
+ console.error(e)
+ document.getElementById('goal').innerHTML='棋谱加载失败。<a href="">重新加载</a>'
+})
+</script>
+</body>
+</html>
