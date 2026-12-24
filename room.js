@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc1'
+import {paint,square} from './grid.js?rev=zc2'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -57,7 +57,7 @@ export function mount(root,k,g){
  const done=s=>s.win!==undefined
  let book=get('book',[]),earned=get('earned',{}),auto=get('auto',false),active,game,states,at,view='',lesson=-1,quiz=false,flip=false
  let chain=null,marking=null,numbers=get('numbers',false)
- let precise=get('precise',false),chosen=null,tip=null,allowed=[],showArea=false,roll=0,worker,request=0,botTimer,film,branch=null,analyses={},scanning=false,source=null,assisted=false
+ let precise=get('precise',false),chosen=null,tip=null,allowed=[],showArea=false,roll=0,worker,request=0,botTimer,film,branch=null,analyses={},scanning=false,watchdog,lightMode=false,scanID=0,assisted=false
  const state=()=>branch?branch.state:states[at]
  const turn=()=>state().t
  const size=g.sizes?.[0]||g.make().n
@@ -99,7 +99,7 @@ export function mount(root,k,g){
   if(done(state())||book.some(r=>r.id===active.id))save()
  }
  function cancel(){
-  clearTimeout(botTimer);worker?.terminate();worker=null;request++;scanning=false
+  clearTimeout(botTimer);clearTimeout(watchdog);scanID++;worker?.terminate();worker=null;request++;scanning=false
   clearInterval(film);film=null
  }
  function reset(){
@@ -134,7 +134,7 @@ export function mount(root,k,g){
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=zc1');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=zc2');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -154,15 +154,38 @@ export function mount(root,k,g){
   draw()
  }
  function ask(s,l,actual,cb){
-  if(!worker)worker=new Worker('./think.js?rev=zc1')
-  let token=++request
-  worker.onmessage=e=>{
+  clearTimeout(watchdog)
+  const token=++request,pos=g.dice?{...s,roll:actual?.[2]||roll}:s
+  function fallback(){
    if(token!==request)return
-   if(e.data.error){toast('计算失败，可重试');return}
-   cb(e.data)
+   clearTimeout(watchdog);worker?.terminate();worker=null
+   if(!lightMode)toast('后台计算暂不可用，已切换轻量分析')
+   lightMode=true
+   watchdog=setTimeout(()=>{
+    if(token!==request)return
+    let rows
+    try{rows=g.analyze(pos,0,actual)}catch{
+     scanning=false
+     if(q('analysis'))q('analysis').textContent='此局面暂时无法分析，请切换步数重试。'
+     toast('计算失败，可重试或悔棋');return
+    }
+    const real=rows.find(r=>equal(r.m,actual))
+    cb({rows:rows.slice(0,3),loss:real?Math.round(Math.max(0,rows[0].v-real.v)):null})
+   },0)
   }
-  worker.onerror=()=>{toast('未能启动 AI，请刷新后重试');worker?.terminate();worker=null}
-  worker.postMessage({k,s:g.dice?{...s,roll:actual?.[2]||roll}:s,l,actual})
+  if(lightMode)return fallback()
+  try{
+   if(!worker)worker=new Worker('./think.js?rev=zc2')
+   worker.onmessage=e=>{
+    if(token!==request||e.data.token!==token)return
+    clearTimeout(watchdog)
+    if(e.data.error)return fallback()
+    cb(e.data)
+   }
+   worker.onerror=e=>{e.preventDefault();fallback()}
+   watchdog=setTimeout(fallback,12000)
+   worker.postMessage({k,s:pos,l,actual,token})
+  }catch{fallback()}
  }
  function bot(){
   if(g.dice&&!roll){rollDice();return}
@@ -261,6 +284,7 @@ export function mount(root,k,g){
  }
  function visit(id,text,seen){return btn(id,(seen?'✓ ':'')+text,seen?'visit seen':'visit')}
  function memo(){
+  if(film)toggleFilm()
   modal('第 '+at+' 步 · 笔记','<textarea id="note" rows="6" maxlength="800"></textarea>'+btn('write','保存笔记','primary'))
   q('note').value=game.notes[at]||''
   action('write',()=>{
@@ -293,7 +317,7 @@ export function mount(root,k,g){
   action('tactics',tactics);action('study',()=>lessons());action('opening',()=>lessons(practice.findIndex(c=>!/^0?\d+ /.test(c.title))))
   const head=finish?(s.win?who(s.win)+'获胜':'和棋'):ai?'AI 正在思考…':who(s.t)+'走棋'
   let title=c?over?'本课完成':c.title:branch?'试走 · '+branch.path.length+' 步':view?view==='replay'?'原局回放':'AI 逐步复盘':head
-  let tag=c?c.task?who(over?-s.t:s.t)+'　/　关键一步':(quiz?'独立测验':'跟练')+'　'+at+' / '+c.moves.length:view?(at?who(states[at-1].t)+'　'+label(states[at-1],game.moves[at-1]):'初始局面'):game.mode==='play'?'本地 AI　/　'+levels[game.level]:'同屏双人'
+  let tag=c?c.task?who(over?-s.t:s.t)+'　/　关键一步':(quiz?'独立测验':'跟练')+'　'+at+' / '+c.moves.length:view?(at?who(states[at-1].t)+'　'+label(states[at-1],game.moves[at-1]):'初始局面'):game.mode==='play'?(lightMode?'轻量 AI':'本地 AI')+'　/　'+(lightMode?'入门':levels[game.level]):'同屏双人'
   let desc=c?(over?(quiz?(assisted?'再独立完成一次即可通过测验。':'测验通过，已记入学习进度。'):'试试无提示测验，看看自己能否独立走完。'):c.text):finish?s.end||'已保存本局，可以查看回放或复盘。':view&&!branch?'':ai?'计算在本机完成，可随时悔棋。':g.dice?'先掷骰子，再点高亮的飞机。':g.stones?'在交叉点落子。': '先选'+who(s.t)+'棋子，再点高亮位置。'
   const panel='<div class="panel"><div class="kicker">'+esc(tag)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'
   let tools=(g.stones&&can?btn('precise',precise?'✓ 二次确认':'二次确认'):'')+(g.dice&&can?btn('roll',roll?'掷出 '+roll+' 点':'掷骰子','primary')+(roll&&allowed[0]?.[0]===-1?btn('skip','无棋可走 · 跳过'):''):'')+(g.area&&can?btn('pass','停着'):'')+(g.area&&!finish?btn('area',showArea?'隐藏地域':'数子'):'')+btn('rotate','翻转')+(at&&!c?.task&&(!view||branch?.path.length)?btn('undo','悔棋'):'')+(can?btn('hint','提示'):'')
@@ -417,9 +441,10 @@ export function mount(root,k,g){
  }
  function scan(test=false){
   cancel();scanning=true
+  const currentScan=scanID
   let i=0
   function next(){
-   if(!scanning)return
+   if(!scanning||currentScan!==scanID)return
    if(++i>game.moves.length){
     scanning=false
     const indices=Object.keys(analyses).map(Number).filter(j=>game.moves[j-1][0]!==-2&&(game.mode==='free'||states[j-1].t===game.side)).sort((a,b)=>analyses[b].loss-analyses[a].loss)
@@ -444,6 +469,8 @@ export function mount(root,k,g){
   action('first',()=>jump(0));action('prev',()=>jump(at-1));action('next',()=>jump(at+1));action('last',()=>jump(game.moves.length))
   action('film',toggleFilm);action('switch',()=>{const i=at;open(game,view==='replay'?'review':'replay');jump(i||1)})
   q('speed').onchange=e=>{put('speed',+e.target.value);if(film){toggleFilm();toggleFilm()}}
+  q('range').onpointerdown=()=>{if(film)toggleFilm()}
+  q('range').oninput=e=>{q('range').setAttribute('aria-valuetext','第 '+e.target.value+' 步');q('left').querySelector('.kicker').textContent='第 '+e.target.value+' 步 / '+game.moves.length}
   q('range').onchange=e=>jump(+e.target.value)
   if(view==='review'){
    action('try',()=>trial());action('scan',()=>scan());action('errors',()=>scan(true));showReview()
