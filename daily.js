@@ -1,5 +1,5 @@
-import {paint} from './grid.js?rev=zc11'
-import {createBank,subjects} from './daily-tasks.js?rev=zc11'
+import {paint} from './grid.js?rev=zc12'
+import {createBank,subjects} from './daily-tasks.js?rev=zc12'
 
 const q=id=>document.getElementById(id)
 const bank=createBank(critical,Chess,openings)

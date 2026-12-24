@@ -1,4 +1,7 @@
 const columns='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+// A captured touch can synthesize a click on the newly rendered piece.
+// Keep this guard across paint() calls and release on the next gesture.
+const handled=new WeakSet()
 export function square(i,n,letters=columns){return i<0?'停着':letters[i%n]+(n-Math.floor(i/n))}
 function board(s,g,k){
  const xq=k==='xiang',w=g.cols||s.n,h=g.rows||s.n,points=[],letters=g.columns||columns
@@ -66,7 +69,10 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
   body+='</button>'
  })
  el.innerHTML=body
- el.onclick=e=>{const cell=e.target.closest('[data-i]');if(cell)onPick(+cell.dataset.i)}
+ el.onclick=e=>{
+  if(e.detail&&handled.delete(el))return
+  const cell=e.target.closest('[data-i]');if(cell)onPick(+cell.dataset.i)
+ }
  if(g.preview){
   const clearRoute=()=>el.querySelector('.previewRoute')?.remove()
   el.onpointerover=e=>{
@@ -84,6 +90,7 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
  if(!g.stones&&!g.dice){
   let drag=null
   el.onpointerdown=e=>{
+   handled.delete(el)
    const man=e.target.closest('.man')
    if(!man||e.button!==0)return
    drag={man,x:e.clientX,y:e.clientY,id:e.pointerId};el.setPointerCapture(e.pointerId)
@@ -100,6 +107,7 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
    let cell=man.parentElement,hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]')
    man.style.transform='';man.style.pointerEvents='';cell.style.zIndex=''
    if(e.type==='pointercancel')return
+   if(e.pointerType==='touch'||e.pointerType==='pen')handled.add(el)
    if(!moved){onPick(+cell.dataset.i);return}
    if(hit&&el.contains(hit))onDrop(+cell.dataset.i,+hit.dataset.i)
   }

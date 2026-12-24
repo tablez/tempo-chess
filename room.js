@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc11'
+import {paint,square} from './grid.js?rev=zc12'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -169,6 +169,10 @@ export function mount(root,k,g){
   practice.forEach((c,i)=>{
    action('course'+i,()=>study(i));action('quiz'+i,()=>study(i,true))
   })
+  if(['xiang','go','five'].includes(k)){
+   q('content').insertAdjacentHTML('afterbegin',btn('school','四棋学堂 · 分级练习 ↗','primary'))
+   action('school',()=>location.href='path.html?rev=zc12&game='+k)
+  }
   if(from)q('course'+from)?.scrollIntoView({block:'center'})
  }
  function study(i,test=false){const c=practice[i],r=make(c.n||size);if(c.task)r.moves=c.moves.slice(0,-1);open(r,'',i,test||!!c.task)}
@@ -663,6 +667,10 @@ export function mount(root,k,g){
   try{initial=check(saved)}catch{return Tempo.unreadable(k+'.active',raw)}
  }
  open(saved||make(preferred()),'',-1,false,initial)
+ if(location.hash==='#academy'&&['xiang','go','five'].includes(k)){
+  window.history.replaceState(null,'',location.pathname+location.search)
+  lessons()
+ }
  if(entry?.action==='library')library()
  if(['replay','review'].includes(entry?.action)){
   const record=entry.id==='active'?active:book.find(r=>r.id===entry.id)

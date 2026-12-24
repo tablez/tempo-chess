@@ -255,3 +255,19 @@
  #entry *,#entry *:before,#entry *:after{transition:none!important;animation:none!important}
  .choose:hover .art,.dailyCard:hover .bannerArt{transform:none}
 }
+#entry #school{background:var(--accent);color:var(--ink);font-weight:650;white-space:nowrap;line-height:1.6;font-size:14px;padding:9px 14px;border-radius:10px}
+#entry #school:hover{filter:brightness(1.12)}
+@media(max-width:795px){
+ #entry #school{font-size:13px;padding:7px 10px}
+}
+@media(max-width:605px){
+ #entry .mastInner{display:grid;grid-template-columns:1fr auto;gap:0}
+ #entry .mastInner .logo{align-self:end}
+ #entry .mastInner .subtitle{grid-row:2;align-self:start;font-size:10px;letter-spacing:.02em;white-space:nowrap}
+ #entry .mastButtons{grid-column:2;grid-row:1/span 2}
+}
+@media(max-width:374px){
+ #entry #school{padding:7px 6px}
+ #entry #vault svg{display:none}
+ #entry .mastInner .subtitle{font-size:9px}
+}

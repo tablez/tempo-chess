@@ -1,6 +1,6 @@
 import {day,due,readCards,record,remove,games,guides} from './lab-store.js?rev=zc11'
-import {prepare,same} from './lab-position.js?rev=zc11'
-import {paint} from './grid.js?rev=zc11'
+import {prepare,same} from './lab-position.js?rev=zc12'
+import {paint} from './grid.js?rev=zc12'
 const q=id=>document.getElementById(id)
 const name=k=>Tempo.catalog[k][0]
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

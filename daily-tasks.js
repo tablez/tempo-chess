@@ -1,5 +1,5 @@
 import {challenges} from './challenges.js?rev=zc11'
-import {square} from './grid.js?rev=zc11'
+import {square} from './grid.js?rev=zc12'
 import xiang from './xiang.js?rev=zc11'
 import go from './go.js?rev=zc11'
 import five from './five.js?rev=zc11'

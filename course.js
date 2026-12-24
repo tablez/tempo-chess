@@ -154,6 +154,7 @@ function finishLesson(anim,alternate=false){
 function courseMenu(){
  modal('新手教程 · '+completed.size+' / '+lessons.length)
  const root=$('content')
+ root.append(button('四棋学堂 · 分级练习 ↗',()=>location.href='path.html?rev=zc12&game=chess'))
  root.append(button('查看进度与备份',trainingStats))
  for(let [ch,[name,desc]] of chapters.entries()){
   let box=document.createElement('details'),sum=document.createElement('summary')

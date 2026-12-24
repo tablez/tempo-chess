@@ -10,6 +10,11 @@ function startChess(){
  }
  Engine.init()
  newGame(opts?.mode||'study',{...opts,paused:true,skip:true})
+ if(location.hash==='#academy'){
+  history.replaceState(null,'',location.pathname+location.search)
+  openCourse()
+  return courseMenu()
+ }
  if(!entry&&read('inCourse',false)){const id=drills.findIndex(d=>d.fen===read('drill',null));if(id>=0)enterDrill(id);else openCourse()}
  if(entry?.action==='resume')write('inCourse',false)
  if(entry?.action==='library')return library()
