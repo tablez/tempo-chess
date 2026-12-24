@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=zc4'
+import {puzzle,shuffle} from './puzzles.js?rev=zc5'
 const digits=[1,2,3,4,5,6,7,8,9],cells=Array.from({length:81},(_,i)=>i)
 const peers=cells.map(i=>cells.filter(j=>i!==j&&(i%9===j%9||(i/9|0)===(j/9|0)||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))))
 function choices(b,i){return digits.filter(n=>!peers[i].some(j=>b[j]===n))}
@@ -52,7 +52,7 @@ function choose(s,e,change,n){
 }
 function tap(s,i,e,change){
  e.i=i
- if(e.mark)return change(()=>{s.marks??={};s.marks[i]=s.marks[i]===e.mark?0:e.mark},false)
+ if(e.mark)return change(()=>{e.pending=false;s.marks??={};s.marks[i]=s.marks[i]===e.mark?0:e.mark},false)
  if(e.erase&&!s.fixed[i]){if(s.b[i]||s.notes[i].length)change(()=>input(s,e,0));else change(()=>{},false);return}
  if(s.fixed[i]||s.b[i]||e.cellFirst||!e.digit){
   change(()=>{e.pending=!s.fixed[i]&&!s.b[i];e.digit=s.b[i]||0;e.erase=false},false);return
@@ -60,7 +60,7 @@ function tap(s,i,e,change){
  e.pending=false;change(()=>input(s,e,e.digit))
 }
 const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,tap,
- rules:'点数字即可高亮同数，再点空格连续填入。也能先点空格再选数字，或切换到先选格模式。方向键移动，数字键填写，退格清除。笔记可记录候选数，圆点可给格子标色。每行、每列、每宫都应含 1 到 9 且不重复。',
+ rules:'点数字即可高亮同数，再点空格连续填入。也能先点空格再选数字，或切换到先选格模式。方向键移动，数字键填写，退格清除，方括号键可循环高亮 1 至 9，Esc 取消选择。笔记可记录候选数，圆点可给格子标色。每行、每列、每宫都应含 1 到 9 且不重复。',
  status:s=>'剩余 '+s.b.filter(x=>!x).length+' 格',
  hint(s,e){
   e.mark=e.digit=0;e.erase=false;e.pending=true
@@ -94,10 +94,10 @@ const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,tap,
  bind(s,e,change,{action,q,put}){
   for(let n=0;n<=9;n++)action('num'+n,()=>choose(s,e,change,n))
   action('fillMode',()=>change(()=>{e.cellFirst=!e.cellFirst;put('cellFirst',e.cellFirst);e.digit=0;e.i=undefined;e.pending=false;e.mark=0;e.erase=false},false))
-  action('pencil',()=>change(()=>{e.pencil=!e.pencil;e.erase=false;e.mark=0;if(e.pencil)e.candidates=0},false))
+  action('pencil',()=>change(()=>{e.pencil=!e.pencil;e.erase=false;e.mark=0;if(e.pencil){e.candidates=0;put('candidates',0)}},false))
   q('candidates').selectedIndex=e.candidates||0
-  q('candidates').onchange=ev=>change(()=>{e.candidates=ev.target.selectedIndex;if(e.candidates)e.pencil=false},false)
-  palette.forEach((v,i)=>action('tag'+i,()=>change(()=>{e.mark=e.mark===i+1?0:i+1;e.erase=false;e.digit=0},false)))
+  q('candidates').onchange=ev=>change(()=>{e.candidates=ev.target.selectedIndex;put('candidates',e.candidates);if(e.candidates)e.pencil=false},false)
+  palette.forEach((v,i)=>action('tag'+i,()=>change(()=>{e.mark=e.mark===i+1?0:i+1;e.erase=false;e.digit=0;e.pending=false;e.i=undefined},false)))
   action('clearMarks',()=>change(()=>{s.marks={};e.mark=0},false))
  },
  key(s,event,e,change){
@@ -106,6 +106,11 @@ const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,tap,
    event.preventDefault()
    const i=e.i??40,j=i+dir
    if(j>=0&&j<81&&(Math.abs(dir)>1||Math.floor(i/9)===Math.floor(j/9)))change(()=>{e.i=j;e.pending=true;e.digit=s.b[j]},false)
+   return
+  }
+  if(event.key==='['||event.key===']'){
+   const n=e.digit?((e.digit+(event.key==='['?7:9))%9)+1:(event.key==='['?9:1)
+   change(()=>{e.i=undefined;e.mark=0;e.pending=false;e.erase=false;e.digit=n},false)
    return
   }
   if(/^[0-9]$/.test(event.key))choose(s,e,change,+event.key)

@@ -1,4 +1,4 @@
-import {puzzle} from './puzzles.js?rev=zc4'
+import {puzzle} from './puzzles.js?rev=zc5'
 function dist(n,i,j){return Math.abs(i%n-j%n)+Math.abs((i/n|0)-(j/n|0))}
 function neighbors(n,i){return [i-1,i+1,i-n,i+n].filter(j=>j>=0&&j<n*n&&dist(n,i,j)===1)}
 function cost(b,n){return b.reduce((sum,x,i)=>sum+(x?dist(n,i,x-1):0),0)}
@@ -12,15 +12,125 @@ function make(level){
  }
  return {n,b}
 }
-function tap(s,i,e,change){
+// Each pair is a tile and the space it moves into. Start beside the gap.
+function train(s,i,line){
+ const {b,n}=s,a=b.indexOf(0)
+ if(!Number.isInteger(i)||i===a||i<0||i>=b.length)return []
+ const vertical=i%n===a%n
+ if(!vertical&&Math.floor(i/n)!==Math.floor(a/n))return []
+ const step=Math.sign(i-a)*(vertical?n:1)
+ if(!line&&i!==a+step)return []
+ const pairs=[]
+ for(let j=a;j!==i;j+=step)pairs.push([j+step,j])
+ return pairs
+}
+function tap(s,i,e,change,fraction=0){
  if(e.goal)return
- let a=s.b.indexOf(0)
- if(!neighbors(s.n,a).includes(i))return
- change(()=>{swap(s.b,a,i);e.mark=-1;e.shift=[i,a];if(!cost(s.b,s.n))s.result=1})
+ const pairs=train(s,i,e.line)
+ if(!pairs.length)return
+ change(()=>{
+  e.mark=-1;e.shift={pairs,fraction}
+  s.pushes=(s.pushes??s.moves??0)+1
+  for(const [from,to] of pairs)swap(s.b,from,to)
+  if(!cost(s.b,s.n))s.result=1
+  return pairs.length
+ })
+}
+const translate=(x,y)=>'translate3d('+x+'px,'+y+'px,0)'
+function geometry(board,n){
+ const css=getComputedStyle(board),gap=parseFloat(css.columnGap)
+ return (board.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)+gap)/n
+}
+function animateShift(board,s,e){
+ const shift=e.shift
+ if(!shift)return
+ e.shift=null
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const pitch=geometry(board,s.n)*(1-shift.fraction)
+ for(const [i,a] of shift.pairs){
+  const node=board.children[a]
+  if(!node)continue
+  const x=(i%s.n-a%s.n)*pitch,y=((i/s.n|0)-(a/s.n|0))*pitch
+  node.animate([{transform:translate(x,y)},{transform:'none'}],{duration:Math.max(65,170*(1-shift.fraction)),easing:'cubic-bezier(.18,.7,.24,1)'})
+ }
+}
+function gestures(board,s,e,change){
+ let drag=null,hot=[]
+ const label=document.querySelector('#south small'),status=label.textContent
+ function clear(){
+  for(const el of hot)el.classList.remove('pushable')
+  hot=[];label.textContent=status
+ }
+ function preview(pairs){
+  clear()
+  if(!pairs.length)return
+  const [i,a]=pairs[0]
+  const dir=a-i===1?'→':a-i===-1?'←':a>i?'↓':'↑'
+  label.textContent='一起推动 '+pairs.length+' 块　'+dir
+  hot=pairs.map(([i])=>board.children[i])
+  for(const el of hot)el.classList.add('pushable')
+ }
+ board.onpointerover=ev=>{
+  if(drag||ev.pointerType==='touch'||e.goal)return
+  const tile=ev.target.closest('[data-i]')
+  preview(tile?train(s,+tile.dataset.i,e.line):[])
+ }
+ board.onpointerleave=()=>{if(!drag)clear()}
+ board.onpointerdown=ev=>{
+  if(ev.button!==0||!ev.isPrimary||e.goal||drag)return
+  delete board.dataset.held
+  const tile=ev.target.closest('[data-i]')
+  if(!tile)return
+  tile.setPointerCapture(ev.pointerId)
+  const i=+tile.dataset.i
+  drag={id:ev.pointerId,i,x:ev.clientX,y:ev.clientY,pitch:geometry(board,s.n),pairs:train(s,i,e.line),fraction:0}
+  preview(drag.pairs)
+ }
+ function motion(ev){
+  if(!drag||ev.pointerId!==drag.id)return
+  const x=ev.clientX-drag.x,y=ev.clientY-drag.y
+  if(!drag.moved&&Math.max(Math.abs(x),Math.abs(y))<4)return
+  if(!drag.moved){
+   drag.moved=true
+   board.dataset.held='drag'
+   if(!s.b[drag.i]){
+    const step=Math.abs(x)>Math.abs(y)?Math.sign(x):Math.sign(y)*s.n
+    drag.i-=step
+    drag.pairs=train(s,drag.i,false)
+    preview(drag.pairs)
+   }
+   for(const el of hot)for(const animation of el.getAnimations())animation.cancel()
+  }
+  if(!drag.pairs.length)return
+  const [from,to]=drag.pairs[0],dx=to%s.n-from%s.n,dy=(to/s.n|0)-(from/s.n|0)
+  const distance=Math.max(0,Math.min(drag.pitch,x*dx+y*dy))
+  drag.fraction=distance/drag.pitch
+  drag.orthogonal=Math.abs(x*dy+y*dx)
+  drag.projection=x*dx+y*dy
+  for(const el of hot)el.style.transform=translate(dx*distance,dy*distance)
+ }
+ function end(ev){
+  if(!drag||ev.pointerId!==drag.id)return
+  if(ev.type==='pointerup')motion(ev)
+  const d=drag;drag=null
+  const moved=d.fraction*d.pitch
+  if(ev.type==='pointerup'&&d.moved&&moved>=Math.min(24,d.pitch*.34)&&d.orthogonal<=d.projection*1.25){
+   tap(s,d.i,e,change,d.fraction)
+   return
+  }
+  for(const tile of hot){
+   const from=tile.style.transform
+   tile.style.transform=''
+   if(moved&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tile.animate([{transform:from},{transform:'none'}],{duration:125,easing:'ease-out'})
+  }
+  clear()
+ }
+ board.onpointermove=motion
+ board.onpointercancel=board.onlostpointercapture=board.onpointerup=end
 }
 const hues=[157,211,33,275,346,186,70,238,9,119,315,195,48,255,140]
-const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+3)+'　·　'+((i+3)**2-1)+' 块'),make,cost,tap,undo:true,
- rules:'点击或滑动空格旁的数字，也可用方向键移动。按从左到右、从上到下的顺序排列，最后一格留空。先拼顶行和左列，逐圈缩小范围。',
+const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+3)+'　·　'+((i+3)**2-1)+' 块'),make,cost,tap,train,afterDraw:animateShift,undo:true,
+ rules:'点击数字或向空格方向拖动，同行、同列的数字会一起移动一格。例：1 2 3 □，向右推 1 就变为 □ 1 2 3。按从左到右、从上到下的顺序排列，最后一格留空。方向键单步，Shift 加方向键推到行或列的边缘。每块移动一格计一步，撤销按次还原。先拼顶行和左列，逐圈缩小范围。',
  status:s=>'距离目标至少 '+cost(s.b,s.n)+' 步',
  hint(s,e){
   e.goal=false
@@ -47,31 +157,30 @@ const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+
    const cls=!v?'blank':!e.goal&&v===i+1?'solved':''
    const mark=e.mark===i&&!e.goal?' selected':''
    const style='--tileHue:'+hues[byColumn?col:row]+';--edgeHue:'+hues[byColumn?row:col]
-   return '<button data-i="'+i+'" style="'+style+'" class="'+cls+mark+'" '+(e.goal?'disabled':'')+' title="'+(v?'目标位置为第 '+(row+1)+' 行，第 '+(col+1)+' 列':'空格')+'">'+(v||'')+'</button>'
+   return '<button aria-label="'+(v?'数字 '+v:'空格')+'" data-i="'+i+'" style="'+style+'" class="'+cls+mark+'" '+(e.goal?'disabled':'')+' title="'+(v?'目标位置为第 '+(row+1)+' 行，第 '+(col+1)+' 列':'空格')+'">'+(v||'')+'</button>'
   }).join('')
-  if(e.shift){
-   let [i,a]=e.shift;e.shift=null
-   requestAnimationFrame(()=>{
-    let node=document.querySelector('[data-i="'+a+'"]')
-    if(node&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-     let size=node.getBoundingClientRect().width+parseFloat(getComputedStyle(node.parentNode).columnGap)
-     node.animate([{transform:'translate('+(i%s.n-a%s.n)*size+'px,'+((i/s.n|0)-(a/s.n|0))*size+'px)'},{transform:'none'}],{duration:160})
-    }
-   })
-  }
   const tools='<div class="slideOptions"><button id="axis" aria-pressed="'+!!byColumn+'">按'+(byColumn?'列':'行')+'配色 ⇄</button><button id="goal" aria-pressed="'+!!e.goal+'">'+(e.goal?'回到游戏':'目标图')+'</button></div>'
   const correct=s.b.filter((v,i)=>v===i+1).length
-  const detail='<div class="slideStats"><div class="spread"><b>已归位 '+correct+' / '+(n*n-1)+'</b><small>'+Math.round(correct/(n*n-1)*100)+'%</small></div><progress max="'+(n*n-1)+'" value="'+correct+'"></progress><div class="colorsKey">'+hues.slice(0,n).map((h,i)=>'<i style="--tileHue:'+h+'">'+(i+1)+'</i>').join('')+'</div><p>底色对应目标'+(byColumn?'列':'行')+'，底边对应目标'+(byColumn?'行':'列')+'。带圆点的数字已经归位。</p></div>'
+  const detail='<div class="slideStats"><label><input type="checkbox" id="lineMove" '+(e.line?'checked':'')+'> 整排滑动 <small>点按或推向空格</small></label><div class="spread"><b>已归位 '+correct+' / '+(n*n-1)+'</b><small>'+Math.round(correct/(n*n-1)*100)+'%</small></div><progress max="'+(n*n-1)+'" value="'+correct+'"></progress><div class="colorsKey">'+hues.slice(0,n).map((h,i)=>'<i style="--tileHue:'+h+'">'+(i+1)+'</i>').join('')+'</div><p>底色对应目标'+(byColumn?'列':'行')+'，底边对应目标'+(byColumn?'行':'列')+'。带圆点的数字已经归位。</p></div>'
   return {html,tools,detail}
  },
- bind(s,e,change,{action,put}){
+ bind(s,e,change,{action,put,q}){
+  gestures(q('board'),s,e,change)
+  q('lineMove').onchange=ev=>change(()=>{e.line=ev.target.checked;put('lineMove',e.line)},false)
   action('axis',()=>change(()=>{e.col=!e.col;put('byColumn',e.col)},false))
   action('goal',()=>change(()=>{e.goal=!e.goal},false))
  },
  key(s,event,e,change){
   if(e.goal)return
   const delta={ArrowLeft:1,ArrowRight:-1,ArrowUp:s.n,ArrowDown:-s.n}[event.key]
-  if(delta){event.preventDefault();tap(s,s.b.indexOf(0)+delta,e,change)}
+  if(delta){
+   event.preventDefault()
+   let i=s.b.indexOf(0)
+   if(!neighbors(s.n,i).includes(i+delta))return
+   i+=delta
+   if(event.shiftKey&&e.line)while(neighbors(s.n,i).includes(i+delta))i+=delta
+   tap(s,i,e,change)
+  }
  }
 }
 export default {puzzle:puzzle(spec),...spec}

@@ -78,5 +78,12 @@ function analyze(s,l){
  }).sort((a,b)=>b.v-a.v)
 }
 const coord=i=>'ABCDEFG'[i%7]+(9-(i/7|0))
-export default {names:['红方','黑方'],sym,layout,make,legal,play,analyze,scale:100,coord:(_,i)=>coord(i),label:(s,[a,d])=>sym(s.b[a])+coord(a)+'→'+coord(d),
+function selection(s,i,moves){
+ const captures=moves.filter(m=>s.b[m[1]]).map(m=>sym(s.b[m[1]]))
+ const rank=Math.abs(s.b[i])
+ const note=captures.length?'可吃'+captures.join('、'):rank===1?'可下水、吃象':rank===8?'小心对方的鼠':rank===7||rank===6?'河中无鼠可跳':'同级或更弱可吃'
+ return sym(rank)+' · '+moves.length+' 个落点 · '+note
+}
+const status=s=>'在场　红 '+s.b.filter(x=>x>0).length+' · 黑 '+s.b.filter(x=>x<0).length
+export default {status,selection,ranks:animals.trim().split('').reverse(),names:['红方','黑方'],sym,layout,make,legal,play,analyze,scale:100,coord:(_,i)=>coord(i),label:(s,[a,d])=>sym(s.b[a])+coord(a)+'→'+coord(d),
  rules:'进入敌方兽穴或使对方无子可走即胜。象、狮、虎、豹、狼、狗、猫、鼠按强弱排列，同级可吃，鼠可吃象而象不可吃鼠。仅鼠可下水，水陆之间不能互吃。狮虎能跳河，河中有鼠拦路就不能跳。敌子进入己方陷阱后任何己子均可吃。100 步无吃子和棋。'}

@@ -67,6 +67,20 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
  })
  el.innerHTML=body
  el.onclick=e=>{const cell=e.target.closest('[data-i]');if(cell)onPick(+cell.dataset.i)}
+ if(g.preview){
+  const clearRoute=()=>el.querySelector('.previewRoute')?.remove()
+  el.onpointerover=e=>{
+   clearRoute()
+   const cell=e.target.closest('.target')
+   if(!cell||selected===null)return
+   const path=g.preview(s.b,selected,+cell.dataset.i)
+   const line=document.createElementNS('http://www.w3.org/2000/svg','polyline')
+   line.setAttribute('class','previewRoute')
+   line.setAttribute('points',path.map(i=>points[i].join(',')).join(' '))
+   el.querySelector('.lines').appendChild(line)
+  }
+  el.onpointerleave=clearRoute
+ }
  if(!g.stones&&!g.dice){
   let drag=null
   el.onpointerdown=e=>{

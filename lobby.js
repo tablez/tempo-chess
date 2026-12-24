@@ -22,8 +22,8 @@ window.Tempo=(()=>{
  function warm(active){
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc4','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=zc4'])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc4','room.css?rev=zc4')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc5','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=zc5'])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc5','room.css?rev=zc5')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -66,14 +66,14 @@ window.Tempo=(()=>{
   }
  }
  async function launch(k){
-  if(k==='chess')return location.replace('chess.html?rev=zc4')
+  if(k==='chess')return location.replace('chess.html?rev=zc5')
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='room.css?rev=zc4'
+  link.rel='stylesheet';link.href='room.css?rev=zc5'
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc4'),import('./'+k+'.js?rev=zc4'),ready,import('./grid.js?rev=zc4'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc4')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc5'),import('./'+k+'.js?rev=zc5'),ready,import('./grid.js?rev=zc5'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc5')]:[])])
    const route=new URL(location.href)
    route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

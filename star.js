@@ -70,5 +70,10 @@ function analyze(s,l){
  }).sort((a,b)=>b.v-a.v)
 }
 const coord=(s,i)=>String.fromCharCode(65+rows[i][1])+(i-rows.findIndex(r=>r[1]===rows[i][1])+1)
-export default {names:['红方','蓝方'],make,legal,play,layout,analyze,coord,label:(s,[a,d])=>coord(s,a)+'→'+coord(s,d),scale:22,
- rules:'双人六角跳棋。每次相邻走一格，或隔一颗任意颜色的棋子跳到空位，可以转向连跳。选中棋子直接点最终落点。率先把十颗棋子全部送入对面三角营地获胜。600 步和棋。'}
+function selection(s,i,moves){
+ const hops=moves.map(m=>route(s.b,i,m[1]).length-1)
+ return moves.length+' 个落点 · 最长 '+Math.max(...hops)+' 段'
+}
+const status=s=>'进营　红 '+s.b.slice(0,10).filter(x=>x===1).length+'/10 · 蓝 '+s.b.slice(-10).filter(x=>x===-1).length+'/10'
+export default {status,selection,preview:route,names:['红方','蓝方'],make,legal,play,layout,analyze,coord,label:(s,[a,d])=>coord(s,a)+'→'+coord(s,d),scale:22,
+ rules:'双人六角跳棋。每次相邻走一格，或隔一颗任意颜色的棋子跳到空位，可以转向连跳。选中棋子后直接点最终落点，鼠标悬停可预览连跳路线。率先把十颗棋子全部送入对面三角营地获胜。600 步和棋。'}

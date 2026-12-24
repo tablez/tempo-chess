@@ -113,6 +113,14 @@ async function run(){
   for(let i=0;i<4;i++){
    s=slide.make(level)
    assert.equal(s.n,level+3);assert.equal(new Set(s.b).size,s.n*s.n)
+   const a0=s.b.indexOf(0),col=a0%s.n
+   const edge=a0-col+(col*2>=s.n?0:s.n-1)
+   const sample=structuredClone(s)
+   let moved
+   slide.tap(sample,edge,{line:true},fn=>{moved=fn()})
+   assert.equal(sample.b[edge],0)
+   assert.equal(moved,Math.abs(edge-a0))
+   assert.equal(new Set(sample.b).size,s.n*s.n)
    const ui={};slide.hint(s,ui)
    const a=s.b.indexOf(0),j=ui.mark
    assert.equal(Math.abs(a%s.n-j%s.n)+Math.abs((a/s.n|0)-(j/s.n|0)),1)

@@ -15,7 +15,7 @@ export function puzzle(spec){
    const board=q('board')
    board.replaceWith(frame);frame.appendChild(board)
   }
-  const preferences=()=>k==='sudoku'?{cellFirst:get('cellFirst',false)}:k==='slide'?{col:get('byColumn',false)}:{}
+  const preferences=()=>k==='sudoku'?{cellFirst:get('cellFirst',false),candidates:get('candidates',0)}:k==='slide'?{col:get('byColumn',false),line:get('lineMove',true)}:{}
   extra=preferences()
   let desired=s?.level
   paused=!!s?.paused
@@ -52,20 +52,22 @@ export function puzzle(spec){
    if(result===false)return
    if(record){
     if(prev){undo.push(prev);if(undo.length>80)undo.shift()}
-    s.started=true;s.moves++;hint=''
+    s.started=true;s.moves+=Number.isInteger(result)&&result>0?result:1;hint=''
    }
    if(s.result){
     const recent=get('scores',stats)
     if(Array.isArray(recent))stats=recent
-    stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,result:s.result,hints:s.hints})
+    stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints})
     stats=stats.slice(0,500);if(!put('scores',stats))toast('成绩保存失败，请检查本机空间')
    }
    save();draw()
   }
+  let touchPress=false,holdTimer
   function draw(){
+   clearTimeout(holdTimer)
    let level=spec.levels[s.level],board=q('board')
    q('north').innerHTML='<b>'+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
-   q('south').innerHTML='<b>'+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
+   q('south').innerHTML='<b>'+(k==='slide'?(s.pushes??s.moves)+' 推 · ':'')+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
    let data=spec.view(s,extra)
    const title=s.result?s.result===1?'挑战成功':'踩到地雷':paused?'已暂停':k==='slide'?(s.n*s.n-1)+' Puzzle':k==='sudoku'?'数字键盘':'扫雷'
    const setup='<div class="puzzleSetup"><select aria-label="'+(k==='slide'?'棋盘尺寸':'难度')+'" id="level">'+options(spec.levels,desired)+'</select>'+btn('new',s.level===desired?'新局':'开始','primary')+(!s.result?btn('pause',paused?'继续':'暂停'):'')+'</div>'
@@ -74,10 +76,10 @@ export function puzzle(spec){
    let controls=''
    if(!s.result&&!paused){
     if(k==='sudoku')controls='<div class="pad">'+data.keypad+'<div class="sudokuActions">'+data.tools+actions+'</div>'+hintText+data.detail+'</div>'
-    else if(k==='slide')controls='<div class="slideControls">'+data.tools+actions+'</div>'+hintText+data.detail
+    else if(k==='slide')controls='<div class="slideControls">'+data.tools+actions+'</div>'+hintText
     else controls='<div class="mineControls">'+data.tools+actions+'</div>'+hintText
    }
-   q('left').innerHTML='<section class="panel puzzlePanel"><h2>'+title+'</h2>'+controls+setup+'</section><small>已用提示 '+s.hints+' 次　·　本机自动保存</small>'
+   q('left').innerHTML='<section class="panel puzzlePanel"><h2>'+title+'</h2>'+controls+setup+(k==='slide'&&!s.result&&!paused?data.detail:'')+'</section><small>已用提示 '+s.hints+' 次　·　本机自动保存</small>'
    if(k==='slide'){
     document.title='Z·Chess · '+(s.n*s.n-1)+' Puzzle'
     document.querySelector('.roomHead strong').textContent=(s.n*s.n-1)+' Puzzle'
@@ -92,6 +94,7 @@ export function puzzle(spec){
    board.style.setProperty('--gap',s.n>10?'2px':s.n>6?'4px':'6px')
    board.innerHTML=paused?'<strong>已暂停</strong>':data.html
    board.classList.toggle('paused',paused)
+   if(!paused)spec.afterDraw?.(board,s,extra)
    q('level').onchange=e=>{desired=+e.target.value;q('new').textContent=desired===s.level?'新局':'开始'}
    if(q('undo'))q('undo').disabled=!undo.length
    action('new',()=>{if(!s.moves||s.result||confirm('结束当前挑战，开始新局？'))start(+q('level').value)})
@@ -104,30 +107,40 @@ export function puzzle(spec){
    action('hint',()=>{s.hints++;hint=spec.hint(s,extra);save();draw()})
    if(!paused&&!s.result){
     let origin=null
-    if(k==='slide'){
-     board.onpointerdown=e=>{const el=e.target.closest('[data-i]');if(el&&e.button===0)origin={i:+el.dataset.i,x:e.clientX,y:e.clientY}}
-     board.onpointercancel=()=>{origin=null}
-     board.onpointerup=e=>{
-      if(!origin)return
-      const {i,x,y}=origin;origin=null
-      const dx=e.clientX-x,dy=e.clientY-y
-      if(Math.max(Math.abs(dx),Math.abs(dy))<16)return
-      const step=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*s.n
-      const blank=s.b.indexOf(0),from=i===blank?blank-step:i
-      if(from+step===blank)spec.tap(s,from,extra,change,false)
+    if(k==='mines'){
+     board.onpointerdown=e=>{
+      clearTimeout(holdTimer)
+      touchPress=e.pointerType==='touch'
+      delete board.dataset.held
+      const tile=e.target.closest('[data-i]')
+      if(!touchPress||!tile||s.open[+tile.dataset.i])return
+      origin=[e.clientX,e.clientY]
+      holdTimer=setTimeout(()=>{
+       if(!tile.isConnected||q('modal').open)return
+       spec.tap(s,+tile.dataset.i,extra,change,true)
+       // The tap renders a new board before touch release.
+       board.dataset.held=tile.dataset.i
+      },430)
      }
+     board.onpointermove=e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>10)clearTimeout(holdTimer)}
+     board.onpointercancel=board.onpointerup=()=>{origin=null;clearTimeout(holdTimer)}
     }
-    board.onclick=e=>{let el=e.target.closest('[data-i]');if(el)spec.tap(s,+el.dataset.i,extra,change,false)}
-    board.oncontextmenu=e=>{e.preventDefault();let el=e.target.closest('[data-i]');if(el&&k==='mines')spec.tap(s,+el.dataset.i,extra,change,true)}
+    board.onclick=e=>{
+     const el=e.target.closest('[data-i]')
+     if(!el)return
+     if(board.dataset.held!==undefined&&e.detail){delete board.dataset.held;return}
+     spec.tap(s,+el.dataset.i,extra,change,false)
+    }
+    board.oncontextmenu=e=>{e.preventDefault();let el=e.target.closest('[data-i]');if(el&&k==='mines'&&!touchPress)spec.tap(s,+el.dataset.i,extra,change,true)}
     spec.bind?.(s,extra,change,ctx)
-   }else board.onclick=board.oncontextmenu=board.onpointerdown=board.onpointerup=null
+   }else board.onclick=board.oncontextmenu=board.onpointerdown=board.onpointerup=board.onpointerover=board.onpointerleave=board.onpointermove=board.onpointercancel=board.onlostpointercapture=null
   }
   action('library',()=>{
    let won=stats.filter(x=>x.result===1)
    modal(name+' · 本地战绩','<p>最近 '+stats.length+' 局 · 完成 '+won.length+' 局</p>'+spec.levels.map((v,i)=>{
     const best=won.filter(x=>x.level===i&&!x.hints).sort((a,b)=>a.elapsed-b.elapsed)[0]
     return '<div class="spread"><b>'+v+'</b><small>无提示最佳　'+(best?stamp(best.elapsed):'—')+'</small></div>'
-   }).join('')+btn('export','导出成绩 JSON')+stats.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+x.moves+' 步 · 提示 '+x.hints+' 次</div>').join(''))
+   }).join('')+btn('export','导出成绩 JSON')+stats.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次</div>').join(''))
    action('export',()=>download(stats,name+'-成绩'))
   })
   const eventIsForm=e=>e.ctrlKey||e.metaKey||e.altKey||['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName)

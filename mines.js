@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=zc4'
+import {puzzle,shuffle} from './puzzles.js?rev=zc5'
 function make(level){
  const n=[9,12,16][level]
  return {n,count:[10,23,45][level],open:Array(n*n).fill(false),flag:Array(n*n).fill(false),b:null}
@@ -29,7 +29,7 @@ function reveal(s,i){
  if(s.open.filter(Boolean).length===s.n*s.n-s.count)s.result=1
 }
 const spec={levels:['9 × 9','12 × 12','16 × 16'],make,plant,reveal,
- rules:'数字表示周围八格内的雷数。右键或打开标旗模式标记地雷。标旗数正确时点已翻开的数字，可快速展开邻格。首击及相邻格安全。',
+ rules:'数字表示周围八格内的雷数。鼠标右键、触屏长按都可标旗，也可以切换标旗模式。标旗数正确时点已翻开的数字，可快速展开邻格。首击及相邻格安全。',
  status:s=>'雷数 '+s.count+'　已标 '+s.flag.filter(Boolean).length,
  tap(s,i,e,change,right){
   change(()=>{
@@ -56,9 +56,9 @@ const spec={levels:['9 × 9','12 × 12','16 × 16'],make,plant,reveal,
  view(s,e){
   let html=s.open.map((o,i)=>{
    let v=s.b?.[i],show=o||s.result&&v===-1
-   return '<button data-i="'+i+'" class="'+(show?'open n'+v:'')+(e.mark===i?' selected':'')+'">'+(show?v===-1?'✹':v||'':s.flag[i]?s.result?'×':'⚑':'')+'</button>'
+   return '<button data-i="'+i+'" aria-label="第 '+(Math.floor(i/s.n)+1)+' 行 '+(i%s.n+1)+' 列，'+(show?v===-1?'地雷':v||'安全':s.flag[i]?'已标旗':'未翻开')+'" class="'+(show?'open n'+v:'')+(e.mark===i?' selected':'')+'">'+(show?v===-1?'✹':v||'':s.flag[i]?s.result?'×':'⚑':'')+'</button>'
   }).join('')
-  return {html,tools:'<button id="flag" class="'+(e.flag?'primary':'')+'">'+(e.flag?'✓ 标旗中':'⚑ 标旗')+'</button>'}
+  return {html,tip:e.flag?'标旗模式，点击未翻开的格子放置或移除旗子。':'轻点翻开，长按或右键标旗。',tools:'<button id="flag" class="'+(e.flag?'primary':'')+'">'+(e.flag?'✓ 标旗中':'⚑ 标旗')+'</button>'}
  }
 }
 export default {puzzle:puzzle(spec),...spec}

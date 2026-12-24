@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc4'
+import {paint,square} from './grid.js?rev=zc5'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -158,7 +158,7 @@ export function mount(root,k,g){
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=zc4');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=zc5');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -199,7 +199,7 @@ export function mount(root,k,g){
   }
   if(lightMode)return fallback()
   try{
-   if(!worker)worker=new Worker('./think.js?rev=zc4')
+   if(!worker)worker=new Worker('./think.js?rev=zc5')
    worker.onmessage=e=>{
     if(token!==request||e.data.token!==token)return
     clearTimeout(watchdog)
@@ -298,6 +298,11 @@ export function mount(root,k,g){
    path.forEach((m,i)=>{if(m[1]>=0&&s.b[m[1]])labels[m[1]]=i+1})
   }
   paint(q('board'),k,g,s,{flip,labels,selected:chosen,landings:g.dice?allowed.map(m=>m[1]):null,targets:g.dice?allowed.map(m=>m[0]):allowed.filter(m=>m[0]===chosen).map(m=>m[1]),last,tip,chain,dead:marking||s.dead,area:showArea||g.area&&s.pass===2?g.area?.(s,marking||s.dead):null},pick,(a,d)=>{const m=allowed.find(m=>m[0]===a&&m[1]===d);if(m)commit(m);else if(g.explain&&a!==d&&allowed.some(x=>x[0]===a)&&s.b[d]*s.t<=0)toast(g.explain(s,a,d))})
+  if(g.selection){
+   const options=allowed.filter(m=>m[0]===chosen)
+   q('south').lastChild.textContent=options.length?g.selection(s,chosen,options):'第 '+at+' 步'
+   if(g.ranks)document.querySelectorAll('#ranks b').forEach(el=>el.classList.toggle('active',chosen!==null&&el.textContent===g.sym(s.b[chosen])))
+  }
   if(g.dice){
    const live=(!view||branch)&&!done(s),mine=live&&(branch||game.mode==='free'||s.t===game.side)
    const die=live?roll:last?.[2],score=g.landed(s)
@@ -369,6 +374,10 @@ export function mount(root,k,g){
   let title=c?over?'本课完成':c.title:branch?'试走 · '+branch.path.length+' 步':view?view==='replay'?'原局回放':'AI 逐步复盘':head
   let tag=c?c.task?who(over?-s.t:s.t)+'　/　关键一步':(quiz?'独立测验':'跟练')+'　'+at+' / '+c.moves.length:view?(at?who(states[at-1].t)+'　'+label(states[at-1],game.moves[at-1]):'初始局面'):game.mode==='play'?(lightMode?'轻量 AI':'本地 AI')+'　/　'+(lightMode?'入门':levels[game.level]):'同屏双人'
   let desc=c?(over?(quiz?(assisted?'再独立完成一次即可通过测验。':'测验通过，已记入学习进度。'):'试试无提示测验，看看自己能否独立走完。'):c.text):finish?s.end||'已保存本局，可以查看回放或复盘。':view&&!branch?'':ai?'计算在本机完成，可随时悔棋。':g.dice?'先掷骰子，再点高亮的飞机。':g.stones?'在交叉点落子。': '先选'+who(s.t)+'棋子，再点高亮位置。'
+  if(!view&&!finish&&!ai){
+   if(g.preview)desc='点棋子，再点最终落点。可连续转向跳跃，鼠标悬停可预览路线。'
+   if(g.ranks)desc='从强到弱，同级可吃。鼠能吃象，狮虎能跳河。'
+  }
   const playing=g.dice&&can,skip=playing&&allowed[0]?.[0]===-1
   const planes=playing?g.choices(s,allowed):[]
   if(g.dice&&!finish&&(!view||branch)){
@@ -390,6 +399,9 @@ export function mount(root,k,g){
     (!finish?'<div id="advice"></div><div class="row wrap">'+(g.dice?'':'<label><input type="checkbox" id="auto" '+(auto?'checked':'')+'> 每步建议</label>')+(game.moves.length&&!ai&&!g.dice?btn('resign','认输'):'')+'</div>':'')+'</div>'+(g.dice?bar:'')
   }
   q('left').innerHTML=content+'<section class="panel"><div class="row wrap"><b>棋谱 · '+game.moves.length+'</b>'+(!c&&!branch?(at?btn('memo','笔记'):'')+(!view&&at?visit('watch','回放',game.replayed)+visit('review','复盘',game.reviewed):''):'')+'</div><p id="memoText"></p><div id="steps"></div></section><small>'+(view?'查看记录不会覆盖当前局':c?'学习进度保存在本机':'在此浏览器自动保存　·　战绩中可导出 JSON')+'</small>'
+  if(g.ranks&&!view&&!finish){
+   q('left').querySelector('.panel p').insertAdjacentHTML('beforebegin','<div id="ranks" aria-label="动物从强到弱">'+g.ranks.map(name=>'<b>'+name+'</b>').join('')+'</div>')
+  }
   if(g.adjudicate&&s.pass===2&&!view&&!c){
    q('left').querySelector('.panel').insertAdjacentHTML('beforeend',marking?'<p>点整块棋标记或取消死子，确认后更新战绩。</p><b id="deadText">'+g.adjudicate(s,marking).end+'</b><div class="row wrap">'+btn('deadSave','确认数子','primary')+btn('deadCancel','取消')+'</div>':btn('dead','标记死子'))
    action('dead',()=>{chain=null;marking=(s.dead||[]).slice();draw()})
