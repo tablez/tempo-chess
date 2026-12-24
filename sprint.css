@@ -1,0 +1,86 @@
+#arena .unit{background:radial-gradient(ellipse at 102% 6%,#39866e,transparent 57%),linear-gradient(112deg,#113d37,#125f50)}
+#arena .unit:after{background:repeating-radial-gradient(circle at 96% 110%,transparent 0 16px,#edffe021 17px 18px)}
+#arena[data-mode=study] .unit{background:linear-gradient(113deg,#203858,#305b87)}
+#arena[data-mode=won] .unit{background:linear-gradient(110deg,#124639,#2b795b)}
+#arena[data-mode=lost] .unit{background:linear-gradient(110deg,#593826,#905634)}
+#badge{color:#fff3cc;border:1px solid #ffeab54a;font-size:12px;border-radius:12px;padding:2px 8px}
+#arena .unit h1{margin-block:3px}
+#fuel{display:flex;gap:7px;margin-top:15px}
+#fuel i{height:6px;flex:1;background:var(--gold);border-radius:4px;transition:background .3s}
+#fuel .spent{background:#ffffff42}
+[data-mode=won] #fuel i{background:#abfbce}
+#arena .surface .spot.quarry .man:after{content:"";position:absolute;inset:17%;box-shadow:0 0 0 2px #873204,0 0 0 4px #ffb347;border-radius:50%;pointer-events:none}
+#arena .surface.locked .spot{cursor:default}
+#arena #moves:empty{display:none}
+#arena #comment{min-height:90px}
+#arena #comment p{font-size:14px}
+#record{font-size:12px}
+#memory{line-height:1.5}
+#details .chapter{padding:12px 0}
+#details .chapter h3{display:flex;align-items:center;margin-bottom:10px}
+.mission{display:grid;grid-template-columns:2fr .75fr 1fr .9fr;align-items:center;width:100%;margin-top:5px;padding:11px;font-size:13px;border-radius:11px;text-align:right}
+.mission b{text-align:left}
+.mission[aria-current=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+#sheet #details .totals{margin:5px 0 14px}
+#details .totals b{display:block;color:var(--gold)}
+#subjects button[aria-pressed=true]{color:white}
+@media(prefers-reduced-motion:no-preference){
+ [data-mode=won] #fuel i{animation:earned .7s ease-out both}
+ [data-mode=won] #fuel i:nth-child(2){animation-delay:.12s}
+ [data-mode=won] #fuel i:nth-child(3){animation-delay:.24s}
+ @keyframes earned{0%{transform:scaleX(.1);opacity:.2}70%{box-shadow:0 0 12px #9affbe}100%{transform:none}}
+}
+@media(max-width:739px) and (min-height:501px),(max-width:629px){
+ #arena #comment{min-height:0}
+ #arena .unit{position:relative}
+ #badge{position:absolute;right:12px;top:11px}
+ #fuel{margin-top:9px}
+ #fuel i{height:4px}
+ #arena #comment p{font-size:13px}
+ #arena #actions{flex-wrap:nowrap}
+ #arena #actions button{font-size:13px}
+ #arena .stage{--size:max(212px,100dvh - 420px)}
+ #arena #record,#arena #basic{font-size:12px}
+ #arena #north{padding-block:0 5px}
+}
+@media(max-width:410px){
+ header.pathHead a,header.pathHead #school,header.pathHead button{font-size:12px}
+ header.pathHead button{padding:6px 5px}
+ .mission{font-size:12px;padding:10px 6px;grid-template-columns:1.8fr .6fr .9fr .8fr}
+ #arena #actions button{font-size:12px;padding-inline:3px}
+}
+@media(max-height:645px) and (max-width:739px){
+ #arena .stage{--size:max(176px,100dvh - 355px)}
+ #arena .unit{margin-top:5px;padding:7px 10px}
+ #arena .unit h1{font-size:18px}
+ #fuel{margin-top:6px}
+ #arena #actions button{padding:6px 2px;min-height:32px}
+ #arena #coach{padding:7px 8px}
+ #arena #subjects button{padding-block:5px}
+}
+@media(max-height:500px) and (min-width:550px){
+ #arena .stage{--size:max(170px,100dvh - 100px)}
+ #badge{position:absolute;right:10px;top:7px}
+ #arena #comment{min-height:0}
+ #arena #actions{flex-wrap:nowrap}
+ #arena #comment p,#arena #actions button{font-size:12px}
+ #fuel{margin-top:7px}
+ #fuel i{height:4px}
+}
+#compare{color:var(--accent);background:var(--tile);font-size:14px;width:100%;margin-bottom:12px;padding:9px 5px;font-weight:650}
+#sheet:has(#paired){width:min(96%,900px);max-height:95dvh}
+#paired{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:6px;margin:10px auto}
+#paired button{padding:8px 0}
+#fork{background:var(--deep);color:white}
+#difference{text-align:center;color:var(--accent);font-weight:650}
+#reportPair{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#reportPair p{padding:9px;background:var(--tile);border-radius:9px;margin:0}
+#sheet:has(#paired) .duet .surface{width:min(100%,max(165px,95dvh - 375px))}
+@media(max-width:600px){
+ #sheet:has(#paired){padding:12px}
+ #sheet:has(#paired) .duet{font-size:12px;gap:6px}
+ #sheet:has(#paired) h2{font-size:18px}
+ #paired button{font-size:12px}
+ #reportPair{gap:6px}
+ #reportPair p{font-size:12px;padding:7px}
+}

@@ -8,8 +8,8 @@ export function mountHall(root,open,brand){
  const likes=new Set(Array.isArray(saved.likes)?saved.likes.filter(k=>types.includes(k)):[])
  const tabs=[['all','全部'],['classic','经典棋类'],['casual','休闲对战'],['logic','益智'],['likes','收藏']]
  let pick=main||'chess',filter='all',info,departure=false
- root.innerHTML='<div id="entry"><header class="mast"><div class="mastInner">'+brand+'<span class="subtitle">Puzzle · 10 in 1 with AI</span><div class="mastButtons"><a id="profile" href="profile.html?rev=zc26"><span>成长</span>档案</a><a id="school" href="path.html?rev=zc28">四棋学堂</a><button id="vault">'+glyph('archive')+'对局中心</button><button id="themeMenu" aria-label="大厅外观" title="大厅外观">'+glyph('sun')+'</button></div></div></header>'+
- '<main class="hall"><div class="feature"><section class="skillHero"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><a id="dailyDate" href="tactic.html?rev=zc25"></a><h1><a href="skill.html?rev=zc22">棋力评测</a></h1><p>与 AI 实战，记录四种棋的进步</p><div id="dailyAction"><a href="skill.html?rev=zc22" id="skillHub"><b>开始评测 '+glyph('arrow')+'</b></a><a class="dailyCard" href="daily.html?rev=zc12"></a></div></div></section>'+
+ root.innerHTML='<div id="entry"><header class="mast"><div class="mastInner">'+brand+'<span class="subtitle">Puzzle · 10 in 1 with AI</span><div class="mastButtons"><a id="profile" href="profile.html?rev=zc26"><span>成长</span>档案</a><a id="school" href="path.html?rev=zc30">四棋学堂</a><button id="vault">'+glyph('archive')+'对局中心</button><button id="themeMenu" aria-label="大厅外观" title="大厅外观">'+glyph('sun')+'</button></div></div></header>'+
+ '<main class="hall"><div class="feature"><section class="skillHero"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><div class="miniTracks"><a id="sprintHub" href="sprint.html?rev=zc30">限手挑战 · 20 关 ↗</a><a id="dailyDate" href="tactic.html?rev=zc25"></a></div><h1><a href="skill.html?rev=zc22">棋力评测</a></h1><p>与 AI 实战，记录四种棋的进步</p><div id="dailyAction"><a href="skill.html?rev=zc22" id="skillHub"><b>开始评测 '+glyph('arrow')+'</b></a><a class="dailyCard" href="daily.html?rev=zc12"></a></div></div></section>'+
  '<div class="portals"><a id="linesHub" href="lines.html?rev=zc26"><i>'+glyph('play')+'</i><div><b>开局研究室</b><small>58 条路线<span> · 我的开局树</span></small></div>'+glyph('arrow')+'</a>'+[['labHub','lab','实战训练'],['progressHub','progress','益智进度']].map(([id,f,t])=>'<a id="'+id+'" href="'+f+'.html?rev=zc28"><i>'+glyph(f)+'</i><div><b>'+t+'</b><small></small></div>'+glyph('arrow')+'</a>').join('')+'</div></div>'+
  '<section id="recent" hidden></section>'+
  '<section class="collection"><div class="catalogTitle"><div class="offLabel"><h2>游戏库</h2><button id="offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>离线游玩</span></button></div><div class="filterButtons" role="group" aria-label="游戏分类">'+tabs.map(([id,text])=>'<button data-category="'+id+'">'+text+'</button>').join('')+'</div></div>'+
@@ -65,7 +65,7 @@ export function mountHall(root,open,brand){
   if(!root.contains(grid))return
   info=dashboard()
   const {recent,finished,wins,due,lab,puzzles,key}=info
-  q('dailyDate').textContent='四棋进阶 · 连招实训 ↗'
+  q('dailyDate').textContent='连招实训 ↗'
   q('dailyAction').querySelector('.dailyCard').textContent='每日四棋 '+finished+' / 4'
   q('labHub').querySelector('small').innerHTML=lab?'今日待练 '+due+' 题<span> · 已收录 '+lab+' 题</span>':'AI 续局挑战<span> · 个人题库</span>'
   q('progressHub').querySelector('small').innerHTML=puzzles?puzzles+' 局待续<span> · 存档与成绩</span>':'存档与成绩<span> · 数独、扫雷、数字拼图</span>'

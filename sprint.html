@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>限手挑战 · 四棋学堂 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc11">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="path.css?rev=zc12">
+<link rel="stylesheet" href="tactic.css?rev=zc25">
+<link rel="stylesheet" href="sprint.css?rev=zc30">
+</head>
+<body>
+<header class="pathHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a>
+ <a class="home" href="./?hall=1">‹ 大厅</a><a id="school" href="path.html?rev=zc30">四棋学堂</a>
+ <button id="paths">选关</button><button id="mistakes">待重练</button>
+</header>
+<main class="school" id="arena">
+ <section id="topic">
+  <nav id="subjects" aria-label="选择棋种"></nav>
+  <div class="unit">
+   <div class="spread"><span id="number">限手挑战</span><span id="badge"></span></div>
+   <h1 id="title">正在摆棋…</h1>
+   <p id="goal"></p>
+   <div id="fuel" aria-label="可用步数"></div>
+  </div>
+ </section>
+ <section class="stage">
+  <div id="north" class="spread"><b id="turn"></b><button id="flip">翻转 ⇅</button></div>
+  <div id="board"></div>
+  <div id="south" class="spread"><span id="legend"></span><span id="round"></span></div>
+ </section>
+ <aside id="coach">
+  <div id="comment" aria-live="polite"></div>
+  <div id="actions"></div>
+  <div id="memory" role="status"></div>
+ </aside>
+ <section id="road">
+  <div class="spread"><b id="caption">实战棋谱</b><button id="rules">挑战规则</button></div>
+  <div id="moves"></div>
+  <button id="compare" hidden>未过与过关 · 对照解法</button>
+  <div class="spread"><a id="basic" href="tactic.html?rev=zc25">连招实训 ↗</a><span id="record"></span></div>
+ </section>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<script src="lobby.js?rev=zc30"></script>
+<script src="chess.js?rev=history1"></script>
+<script type="module">
+import('./sprint.js?rev=zc30').catch(e=>{
+ console.error(e)
+ document.getElementById('title').textContent='挑战暂时无法打开'
+ document.getElementById('goal').innerHTML='请检查连接。 <a href="" style="color:white">重新加载</a>'
+})
+</script>
+</body></html>

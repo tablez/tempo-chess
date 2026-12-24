@@ -353,3 +353,10 @@
 @media(max-width:480px){#entry #profile span{display:none}#entry #vault svg{display:none}}
 @media(max-width:390px){#entry .mastInner .subtitle{font-size:8px;letter-spacing:0}#entry .mastButtons{gap:3px}#entry .mastButtons button,#entry #school{font-size:12px;padding:6px 4px}}
 @media(max-width:349px){#entry .mastInner .subtitle{font-size:7px}#entry .mastInner .logo{font-size:17px}#entry .mastInner .logo i{width:14px;height:14px}}
+#entry .miniTracks{display:flex;gap:13px;align-items:center}
+#entry .miniTracks a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:32px;color:#ffe4a4;letter-spacing:.02em;font:650 13px 'Segoe UI',sans-serif;border-bottom:1px solid #f8d68766;white-space:nowrap}
+#entry .miniTracks a:hover{color:white;border-color:#fff}
+@media(max-width:460px){
+ #entry .miniTracks{gap:9px}
+ #entry .miniTracks a,#entry .miniTracks #dailyDate{font-size:11px;letter-spacing:0}
+}
