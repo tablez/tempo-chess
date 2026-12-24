@@ -1,0 +1,77 @@
+const stamp=sec=>String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
+export function shuffle(a){
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+export function puzzle(spec){
+ return ctx=>{
+  const {q,btn,get,put,action,modal,toast,name,k,options,download}=ctx
+  let stats=get('scores',[]),s=get('active',null),paused=false,undo=[],hint='',extra={}
+  q('modes').innerHTML=btn('rules','玩法说明')
+  action('rules',()=>modal(name+' · 玩法','<p>'+spec.rules+'</p>'))
+  function save(){if(!put('active',s))toast('浏览器无法写入进度')}
+  function start(level){
+   s={...spec.make(level),level,elapsed:0,moves:0,hints:0}
+   extra={};paused=false;hint='';undo=[];save();draw()
+  }
+  function change(fn,record=true){
+   if(s.result||paused)return
+   const prev=record?structuredClone(s):null
+   let result=fn()
+   if(result===false)return
+   if(record){
+    undo.push(prev);if(undo.length>80)undo.shift()
+    s.moves++;hint=''
+   }
+   if(s.result){
+    stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,result:s.result,hints:s.hints})
+    stats=stats.slice(0,500);put('scores',stats)
+   }
+   save();draw()
+  }
+  function draw(){
+   let level=spec.levels[s.level],board=q('board')
+   q('north').innerHTML='<b>'+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
+   q('south').innerHTML='<b>'+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
+   let data=spec.view(s,extra)
+   q('left').innerHTML='<div class="panel"><div class="kicker">TEMPO　 /　 '+name+'</div><h2>'+(s.result?s.result===1?'挑战成功':'踩到地雷':paused?'已暂停':'第 '+(s.moves+1)+' 步')+'</h2><p>'+spec.rules+'</p><div class="row wrap"><select aria-label="难度" id="level">'+options(spec.levels,s.level)+'</select>'+btn('new','新局','primary')+(!s.result?btn('pause',paused?'继续':'暂停'):'')+'</div></div>'+
+   (s.result?'':paused?'':'<div class="panel"><div class="row wrap">'+(spec.undo?btn('undo','撤销'):'')+btn('hint','提示')+data.tools+'</div><p>'+hint+'</p></div>')+'<small>本机自动保存 · 本局已使用 '+s.hints+' 次提示</small>'
+   board.className='puzzleBoard '+k+'Board'
+   board.style.setProperty('--n',s.n)
+   board.innerHTML=paused?'<strong>已暂停</strong>':data.html
+   board.classList.toggle('paused',paused)
+   action('new',()=>{if(!s.moves||s.result||confirm('结束当前挑战，开始新局？'))start(+q('level').value)})
+   action('pause',()=>{paused=!paused;draw()})
+   action('undo',()=>{
+    if(!undo.length)return toast('当前没有可撤销的步骤')
+    let {elapsed,hints}=s
+    s={...undo.pop(),elapsed,hints};extra={};hint='';save();draw()
+   })
+   action('hint',()=>{s.hints++;hint=spec.hint(s,extra);save();draw()})
+   if(!paused&&!s.result){
+    board.onclick=e=>{let el=e.target.closest('[data-i]');if(el)spec.tap(s,+el.dataset.i,extra,change,false)}
+    board.oncontextmenu=e=>{e.preventDefault();let el=e.target.closest('[data-i]');if(el&&k==='mines')spec.tap(s,+el.dataset.i,extra,change,true)}
+    spec.bind?.(s,extra,change,ctx)
+   }else board.onclick=board.oncontextmenu=null
+  }
+  action('library',()=>{
+   let won=stats.filter(x=>x.result===1)
+   modal(name+' · 本地战绩','<p>最近 '+stats.length+' 局 · 完成 '+won.length+' 局</p>'+spec.levels.map((v,i)=>{
+    const best=won.filter(x=>x.level===i&&!x.hints).sort((a,b)=>a.elapsed-b.elapsed)[0]
+    return '<div class="spread"><b>'+v+'</b><small>无提示最佳　'+(best?stamp(best.elapsed):'—')+'</small></div>'
+   }).join('')+btn('export','导出成绩 JSON')+stats.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+x.moves+' 步 · 提示 '+x.hints+' 次</div>').join(''))
+   action('export',()=>download(stats,name+'-成绩'))
+  })
+  document.addEventListener('keydown',e=>{
+   if(paused||s.result||q('modal').open||e.target.tagName==='SELECT')return
+   spec.key?.(s,e,extra,change)
+  })
+  setInterval(()=>{
+   if(s.moves&&!s.result&&!paused&&!document.hidden&&!q('modal').open){
+    s.elapsed++;q('time').textContent=stamp(s.elapsed);if(!(s.elapsed%5))save()
+   }
+  },1000)
+  window.addEventListener('pagehide',save)
+  if(s)draw();else start(spec.defaultLevel??0)
+ }
+}

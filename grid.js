@@ -1,0 +1,98 @@
+const columns='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+export function square(i,n,letters=columns){return i<0?'停着':letters[i%n]+(n-Math.floor(i/n))}
+function board(s,g,k){
+ const xq=k==='xiang',w=g.cols||s.n,h=g.rows||s.n,points=[],letters=g.columns||columns
+ let svg=''
+ function line(x,y,a,b){svg+='<path d="M'+x+' '+y+'L'+a+' '+b+'"/>'}
+ for(let y=0;y<h;y++){
+  line(1,y+1,w,y+1)
+  for(let x=0;x<w;x++)points.push([x+1,y+1])
+  svg+='<text x=".32" y="'+(y+1)+'">'+(h-y)+'</text>'
+ }
+ for(let x=1;x<=w;x++){
+  if(xq&&x>1&&x<w){line(x,1,x,5);line(x,6,x,10)}else line(x,1,x,h)
+  svg+='<text x="'+x+'" y="'+(h+.68)+'">'+(xq?'九八七六五四三二一'[x-1]:letters[x-1])+'</text>'
+ }
+ if(xq){
+  for(let y of [1,8]){line(4,y,6,y+2);line(6,y,4,y+2)}
+  svg+='<text class="river" x="3" y="5.54">楚　河</text><text class="river" x="7" y="5.54">汉　界</text>'
+  for(let i of [19,25,27,29,31,33,35,54,56,58,60,62,64,70]){
+   for(let a of [-1,1])for(let b of [-1,1]){
+    let [x,y]=points[i]
+    if(x+a<1||x+a>9)continue
+    svg+='<path d="M'+(x+.08*a)+' '+(y+.24*b)+'v'+(-.16*b)+'h'+(.16*a)+'"/>'
+   }
+  }
+ }else{
+  const offset=w===9?3:4
+  for(let a of [offset,(w+1)/2,w+1-offset])for(let b of [offset,(w+1)/2,w+1-offset]){
+   if(w<19&&(a===(w+1)/2)!==(b===(w+1)/2))continue
+   svg+='<circle cx="'+a+'" cy="'+b+'" r=".089"/>'
+  }
+ }
+ return {w:w+1,h:h+1,points,svg}
+}
+export function paint(el,k,g,s,opt,onPick,onDrop){
+ const {w,h,points,svg}=g.layout?g.layout(s):board(s,g,k)
+ const {flip,selected,targets,last,tip,area}=opt
+ const coords=i=>{let [x,y]=points[i];return [100*(flip?w-x:x)/w,100*(flip?h-y:y)/h]}
+ const stones=g.stones
+ let body='<svg viewBox="0 0 '+w+' '+h+'" style="transform:rotate('+(flip?180:0)+'deg)" class="lines '+(flip?'turned':'')+'">'+svg+'</svg>'
+ el.style.aspectRatio=w+'/'+h
+ el.style.setProperty('--units',w)
+ el.style.setProperty('--ratio',w/h)
+ el.className='surface '+k+'Board'
+ const at=el.dataset.pos
+ el.dataset.pos=s.b.join(',')+'/'+s.t
+ const animate=last&&at!==el.dataset.pos
+ points.forEach((point,i)=>{
+  if(!point)return
+  let p=s.b[i],[x,y]=coords(i),classes=['spot']
+  if(selected===i)classes.push('sel')
+  if(targets.includes(i))classes.push('target')
+  if(last?.includes(i)&&last.slice(0,2).includes(i))classes.push('recent')
+  if(tip?.slice(0,2).includes(i))classes.push('tip')
+  if(s.glow?.includes(i))classes.push('won')
+  let label=(g.coord?.(s,i)||square(i,g.cols||s.n,g.columns))+(p?' '+g.names[p>0?0:1]+(g.sym?.(p,s,i)||''):'')
+  body+='<button class="'+classes.join(' ')+'" aria-label="'+label+'" title="'+label+'" style="left:'+x+'%;top:'+y+'%" data-i="'+i+'">'
+  if(p)body+='<span class="man '+(stones?'stone ':'')+(p===1||p>0?'first':'second')+'">'+(g.sym?.(p,s,i)||'')+'</span>'
+  else if(area?.territory[i])body+='<i class="territory '+(area.territory[i]===1?'first':'second')+'"></i>'
+  body+='</button>'
+ })
+ el.innerHTML=body
+ el.onclick=e=>{const cell=e.target.closest('[data-i]');if(cell)onPick(+cell.dataset.i)}
+ if(!g.stones&&!g.dice){
+  let drag=null
+  el.onpointerdown=e=>{
+   const man=e.target.closest('.man')
+   if(!man||e.button!==0)return
+   drag={man,x:e.clientX,y:e.clientY,id:e.pointerId};el.setPointerCapture(e.pointerId)
+  }
+  el.onpointermove=e=>{
+   if(!drag||e.pointerId!==drag.id)return
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+   if(Math.hypot(dx,dy)<5&&!drag.moved)return
+   drag.moved=true;drag.man.parentElement.style.zIndex=10;drag.man.style.pointerEvents='none';drag.man.style.transform='translate('+dx+'px,'+dy+'px)'
+  }
+  el.onpointerup=el.onpointercancel=e=>{
+   if(!drag||e.pointerId!==drag.id)return
+   const {man,moved}=drag;drag=null
+   let cell=man.parentElement,hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]')
+   man.style.transform='';man.style.pointerEvents='';cell.style.zIndex=''
+   if(e.type==='pointercancel')return
+   if(!moved){onPick(+cell.dataset.i);return}
+   if(hit&&el.contains(hit))onDrop(+cell.dataset.i,+hit.dataset.i)
+  }
+ }
+ if(animate&&last[1]>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let man=el.querySelector('[data-i="'+last[1]+'"] .man')
+  if(!man)return
+  let from='scale(.4)'
+  if(last[0]>=0&&points[last[0]]){
+   let [x,y]=coords(last[0]),[u,v]=coords(last[1])
+   from='translate('+(x-u)*el.clientWidth/100+'px,'+(y-v)*el.clientHeight/100+'px)'
+  }
+  man.parentElement.style.zIndex=4
+  man.animate([{transform:from},{transform:'none'}],{duration:stones?175:290,easing:'cubic-bezier(.23,.69,.26,1)'})
+ }
+}

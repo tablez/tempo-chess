@@ -5,6 +5,9 @@ $('gate').onsubmit=async e=>{
  if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!=='124640bf2792a0cdce2c04e13326d67bf013bac6ce546616b04888e7c4e68631'){
   $('err').textContent='密码不正确';$('pw').select();return
  }
+ startChess()
+}
+function startChess(){
  $('entrance').remove();$('app').hidden=false
  Engine.init()
  const saved=read('current',null)
@@ -28,7 +31,8 @@ $('tabs').onclick=e=>{
 $('level').onchange=()=>{level=$('level').selectedIndex;autosave()}
 $('book').onchange=()=>newGame('study',{opening:+$('book').value})
 $('side').onclick=()=>newGame(mode,{color:opponent(color),route})
-$('lock').onclick=()=>location.reload()
+$('lock').onclick=()=>location.replace('./')
+$('switchGame').onclick=()=>Tempo.navigate('./')
 $('personalize').onclick=appearance
 $('rotate').onclick=()=>{view=opponent(view);selected=null;draw();if(branch?.compare)compareArrows();else if(branch)arrow(branch.custom?null:branch.line[branch.path.length],view)}
 $('close').onclick=()=>$('modal').close()
@@ -44,3 +48,6 @@ $('engineInfo').onclick=()=>{
 }
 window.addEventListener('enginechange',engineStatus)
 engineStatus()
+
+if(Tempo.arrived()){startChess();Tempo.warm('chess')}
+window.finishLoading?.()

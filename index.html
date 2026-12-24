@@ -1,126 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tempo · 国际象棋训练室</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9f6">
+<title>Tempo · 棋艺与益智训练室</title>
 <link rel="icon" href="wN.svg">
-<link rel="stylesheet" href="style.css?rev=history1">
+<link rel="stylesheet" href="lobby.css?rev=hall1">
 </head>
 <body>
-<div id="entrance">
-<section class="cover">
-<div class="brand"><img src="wN.svg" alt="">Tempo</div>
-<div class="puzzle" aria-hidden="true" id="puzzle"></div>
-<div class="caption"><span>01　/　意大利开局</span><span>WHITE TO MOVE</span></div>
-</section>
-<form id="gate">
-<div class="kicker">TEMPO　 /　 CHESS STUDIO</div>
-<h1>国际象棋训练室</h1>
-<p>从一着好棋，到看懂一整盘。</p>
-<label for="pw">访问密码</label>
-<input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="输入密码">
-<button class="primary">进入训练室　→</button>
-<div id="err" role="alert"></div>
-</form>
-</div>
-<div id="app" hidden>
-<header>
-<div class="brand"><img src="wN.svg" alt="">Tempo</div>
-<nav id="tabs"><button data-mode="course">新手教程</button><button data-mode="study">开局训练</button><button data-mode="play">人机实战</button><button data-mode="free">自由摆演</button><button data-mode="review">AI 复盘</button></nav>
-<div class="actions">
-<button id="library" title="本地战绩与棋库"><span data-icon="folder"></span>战绩</button>
-<button id="personalize"><span data-icon="sun"></span>外观</button>
-<button id="lock" title="锁定" aria-label="锁定" data-icon="lock"></button>
-</div>
-</header>
-<main>
-<section class="stage">
-<div class="player" id="north"></div>
-<div id="surface"><div id="board"></div><svg id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
-<div class="player" id="south"></div>
-</section>
-<aside>
-<div id="lessonTools" class="tools" hidden>
-<button id="lessonMenu">课程目录</button><button id="replay">重练</button><button id="showMove">提示</button><button id="demo">看示范</button>
-</div>
-<div id="playTools" class="tools">
-<button id="rotate" title="翻转棋盘"><span data-icon="flip"></span>翻转</button>
-<button id="undo"><span data-icon="undo"></span>悔棋</button>
-<button id="hint"><span data-icon="bulb"></span>提示</button>
-<button id="save"><span data-icon="save"></span>保存</button>
-<button id="restart"><span data-icon="plus"></span>新局</button>
-</div>
-
-<section id="coursePanel" hidden>
-<div class="panel">
-<div class="split"><small id="chapterName"></small><button id="exitLesson">返回棋局</button></div>
-<h2 id="lessonTitle"></h2>
-<p id="lessonInfo"></p>
-<div id="exercise"><b id="task"></b><p id="reaction" aria-live="polite"></p><div id="played"></div></div>
-<button id="pass" class="primary"></button>
-</div>
-<div class="panel">
-<div class="split"><b id="stageName"></b><small id="lessonCount"></small></div>
-<div id="steps"></div><button id="checkChapter"></button>
-<div class="split"><button id="easier">‹ 上一课</button><button id="terms">术语速查</button><button id="harder">下一课 ›</button></div>
-</div>
-</section>
-<section class="panel" id="setup">
-<button id="startCourse">第一次下棋？从新手教程开始 →</button>
-<div class="split"><small id="modeName"></small><button id="side"></button></div>
-<select id="book" aria-label="选择开局"></select>
-<select id="level" aria-label="实战难度"><option>入门 · 偶尔随机应手</option><option>进阶 · 多种候选</option><option>挑战 · 最优应手</option></select>
-<p id="plan"></p>
-<div id="progress"></div><button id="drills">专项练习 · 关键一步 ↗</button>
-<div class="split" id="automatic"><label><input id="auto" type="checkbox"> 自动应手</label><label><input id="silent" type="checkbox"> 赛后再分析</label></div>
-</section>
-<section id="review" class="panel" hidden>
-<div class="split"><b id="viewerTitle">整盘复盘</b><select id="quality" aria-label="复盘深度"><option>快速</option><option>精细</option></select><button id="leave">返回对局</button></div>
-<div id="film" hidden><p id="filmTitle"></p><h2 id="filmMove"></h2><input type="range" min="0" id="filmRange" aria-label="回放进度"><div class="split"><small id="filmCount"></small><button id="toAnalysis">切换到 AI 复盘</button></div></div>
-<div id="summary" aria-live="polite"></div>
-<div id="plot"></div>
-<div id="legend" class="split"><span>上方白优 · 下方黑优</span><label>回放速度 <select id="pace"><option value="2400">慢速</option><option value="1350" selected>标准</option><option value="760">快速</option></select></label></div>
-<div class="split" id="transport">
-<button id="start" title="开头">|‹</button><button id="prev" title="上一步（←）">‹</button><button id="run">播放</button><button id="forward" title="下一步（→）">›</button><button id="end" title="结尾">›|</button>
-</div>
-<div class="split"><button id="mistake">定位失误</button><button id="try">从这步重下</button><button id="continue">从这里实战</button></div>
-<div class="split reviewExtras"><button id="report">对局报告</button><button id="quiz">错题训练</button><button id="notes">复盘 JSON</button></div>
-</section>
-<section class="panel" id="coach">
-<div class="split"><small id="engine"></small><span id="score"></span></div>
-<div class="meter"><div id="meter"></div></div>
-<h2 id="statusText"></h2>
-<p id="feedback" aria-live="polite"></p>
-<div class="split" id="compare" hidden><button id="showBefore">对比走法</button><small id="change"></small></div>
-<div id="advice"></div>
-<div id="variants"></div>
-<div class="split" id="navLine" hidden><button id="lineBack">‹</button><button id="linePlay">播放推演</button><button id="lineNext">›</button><button id="lineExit">回到原局</button></div>
-<button id="saveLine" hidden>另存推演为新棋局</button>
-<button id="next" class="primary"></button>
-</section>
-<section class="panel" id="history">
-<div class="split"><small id="count"></small><button id="memoButton">写笔记</button><button id="watchGame">回放</button><button id="reviewGame">复盘</button></div>
-<p id="memoText" hidden></p>
-<div id="moves"></div>
-</section>
-</aside>
-</main>
-<footer><button id="engineInfo"></button><button id="growth">学习进度 ↗</button><span id="autosave"></span><a href="https://github.com/tablez/tempo-chess">源码与许可 ↗</a></footer>
-</div>
-<dialog id="modal"><div class="split"><h2 id="heading"></h2><button id="close" aria-label="关闭">✕</button></div><div id="content"></div></dialog>
-<div id="toast" role="status" hidden></div>
-<script src="chess.js?rev=history1"></script>
-<script src="openings.js?rev=history1"></script>
-<script src="theory.js?rev=history1"></script>
-<script src="extensions.js?rev=history1"></script><script src="download.js?rev=history1"></script><script src="engine.js?rev=history1"></script>
-<script src="look.js?rev=history1"></script>
-<script src="lessons.js?rev=history1"></script>
-<script src="course-data.js?rev=history1"></script>
-<script src="checkpoints.js?rev=history1"></script><script src="lesson-board.js?rev=history1"></script>
-<script src="app.js?rev=history1"></script>
-<script src="course.js?rev=history1"></script>
-<script src="interaction.js?rev=history1"></script>
-<script src="coach.js?rev=history1"></script>
-<script src="critical.js?rev=history1"></script><script src="drills.js?rev=history1"></script><script src="review.js?rev=history1"></script><script src="library.js?rev=history1"></script><script src="report.js?rev=history1"></script><script src="progress.js?rev=history1"></script><script src="main.js?rev=history1"></script>
-<script async src="replies.js?rev=history1"></script></body></html>
+<div id="lobby"></div>
+<script src="lobby.js?rev=hall1"></script>
+</body></html>

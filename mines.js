@@ -1,0 +1,62 @@
+import {puzzle,shuffle} from './puzzles.js?rev=hall1'
+function make(level){
+ const n=[9,12,16][level]
+ return {n,count:[10,23,45][level],open:Array(n*n).fill(false),flag:Array(n*n).fill(false),b:null}
+}
+function adj(n,i){
+ let out=[]
+ for(let y=Math.max(0,(i/n|0)-1);y<=Math.min(n-1,(i/n|0)+1);y++)
+  for(let x=Math.max(0,i%n-1);x<=Math.min(n-1,i%n+1);x++)if(y*n+x!==i)out.push(y*n+x)
+ return out
+}
+function plant(s,i){
+ const safe=new Set([i,...adj(s.n,i)])
+ let mines=new Set(shuffle(s.open.map((_,j)=>j).filter(j=>!safe.has(j))).slice(0,s.count))
+ s.b=s.open.map((_,j)=>mines.has(j)?-1:adj(s.n,j).filter(p=>mines.has(p)).length)
+}
+function reveal(s,i){
+ if(s.flag[i])return false
+ if(!s.b)plant(s,i)
+ const cells=adj(s.n,i)
+ if(s.open[i]&&cells.filter(j=>s.flag[j]).length!==s.b[i])return false
+ const queue=s.open[i]?cells:[i]
+ for(let j of queue){
+  if(s.flag[j]||s.open[j])continue
+  s.open[j]=true
+  if(s.b[j]===-1){s.result=-1;return}
+  if(!s.b[j])queue.push(...adj(s.n,j))
+ }
+ if(s.open.filter(Boolean).length===s.n*s.n-s.count)s.result=1
+}
+const spec={levels:['9 × 9','12 × 12','16 × 16'],make,plant,reveal,
+ rules:'数字表示周围八格内的雷数。右键或打开标旗模式标记地雷。标旗数正确时点已翻开的数字，可快速展开邻格。首击及相邻格安全。',
+ status:s=>'雷数 '+s.count+'　已标 '+s.flag.filter(Boolean).length,
+ tap(s,i,e,change,right){
+  change(()=>{
+   e.mark=-1
+   if(right||e.flag){if(s.open[i])return false;s.flag[i]=!s.flag[i]}
+   else return reveal(s,i)
+  })
+ },
+ bind(s,e,change,{action}){action('flag',()=>change(()=>{e.flag=!e.flag},false))},
+ hint(s,e){
+  e.flag=false
+  if(!s.b){e.mark=Math.floor(s.n/2)*s.n+Math.floor(s.n/2);return '第一步可以从中心开始。'}
+  for(let i=0;i<s.open.length;i++)if(s.open[i]){
+   let near=adj(s.n,i),unknown=near.filter(j=>!s.open[j]&&!s.flag[j])
+   if(unknown.length&&near.filter(j=>s.flag[j]).length===s.b[i]&&s.b[unknown[0]]!==-1){
+    e.mark=unknown[0];return '附近已标够雷数，高亮格可以翻开。'
+   }
+  }
+  e.mark=s.open.findIndex((v,i)=>!v&&s.b[i]>=0)
+  return s.flag[e.mark]?'高亮位置的旗子有误，请取消标记。':'已为你找到一格安全位置。'
+ },
+ view(s,e){
+  let html=s.open.map((o,i)=>{
+   let v=s.b?.[i],show=o||s.result&&v===-1
+   return '<button data-i="'+i+'" class="'+(show?'open n'+v:'')+(e.mark===i?' selected':'')+'">'+(show?v===-1?'✹':v||'':s.flag[i]?s.result?'×':'⚑':'')+'</button>'
+  }).join('')
+  return {html,tools:'<button id="flag" class="'+(e.flag?'primary':'')+'">'+(e.flag?'✓ 标旗中':'⚑ 标旗')+'</button>'}
+ }
+}
+export default {puzzle:puzzle(spec),...spec}
