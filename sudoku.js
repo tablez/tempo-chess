@@ -46,12 +46,15 @@ function choose(s,e,change,n){
  const fill=e.i!==undefined&&!s.fixed[e.i]&&(e.cellFirst||e.pending||!n)
  e.mark=0;e.digit=n;e.pending=false;e.erase=!n&&!fill
  if(fill){
+  if(n&&!e.pencil&&e.cellFirst&&s.b[e.i]===n)return change(()=>input(s,e,0))
   if(s.b[e.i]===n&&(n||!s.notes[e.i].length))return change(()=>{},false)
   change(()=>input(s,e,n))
  }else change(()=>{if(!e.cellFirst)e.i=undefined},false)
 }
 function tap(s,i,e,change){
+ const repeat=e.i===i&&!!s.b[i]&&e.digit===s.b[i]&&!e.pencil&&!e.mark&&!e.erase&&!s.fixed[i]
  e.i=i
+ if(repeat){e.pending=!!e.cellFirst;return change(()=>input(s,e,0))}
  if(e.mark)return change(()=>{e.pending=false;s.marks??={};s.marks[i]=s.marks[i]===e.mark?0:e.mark},false)
  if(e.erase&&!s.fixed[i]){if(s.b[i]||s.notes[i].length)change(()=>input(s,e,0));else change(()=>{},false);return}
  if(s.fixed[i]||s.b[i]||e.cellFirst||!e.digit){
@@ -60,7 +63,7 @@ function tap(s,i,e,change){
  e.pending=false;change(()=>input(s,e,e.digit))
 }
 const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,tap,
- rules:'点数字即可高亮同数，再点空格连续填入。也能先点空格再选数字，或切换到先选格模式。方向键移动，数字键填写，退格清除，方括号键可循环高亮 1 至 9，Esc 取消选择。笔记可记录候选数，圆点可给格子标色。每行、每列、每宫都应含 1 到 9 且不重复。',
+ rules:'点数字即可高亮同数，再点空格连续填入。再点同一格擦除自己填写的数字，题目给定数字不会被擦掉。也能先点空格再选数字，或切换到先选格模式。方向键移动，数字键填写，退格清除，方括号键可循环高亮 1 至 9，Esc 取消选择。笔记可记录候选数，圆点可给格子标色。每行、每列、每宫都应含 1 到 9 且不重复。',
  status:s=>'剩余 '+s.b.filter(x=>!x).length+' 格',
  hint(s,e){
   e.mark=e.digit=0;e.erase=false;e.pending=true
@@ -88,7 +91,7 @@ const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,tap,
   }).join('')+'</div>'
   const tools='<div class="numberModes"><button id="fillMode">'+(e.cellFirst?'先选格':'先选数')+' ⇄</button><button id="pencil" aria-pressed="'+!!e.pencil+'">笔记</button><button id="num0" aria-pressed="'+!!e.erase+'">擦除</button></div>'
   const detail='<div class="sudokuDetail"><label>候选数 <select id="candidates"><option value="0">手动笔记</option><option value="1">全部候选</option><option value="2">只看选中数</option></select></label><div class="markTools">'+palette.map((v,i)=>'<button id="tag'+i+'" aria-label="标色 '+(i+1)+'" aria-pressed="'+(e.mark===i+1)+'" style="--tag:'+v+'"></button>').join('')+'<button id="clearMarks">清标记</button></div></div>'
-  const tip=e.mark?'点格子标色，再点一次取消。':e.erase?'点击格子擦除。':e.cellFirst?'先选格，再点数字。':digit?'已选 '+digit+'，点空格'+(e.pencil?'标记候选数。':'连续填入。'):'点数字高亮全盘同数。'
+  const tip=e.mark?'点格子标色，再点一次取消。':e.erase?'点击格子擦除。':e.i!==undefined&&!s.fixed[e.i]&&s.b[e.i]&&!e.pencil?'再点此格擦除，点其他格继续。':e.cellFirst?'先选格，再点数字。':digit?'已选 '+digit+'，点空格'+(e.pencil?'标记候选数。':'连续填入。'):'点数字高亮全盘同数。'
   return {html,tools,detail,keypad,tip}
  },
  bind(s,e,change,{action,q,put}){

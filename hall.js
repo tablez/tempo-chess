@@ -9,7 +9,7 @@ export function mountHall(root,open,brand){
  const tabs=[['all','全部'],['classic','经典棋类'],['casual','休闲对战'],['logic','益智'],['likes','收藏']]
  let pick=main||'chess',filter='all',info,departure=false
  root.innerHTML='<div id="entry"><header class="mast"><div class="mastInner">'+brand+'<span class="subtitle">Puzzle · 10 in 1 with AI</span><div class="mastButtons"><a id="school" href="path.html?rev=zc13">四棋学堂</a><button id="vault">'+glyph('archive')+'对局中心</button><button id="themeMenu" aria-label="大厅外观" title="大厅外观">'+glyph('sun')+'</button></div></div></header>'+
- '<main class="hall"><div class="feature"><a class="dailyCard" href="daily.html?rev=zc11"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><span id="dailyDate"></span><h1>每日四棋</h1><p>国际象棋 · 中国象棋 · 围棋 · 五子棋</p><span id="dailyAction"></span></div></a>'+
+ '<main class="hall"><div class="feature"><section class="skillHero"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><span id="dailyDate"></span><h1><a href="skill.html?rev=zc14">棋力评测</a></h1><p>与 AI 实战，记录四种棋的进步</p><div id="dailyAction"><a href="skill.html?rev=zc14" id="skillHub"><b>开始评测 '+glyph('arrow')+'</b></a><a class="dailyCard" href="daily.html?rev=zc12"></a></div></div></section>'+
  '<div class="portals"><a id="linesHub" href="lines.html?rev=zc13"><i>'+glyph('play')+'</i><div><b>开局研究室</b><small>58 条路线<span> · 分支探索与对练</span></small></div>'+glyph('arrow')+'</a>'+[['labHub','lab','实战训练'],['progressHub','progress','益智进度']].map(([id,f,t])=>'<a id="'+id+'" href="'+f+'.html?rev=zc11"><i>'+glyph(f)+'</i><div><b>'+t+'</b><small></small></div>'+glyph('arrow')+'</a>').join('')+'</div></div>'+
  '<section id="recent" hidden></section>'+
  '<section class="collection"><div class="catalogTitle"><h2>游戏库</h2><div class="filterButtons" role="group" aria-label="游戏分类">'+tabs.map(([id,text])=>'<button data-category="'+id+'">'+text+'</button>').join('')+'</div></div>'+
@@ -64,8 +64,8 @@ export function mountHall(root,open,brand){
   if(!root.contains(grid))return
   info=dashboard()
   const {recent,finished,wins,due,lab,puzzles,key}=info
-  q('dailyDate').textContent=key.slice(5).replace('-',' / ')+'　·　每日挑战'
-  q('dailyAction').innerHTML='<b>'+(finished===4?'查看成绩':finished?'继续训练':'开始训练')+glyph('arrow')+'</b><span class="meters">'+wins.map(w=>'<i class="'+(w?'lit':'')+'"></i>').join('')+'</span>'+finished+' / 4'
+  q('dailyDate').textContent='人机实战　·　四棋独立计分'
+  q('dailyAction').querySelector('.dailyCard').textContent='每日四棋 '+finished+' / 4'
   q('labHub').querySelector('small').innerHTML=lab?'今日待练 '+due+' 题<span> · 已收录 '+lab+' 题</span>':'四棋复盘与重练<span> · 个人题库</span>'
   q('progressHub').querySelector('small').innerHTML=puzzles?puzzles+' 局待续<span> · 存档与成绩</span>':'存档与成绩<span> · 数独、扫雷、数字拼图</span>'
   const bar=q('recent')

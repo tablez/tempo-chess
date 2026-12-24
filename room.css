@@ -384,3 +384,14 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
  .slideControls button{padding-inline:0;font-size:12px}
 }
 @media(max-width:370px){.roomHead:has(#shelf) strong{font-size:13px}.roomHead:has(#shelf) button{padding-inline:3px}}
+/* Keep the box boundaries uninterrupted above highlights, notes and marked cells. */
+.sudokuBoard.puzzleBoard{position:relative;isolation:isolate;border:3px solid var(--text)}
+.sudokuBoard.puzzleBoard button{border:0;border-right:1px solid color-mix(in srgb,var(--text) 31%,transparent);border-bottom:1px solid color-mix(in srgb,var(--text) 31%,transparent)}
+.sudokuBoard.puzzleBoard button:nth-child(3n){border-right:0}
+.sudokuBoard.puzzleBoard button:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54),:nth-child(n+73)){border-bottom:0}
+.sudokuBoard.puzzleBoard:not(.paused)::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+ --divider:linear-gradient(var(--text),var(--text));--bar:clamp(2px,.59cqw,4px);
+ background:var(--divider) 33.3333% 0/var(--bar) 100%,var(--divider) 66.6667% 0/var(--bar) 100%,var(--divider) 0 33.3333%/100% var(--bar),var(--divider) 0 66.6667%/100% var(--bar);
+ background-repeat:no-repeat
+}

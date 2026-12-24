@@ -23,8 +23,8 @@ window.Tempo=(()=>{
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const current=get('choices',{}),likes=new Set((Array.isArray(current.likes)?current.likes:[]).filter(valid))
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc12','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev=zc11'])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc12','room.css?rev=zc11')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc12','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(k==='sudoku'?'zc14':'zc11')])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc12','room.css?rev=zc14')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -41,11 +41,11 @@ window.Tempo=(()=>{
  async function lobby(){
   root.innerHTML='<main class="loading">正在打开游戏大厅…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='hall.css?rev=zc13'
+  link.rel='stylesheet';link.href='hall.css?rev=zc14'
   try{
    const ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [hall]=await Promise.all([import('./hall.js?rev=zc13'),ready,import('./hall-art.js?rev=zc11'),import('./hall-data.js?rev=zc11')])
+   const [hall]=await Promise.all([import('./hall.js?rev=zc14'),ready,import('./hall-art.js?rev=zc11'),import('./hall-data.js?rev=zc11')])
    hall.mountHall(root,(...args)=>{link.remove();launch(...args)},brand)
   }catch(err){
    console.error(err)
@@ -58,11 +58,11 @@ window.Tempo=(()=>{
   if(k==='chess')return location.replace('chess.html?rev=zc12'+tag)
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='room.css?rev=zc11'
+  link.rel='stylesheet';link.href='room.css?rev=zc14'
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc12'),import('./'+k+'.js?rev=zc11'),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc11')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc12'),import('./'+k+'.js?rev='+(k==='sudoku'?'zc14':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc11')]:[])])
    const route=new URL(location.href)
    route.hash=tag;route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

@@ -1,0 +1,116 @@
+.rating{border-radius:19px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:17px 23px;color:white;background:radial-gradient(ellipse at 82% 25%,#397d67,transparent 62%),linear-gradient(112deg,#123c36,#155c4e);margin-top:12px}
+.rating:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(120deg,transparent,transparent 14px,#ffffff0b 15px,#ffffff0b 16px);mask-image:linear-gradient(90deg,transparent,#000)}
+.rating small{display:block;color:#ffe5a0;letter-spacing:.07em;font-weight:600;font-size:14px}
+.rating b,.rating p{color:#ebfaf2;font-size:13px;font-weight:500}
+.rating h1{font:700 48px/1.15 "Segoe UI",sans-serif;letter-spacing:-.04em;margin:1px 0 4px}
+.rating a{color:white}
+.delta{margin-left:12px;font-size:17px;font-weight:600;letter-spacing:0;color:#ffe8ae}
+.gauge{width:88px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffdd8f var(--score),#ffffff33 var(--score))}
+.gauge div{background:#225c50;display:grid;place-content:center;text-align:center;width:88%;height:88%;border-radius:50%;font-size:14px;line-height:1.35;font-weight:650}
+#coach,#road{padding:17px 19px}
+#coach h2{font-size:19px}
+#coach .row{margin:10px 0;gap:7px}
+#coach button{padding:9px 7px;font-size:14px;flex:1}
+#coach .chosen,#coach .chosen:hover{color:var(--accent);font-weight:650;background:var(--tile);border:1.5px solid var(--accent)}
+#coach p,#road p{font-size:14px;line-height:1.65;margin:8px 0}
+#coach small{font-size:13px;line-height:1.5;color:var(--mute)}
+#coach .warning{color:#a93417}
+#coach #startGame{display:block;width:100%;font-size:16px;padding:11px}
+#coach .forecast{margin:12px 0;font-size:14px;font-weight:550;color:var(--accent)}
+#road .spread button{font-size:13px;color:var(--accent);padding:4px 12px}
+#road svg{width:100%;max-height:95px;display:block;color:var(--accent);background:repeating-linear-gradient(transparent 0,transparent 22px,var(--line) 23px)}
+#road .links{margin-top:8px;padding-top:9px;border-top:1px solid var(--line)}
+.moveList{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.moveList span{padding:4px 9px;background:var(--soft);border-radius:6px;font-size:13px}
+#coach .navMoves{margin-top:0}
+#seek{display:block;width:100%;accent-color:var(--accent);cursor:pointer}
+#coach .compare{margin:12px 0;padding:8px 12px;background:var(--tile);border-radius:12px}
+#coach .compare p{margin:0}
+#coach .compare button{background:var(--panel);padding:6px 3px;font-size:13px}
+.recapText{padding-top:8px;border-top:1px solid var(--line)}
+#sheet .totals b{font-size:16px}
+#details p{line-height:1.75;font-size:14px}
+#board.locked .man{cursor:default;touch-action:manipulation}
+@media(max-height:810px),(max-width:920px){
+ .rating{padding:13px 16px;margin-top:9px}.rating h1{font-size:38px}
+ #coach,#road{padding:12px 14px}
+ .gauge{width:75px}.gauge div{font-size:13px}
+ #coach .row{margin:7px 0}
+ #coach button{padding:8px 6px}
+ #coach h2{font-size:17px}
+ #coach .forecast{margin:9px 0}
+ #coach p,#road p{margin:6px 0;font-size:13px}
+ #road svg{max-height:73px}
+ .school{row-gap:10px}
+}
+@media(max-width:739px) and (min-height:501px),(max-width:629px){
+ .rating{padding:10px 14px;margin-top:7px}
+ .rating>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 13px}
+ .rating h1{grid-column:1;grid-row:1/span 2;font-size:33px;margin:0}
+ .rating b,.rating small{font-size:12px;letter-spacing:0}
+ .gauge{width:54px;flex:none}.gauge div{font-size:10px}
+ .delta{font-size:13px;margin-left:5px}
+ .school .stage{--size:max(252px,100dvh - 439px)}
+ .school:has(#resign) .stage,.school:has(#again) .stage{--size:max(272px,100dvh - 381px)}
+ #coach #startGame{padding:9px;font-size:14px}
+ #coach button{font-size:13px}
+ #coach .forecast{font-size:13px}
+ #coach .row{margin:6px 0}
+ #coach small{font-size:12px}
+ #coach,#road{padding:10px 12px}
+ #north{min-height:30px}
+ #index{white-space:nowrap}
+ #south{gap:4px;font-size:11px}
+}
+@media(max-height:690px) and (max-width:629px){
+ .school{gap:6px}
+ .school:not(:has(#resign,#again)) .stage{display:none}
+ .school:has(#resign,#again) .stage{--size:max(245px,100dvh - 322px)}
+ .rating{padding:7px 12px}
+ .rating h1{font-size:29px}
+ #coach .spread h2{font-size:16px}
+ #coach .row{margin:5px 0}
+ #coach button{padding:7px 3px}
+}
+@media(max-width:370px){
+ .gauge{display:none}
+ #sheet .totals b{font-size:13px}
+ .exercise button{padding:6px}
+ .exercise{font-size:13px}
+ #coach .row{gap:4px}
+}
+@media(max-height:500px) and (min-width:630px){
+ .school .stage{--size:max(224px,100dvh - 139px)}
+ .gauge{width:52px}.gauge div{font-size:10px}
+ .rating{padding:8px 12px}.rating h1{font-size:26px}
+}
+.moments{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.moments button{display:block;width:100%;text-align:left;white-space:normal;font-size:13px;padding:9px 11px;margin-top:7px}
+.moments button b{display:block;color:var(--accent)}
+.moments button span{display:block;line-height:1.55;margin-top:3px}
+@media(max-width:739px) and (min-height:501px),(max-width:629px){
+ .school:has(#startGame) .stage{order:1}
+ .school:has(#startGame) #road{order:2}
+ .school:has(#resign,#again) .stage{--size:max(228px,100dvh - 416px)}
+ .school:has(#resign) #coach .row{margin-top:4px}
+}
+@media(max-height:690px) and (max-width:629px){
+ .school:has(#resign,#again) .stage{--size:max(228px,100dvh - 359px)}
+ #coach #seek{margin:0;height:12px}
+ #coach .navMoves{margin-top:0}
+ #coach .row{margin-block:4px}
+ #south{padding-top:0}
+}
+@media(max-height:500px) and (min-width:630px){
+ .school{row-gap:6px}
+ .rating{padding:5px 10px;margin-top:6px}
+ .rating>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 12px}
+ .rating h1{grid-column:1;grid-row:1/span 2;font-size:25px}
+ .rating b,.rating small{font-size:11px}
+ .gauge{display:none}
+ #coach,#road{padding:8px 10px}
+ #coach h2{font-size:15px}
+ #coach button,#coach #startGame{padding:6px 4px;font-size:13px}
+ #coach .forecast,#coach .row{margin:5px 0}
+ #coach .forecast{font-size:12px}
+}

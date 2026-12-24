@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棋力评测 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc14">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="path.css?rev=zc12">
+<link rel="stylesheet" href="skill.css?rev=zc14">
+</head>
+<body>
+<header class="pathHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a class="home" href="./?hall=1">‹ 大厅</a>
+ <strong>棋力评测</strong>
+ <button id="paths">评测记录</button>
+ <button id="mistakes">评分规则</button>
+</header>
+<main class="school">
+ <section id="topic">
+  <nav id="subjects" aria-label="选择棋种"></nav>
+  <div id="card" class="rating"><h1>棋力评测</h1><p>正在读取本地记录…</p></div>
+ </section>
+ <section class="stage">
+  <div id="north" class="spread"><b id="turn"></b><button id="flip">翻转 ⇅</button></div>
+  <div id="board"></div>
+  <div id="south" class="spread"><span id="legend"></span><span id="index"></span></div>
+ </section>
+ <aside id="coach" aria-live="polite"></aside>
+ <section id="road"></section>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<script src="lobby.js?rev=zc14"></script>
+<script src="chess.js?rev=history1"></script>
+
+<script type="module">
+import('./skill.js?rev=zc14').catch(e=>{
+ console.error(e)
+ document.getElementById('card').innerHTML='暂时无法进入评测。<a href="">重新加载</a>'
+})
+</script>
+</body>
+</html>
