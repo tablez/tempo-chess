@@ -20,18 +20,7 @@ input{accent-color:var(--accent)}
 header,.dock{display:flex;align-items:center;gap:20px}
 header{padding:14px 5%;background:var(--panel);border-bottom:1px solid var(--line)}
 header>button:last-child{margin-left:auto}
-.kicker,.caption{font-size:11px;font-weight:bold;letter-spacing:.19em;color:var(--accent);margin-bottom:10px}
-.welcome{display:grid;min-height:100svh;grid-template-columns:1.1fr 1fr;background:white;align-items:center}
-.art{background:#123f35;color:#f0ecda;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;align-self:stretch;padding:6% 9%;overflow:hidden}
-.caption{color:#d8e3ca}
-.print{position:relative;width:min(82%,50vh);aspect-ratio:1;align-self:center;transform:rotate(-12deg)}
-.gridArt{position:absolute;inset:0;background:conic-gradient(#f7e8b522 25%,transparent 0 50%,#f7e8b522 0 75%,transparent 0) 0 0/25% 25%;border:1px solid #ffffff59;border-radius:4%}
-.print .tile{position:absolute;width:31%;font-size:min(7vw,10vh);box-shadow:0 8px 28px #001f1c55}
-.print .xiang{left:-6%;top:16%}.print .go{right:10%;top:-6%}.print .chess{top:43%;left:36%;font-size:min(10vw,14vh);width:39%}.print .five{left:2%;bottom:-4%}
-#gate{justify-self:center;width:min(80%,395px);padding:22px 0}
-#gate label{display:block;margin:36px 0 7px}
-#gate input,#gate button{width:100%;padding:14px;margin-bottom:16px}
-#gate small{display:block;min-height:24px;color:var(--warn)}
+.kicker{font-size:11px;font-weight:bold;letter-spacing:.19em;color:var(--accent);margin-bottom:10px}
 .hall,.loading{width:min(1120px,92vw);margin:clamp(25px,6vh,88px) auto}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:30px 0}
 .cards section{position:relative}
@@ -54,7 +43,6 @@ header>button:last-child{margin-left:auto}
 .dock{justify-content:space-between}.launchActions{display:flex;gap:10px}
 @media(max-width:930px){.cards{grid-template-columns:repeat(3,1fr)}.five i{box-shadow:21px 0 #182721}}
 @media(max-width:680px){
-.welcome{grid-template-columns:1fr;grid-template-rows:25svh 1fr}.art{justify-content:center;position:relative}.print{width:37%;position:absolute;right:5%}.caption{display:none}
 .cards{grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0 10px}.choose{padding:10px 4px}.choose strong{font-size:16px}.choose small{font-size:11px}
 .tile{width:58px;font-size:31px;margin-bottom:4px}.five i{box-shadow:16px 0 #182721}
 .dock{position:sticky;bottom:0;background:var(--bg);padding:12px 0;gap:8px;font-size:13px}.dock button{padding:10px}.dock:has(#once){flex-direction:column}.dock:has(#once) .launchActions{width:100%;justify-content:center}

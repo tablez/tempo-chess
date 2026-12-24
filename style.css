@@ -17,16 +17,9 @@ h1,h2,p{margin:0}h2{font-size:18px}p{color:var(--mute);line-height:1.8}
 small,.kicker{color:var(--mute);font-weight:600;letter-spacing:.07em;font-size:12px}
 .brand{display:flex;align-items:center;gap:6px;font:bold italic 32px Georgia;letter-spacing:-1.6px}
 .brand img{width:39px;background:var(--accent);border-radius:12px;padding:3px}
-#entrance{min-height:100svh;display:flex;justify-content:center;align-items:center;gap:clamp(60px,10vw,180px);padding:34px;background:radial-gradient(ellipse at 18% 55%,color-mix(in srgb,var(--dark) 24%,transparent),transparent 60%)}
-.cover{width:min(43vw,490px)}
-.cover .brand{margin-bottom:30px}
-.puzzle,#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border-radius:calc(var(--round)*.68);overflow:hidden;background:var(--light);box-shadow:0 16px 40px #0002;isolation:isolate;container-type:inline-size}
-.puzzle{transform:perspective(1200px) rotateX(11deg) rotateZ(-5deg);box-shadow:0 8px var(--dark),0 30px 65px #0004;margin:20px 0 36px}
-.caption{display:flex;justify-content:space-between;font:11px monospace;color:var(--mute);letter-spacing:.1em}
-form{width:min(100%,360px)}form h1{font-size:clamp(29px,3vw,42px);letter-spacing:.02em;margin:10px 0}
-form label{display:block;margin:36px 0 8px}form input,form button{width:100%;padding:14px;border:1px solid var(--line);margin-bottom:15px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border-radius:calc(var(--round)*.68);overflow:hidden;background:var(--light);box-shadow:0 16px 40px #0002;isolation:isolate;container-type:inline-size}
 .kicker{color:var(--accent);letter-spacing:.16em}
-#err,.error{color:var(--warn)}
+.error{color:var(--warn)}
 #app{margin:auto;padding:0 24px;max-width:1210px}
 header,.split,.actions,nav,.tools,footer,.player{display:flex;align-items:center;gap:8px}
 header,footer,.split,.tools{justify-content:space-between}
@@ -108,7 +101,6 @@ dialog::backdrop{background:#0615119c;backdrop-filter:blur(6px)}
 #app{max-width:630px}header{flex-wrap:wrap;margin-bottom:2px;padding:10px 0}.brand{font-size:27px}.brand img{width:32px}
 nav{order:3;width:100%}nav button{flex:1;padding:8px 0;font-size:13px}
 main{display:flex;flex-direction:column;gap:4px}.stage{width:100%;position:relative}.tools{gap:0}.tools button{font-size:13px;padding:7px 5px;gap:3px}.player{min-height:38px;font-size:13px}.player img{height:26px}
-#entrance{flex-direction:column;gap:24px;padding:24px}.cover{width:min(65vw,32svh)}.cover .brand,.caption{display:none}.puzzle{margin:0 0 8px}form label{margin:22px 0 7px}
 aside{gap:9px}#coach{order:-1}#review{order:-2}footer{justify-content:center}
 }
 @media(max-width:390px){.tools svg,.actions span{display:none}#moves{grid-template-columns:30px 1fr 1fr}.panel button{padding:7px 8px}.split{gap:4px}}

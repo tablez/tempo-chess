@@ -5,32 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tempo · 国际象棋训练室</title>
 <link rel="icon" href="wN.svg">
-<link rel="stylesheet" href="style.css?rev=history1">
+<link rel="stylesheet" href="style.css?rev=open1">
 </head>
 <body>
-<script>
-try{if(Date.now()-Number(sessionStorage.getItem('tempo.transit'))<30000){
- const style=document.createElement('style');style.textContent='#entrance{display:none}';document.head.append(style)
- const p=document.createElement('p');p.id='chessLoading';p.style.cssText='padding:12vh 8%;text-align:center';p.textContent='正在进入国际象棋训练室…';document.body.append(p)
- window.finishLoading=()=>{style.remove();p.remove()};setTimeout(window.finishLoading,30000)
-}}catch{}
-</script>
-<div id="entrance">
-<section class="cover">
-<div class="brand"><img src="wN.svg" alt="">Tempo</div>
-<div class="puzzle" aria-hidden="true" id="puzzle"></div>
-<div class="caption"><span>01　/　意大利开局</span><span>WHITE TO MOVE</span></div>
-</section>
-<form id="gate">
-<div class="kicker">TEMPO　 /　 CHESS STUDIO</div>
-<h1>国际象棋训练室</h1>
-<p>从一着好棋，到看懂一整盘。</p>
-<label for="pw">访问密码</label>
-<input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="输入密码">
-<button class="primary">进入训练室　→</button>
-<div id="err" role="alert"></div>
-</form>
-</div>
+<p id="chessLoading" role="status" style="padding:12vh 8%;text-align:center">正在进入国际象棋训练室…</p>
 <div id="app" hidden>
 <header>
 <button id="switchGame" title="返回游戏大厅">‹　换棋</button>
@@ -38,7 +16,6 @@ try{if(Date.now()-Number(sessionStorage.getItem('tempo.transit'))<30000){
 <div class="actions">
 <button id="library" title="本地战绩与棋库"><span data-icon="folder"></span>战绩</button>
 <button id="personalize"><span data-icon="sun"></span>外观</button>
-<button id="lock" title="锁定" aria-label="锁定" data-icon="lock"></button>
 </div>
 </header>
 <main>
@@ -121,7 +98,7 @@ try{if(Date.now()-Number(sessionStorage.getItem('tempo.transit'))<30000){
 <script src="openings.js?rev=history1"></script>
 <script src="theory.js?rev=history1"></script>
 <script src="extensions.js?rev=history1"></script><script src="download.js?rev=history1"></script><script src="engine.js?rev=history1"></script>
-<script src="look.js?rev=history1"></script>
+<script src="look.js?rev=open1"></script>
 <script src="lessons.js?rev=history1"></script>
 <script src="course-data.js?rev=history1"></script>
 <script src="checkpoints.js?rev=history1"></script><script src="lesson-board.js?rev=history1"></script>
@@ -129,5 +106,5 @@ try{if(Date.now()-Number(sessionStorage.getItem('tempo.transit'))<30000){
 <script src="course.js?rev=history1"></script>
 <script src="interaction.js?rev=history1"></script>
 <script src="coach.js?rev=history1"></script>
-<script src="critical.js?rev=history1"></script><script src="drills.js?rev=history1"></script><script src="review.js?rev=history1"></script><script src="library.js?rev=history1"></script><script src="report.js?rev=history1"></script><script src="progress.js?rev=history1"></script><script src="lobby.js?rev=hall1"></script><script src="main.js?rev=hall1"></script>
+<script src="critical.js?rev=history1"></script><script src="drills.js?rev=history1"></script><script src="review.js?rev=history1"></script><script src="library.js?rev=history1"></script><script src="report.js?rev=history1"></script><script src="progress.js?rev=history1"></script><script src="lobby.js?rev=open1"></script><script src="main.js?rev=open1"></script>
 <script async src="replies.js?rev=history1"></script></body></html>

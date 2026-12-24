@@ -3,7 +3,6 @@ const $=id=>document.getElementById(id)
 const icons={
  folder:'M3 19V5h7l2 3h9v11H3Z M3 10h18',
  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
- lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3M12 14v3',
  flip:'M4 9a8 8 0 0 1 14-3l2 3m0-5v5h-5M20 15a8 8 0 0 1-14 3l-2-3m0 5v-5h5',
  undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',
  bulb:'M9 17q0-2-2-4a7 7 0 1 1 10 0q-2 2-2 4zM10 21h4',
@@ -172,8 +171,3 @@ function arrow(m,view){
  svg.innerHTML='<g transform="translate('+a+' '+b+') rotate('+angle+')" opacity=".82" fill="#da681c" stroke="#fff3cf" stroke-width="2"><path d="M0 -8H'+(len-44)+'V-21L'+(len-7)+' 0 '+(len-44)+' 21V8H0Z"/></g>'
 }
 paint()
-const sample=new Chess('r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7')
-for(let i=0;i<64;i++){
- let p=sample.get(square(i))
- $('puzzle').insertAdjacentHTML('beforeend','<div class="cell '+((i%8+(i>>3))%2?'dark':'')+'">'+(p?art(p):'')+'</div>')
-}

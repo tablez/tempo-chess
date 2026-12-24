@@ -45,9 +45,9 @@ function themes(){
 }
 export function mount(root,k,g){
  const name=Tempo.catalog[k][0],get=(key,d)=>Tempo.get(k+'.'+key,d),put=(key,v)=>Tempo.put(k+'.'+key,v)
- root.innerHTML='<header class="roomHead">'+btn('home','‹　换棋')+'<strong>'+name+'</strong><nav id="modes"></nav><div class="row">'+btn('library','战绩')+btn('look','外观')+btn('lock','锁定')+'</div></header><main class="room"><aside id="left"></aside><section class="stage"><div class="spread" id="north"></div><div id="board"></div><div class="spread" id="south"></div></section></main><dialog id="modal"><div class="spread"><h2 id="dialogTitle"></h2>'+btn('close','✕')+'</div><div id="content"></div></dialog><div id="notice" role="status" hidden></div>'
+ root.innerHTML='<header class="roomHead">'+btn('home','‹　换棋')+'<strong>'+name+'</strong><nav id="modes"></nav><div class="row">'+btn('library','战绩')+btn('look','外观')+'</div></header><main class="room"><aside id="left"></aside><section class="stage"><div class="spread" id="north"></div><div id="board"></div><div class="spread" id="south"></div></section></main><dialog id="modal"><div class="spread"><h2 id="dialogTitle"></h2>'+btn('close','✕')+'</div><div id="content"></div></dialog><div id="notice" role="status" hidden></div>'
  action('close',()=>q('modal').close())
- action('home',()=>Tempo.navigate('./'));action('lock',()=>location.reload())
+ action('home',Tempo.home)
  themes()
  if(g.puzzle)return g.puzzle({q,get,put,btn,esc,modal,toast,action,options,download,name,k})
  const names=g.names,who=t=>names[t===1?0:1],practice=(g.courses||[]).slice(),baseCount=practice.length,levels=['入门','进阶','挑战']
