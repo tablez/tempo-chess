@@ -82,6 +82,7 @@ export function mount(root,k,g){
   if(g.adjudicate&&stack.at(-1).pass===2){
    const final=g.adjudicate(stack.at(-1),obj.dead||[])
    stack[stack.length-1]=final;clean.dead=final.dead
+   if(obj.provisional===true)clean.provisional=true
   }
   if(g.dice&&Number.isInteger(obj.pendingDie)&&obj.pendingDie>=1&&obj.pendingDie<=6&&!done(stack.at(-1)))clean.pendingDie=obj.pendingDie
   clean.win=stack.at(-1).win
@@ -126,7 +127,7 @@ export function mount(root,k,g){
  function reset(){
   chosen=tip=chain=marking=null;branch=null;showArea=false;roll=0
  }
- function open(r,kind='',id=-1,test=false,verified=null){
+ function open(r,kind='',id=-1,test=false,verified=null,position=null){
   cancel();reset();q('modal').close()
   lesson=id;quiz=test;assisted=false;view=kind;analyses={}
   ;[game,states]=verified||check(r,false)
@@ -134,13 +135,14 @@ export function mount(root,k,g){
   if(!kind&&g.dice)roll=game.pendingDie||0
   flip=game.side<0&&!g.stones&&!g.dice
   at=kind==='replay'?0:kind==='review'?Math.min(1,game.moves.length):game.moves.length
+  if(kind&&position!==null)at=Math.min(game.moves.length,Math.max(0,position))
   if(kind){
    game[kind==='review'?'reviewed':'replayed']=true
    save()
    if(active?.id===game.id){active=game;put('active',active)}
   }else persist()
   draw()
-  if(kind==='replay')toggleFilm()
+  if(kind==='replay'&&position===null)toggleFilm()
  }
  function start(n=game.n,mode=game.mode,side=game.side,level=game.level){
   if(active?.moves.length)save(active)
@@ -280,9 +282,10 @@ export function mount(root,k,g){
   let next=move(state(),m)
   if(g.dice)delete game.pendingDie
   game.moves.push(m);states.push(next);game.date=Date.now();game.win=next.win;at++
+  if(g.adjudicate&&next.pass===2)game.provisional=true
   game.replayed=game.reviewed=false
   if(lesson>=0&&at===practice[lesson].moves.length&&quiz&&!assisted){earned[lesson]=true;put('earned',earned)}
-  reset();persist();draw()
+  reset();persist();draw(done(next)&&lesson<0)
  }
  function undo(){
   if(!at)return
@@ -290,7 +293,7 @@ export function mount(root,k,g){
   if(done(state())||book.some(x=>x.id===game.id))game.id=crypto.randomUUID()
   let lastDie=roll
   do{states.pop();lastDie=game.moves.pop()[2]||lastDie;delete game.notes[at];at--}while(at&&game.mode==='play'&&turn()!==game.side)
-  delete game.dead;game.win=undefined;game.replayed=game.reviewed=false;game.date=Date.now()
+  delete game.dead;delete game.provisional;game.win=undefined;game.replayed=game.reviewed=false;game.date=Date.now()
   reset()
   if(g.dice&&lastDie)game.pendingDie=roll=lastDie
   persist();draw()
@@ -321,6 +324,7 @@ export function mount(root,k,g){
   }
  }
  function result(r){
+  if(r.provisional)return '待确认数子'
   if(r.win===undefined)return '未终局'
   if(!r.win)return '和棋'
   return r.mode==='play'?r.win===r.side?'胜利':'负局':who(r.win)+'胜'
@@ -345,7 +349,36 @@ export function mount(root,k,g){
   })
  }
 
- function draw(){
+ function settle(dead){
+  const final=g.adjudicate(state(),dead)
+  game.dead=final.dead;game.win=final.win;states[at]=final
+  delete game.provisional
+  marking=null;persist();draw(true)
+ }
+ function loadRecord(r){
+  if(active?.moves.length&&active.id!==r.id&&!save(active))return false
+  open(r)
+  return true
+ }
+ function battleReport(){
+  const past=!!view
+  const adjust=!past&&g.adjudicate&&state().pass===2
+  return {k,g,names,label,states,moves:game.moves,vs:game.mode==='play',side:game.side===1?0:1,
+   past,pending:!!game.provisional,modal,pause:()=>{if(film)toggleFilm()},
+   jump:i=>open(game,'replay',-1,false,null,i),
+   replay:i=>{open(game,'replay',-1,false,null,i);toggleFilm()},
+   review:i=>open(game,'review',-1,false,null,i),
+   resume:past&&game.provisional?()=>{if(loadRecord(game))q('dead').click()}:null,
+   adjust:adjust?()=>q('dead').click():null,
+   seal:adjust?()=>settle(state().dead||[]):null,
+   again:past?null:()=>{
+    if(!save())return
+    const next=make(game.n,game.mode,game.side,game.level)
+    if(g.dice)next.quickLaunch=game.quickLaunch
+    open(next)
+   }}
+ }
+ function draw(fresh=false){
   cancel()
   let s=state(),c=practice[lesson],finish=done(s),over=c&&c.moves.length===at,ai=!view&&!c&&!finish&&game.mode==='play'&&s.t!==game.side
   let can=(!view||branch)&&!finish&&!over&&!ai
@@ -383,6 +416,10 @@ export function mount(root,k,g){
    if(g.preview)desc='点棋子，再点最终落点。可连续转向跳跃，鼠标悬停可预览路线。'
    if(g.ranks)desc='从强到弱，同级可吃。鼠能吃象，狮虎能跳河。'
   }
+  if(s.pass===2&&game.provisional&&!view&&!c){
+   title='待确认数子'
+   desc='初算 · '+s.end+'。请核对死子后确认。'
+  }
   const playing=g.dice&&can,skip=playing&&allowed[0]?.[0]===-1
   const planes=playing?g.choices(s,allowed):[]
   if(g.dice&&!finish&&(!view||branch)){
@@ -410,8 +447,13 @@ export function mount(root,k,g){
   if(g.adjudicate&&s.pass===2&&!view&&!c){
    q('left').querySelector('.panel').insertAdjacentHTML('beforeend',marking?'<p>点整块棋标记或取消死子，确认后更新战绩。</p><b id="deadText">'+g.adjudicate(s,marking).end+'</b><div class="row wrap">'+btn('deadSave','确认数子','primary')+btn('deadCancel','取消')+'</div>':btn('dead','标记死子'))
    action('dead',()=>{chain=null;marking=(s.dead||[]).slice();draw()})
-   action('deadSave',()=>{const final=g.adjudicate(s,marking);game.dead=final.dead;game.win=final.win;states[at]=final;marking=null;persist();draw()})
+   action('deadSave',()=>settle(marking))
    action('deadCancel',()=>{marking=null;draw()})
+  }
+  if(!c&&!branch&&!marking&&done(states.at(-1))){
+   const holder=q('left').querySelector('.panel')
+   holder.insertAdjacentHTML('beforeend',btn('battleOpen',game.provisional?'查看数子预览':'终局战报 ↗',view?'':'primary'))
+   Tempo.battle(q('battleOpen'),fresh===true&&!view,battleReport,toast)
   }
   if(g.stones){
    q('left').querySelector('section.panel .row').insertAdjacentHTML('beforeend',btn('showNumbers',numbers?'✓ 手数':'手数'))
@@ -581,8 +623,8 @@ export function mount(root,k,g){
  function library(){
   if(film)toggleFilm()
   if(active?.moves.length)save(active)
-  const finished=book.filter(r=>r.win!==undefined&&r.mode==='play'),totals=['胜利','负局','和棋'].map(t=>finished.filter(r=>result(r)===t).length)
-  modal(name+' · 本地战绩','<div class="scores">'+['人机完局','胜','负','和','胜率'].map((t,i)=>'<div><b>'+[finished.length,...totals,finished.length?Math.round(totals[0]*100/finished.length)+'%':'—'][i]+'</b>'+t+'</div>').join('')+'</div><small>仅保存在此浏览器。蓝色未看，灰色已看。可反复查看。</small><div class="row wrap">'+btn('backup','全部 JSON')+btn('import','导入 JSON')+'<input id="upload" hidden type="file" accept=".json"><select id="filter">'+options(['全部记录','未回放','未复盘','胜利','负局','和棋','未终局'],0)+'</select></div><input aria-label="搜索战绩" id="findGame" placeholder="搜索棋局名称、日期或笔记"><div id="records"></div>')
+  const finished=book.filter(r=>!r.provisional&&r.win!==undefined&&r.mode==='play'),totals=['胜利','负局','和棋'].map(t=>finished.filter(r=>result(r)===t).length)
+  modal(name+' · 本地战绩','<div class="scores">'+['人机完局','胜','负','和','胜率'].map((t,i)=>'<div><b>'+[finished.length,...totals,finished.length?Math.round(totals[0]*100/finished.length)+'%':'—'][i]+'</b>'+t+'</div>').join('')+'</div><small>仅保存在此浏览器。蓝色未看，灰色已看。可反复查看。</small><div class="row wrap">'+btn('backup','全部 JSON')+btn('import','导入 JSON')+'<input id="upload" hidden type="file" accept=".json"><select id="filter">'+options(['全部记录','未回放','未复盘','胜利','负局','和棋','未终局',...(g.adjudicate?['待确认数子']:[])],0)+'</select></div><input aria-label="搜索战绩" id="findGame" placeholder="搜索棋局名称、日期或笔记"><div id="records"></div>')
   action('backup',()=>download(book,name+'-战绩'))
   action('import',()=>q('upload').click())
   q('upload').onchange=async e=>{
@@ -623,12 +665,12 @@ export function mount(root,k,g){
   function list(){
    const n=+q('filter').value,query=q('findGame').value.toLowerCase().trim()
    q('records').innerHTML=book.map((r,i)=>{
-    if(![true,!r.replayed,!r.reviewed,...['胜利','负局','和棋','未终局'].map(x=>x===result(r))][n])return ''
+    if(![true,!r.replayed,!r.reviewed,...['胜利','负局','和棋','未终局','待确认数子'].map(x=>x===result(r))][n])return ''
     if(query&&![r.title,new Date(r.date).toLocaleString('zh-CN'),...Object.values(r.notes||{})].join(' ').toLowerCase().includes(query))return ''
     return '<section class="record"><div class="spread"><b>'+(r.title?esc(r.title)+' · ':'')+result(r)+' · '+(r.mode==='play'?'执'+who(r.side)+' / '+levels[r.level]:'同屏双人')+'</b><small>'+r.moves.length+' 步</small></div><small>'+new Date(r.date).toLocaleString('zh-CN')+(g.sizes?'　'+r.n+' × '+r.n:'')+'</small><div class="row wrap">'+visit('rp'+i,'回放',r.replayed)+visit('rv'+i,'复盘',r.reviewed)+btn('load'+i,'载入')+btn('json'+i,'JSON')+btn('rename'+i,'改名')+btn('del'+i,'删除')+'</div></section>'
    }).join('')||'<p>暂无匹配记录。</p>'
    book.forEach((r,i)=>{
-    action('rp'+i,()=>open(r,'replay'));action('rv'+i,()=>open(r,'review'));action('load'+i,()=>open(r));action('json'+i,()=>download(r,name+'-'+r.date))
+    action('rp'+i,()=>open(r,'replay'));action('rv'+i,()=>open(r,'review'));action('load'+i,()=>loadRecord(r));action('json'+i,()=>download(r,name+'-'+r.date))
     action('rename'+i,()=>{
      const title=prompt('棋局名称',r.title||'')?.trim().slice(0,64)
      if(title===undefined)return

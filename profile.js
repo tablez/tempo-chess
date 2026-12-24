@@ -1,5 +1,5 @@
-import {games,ordinary,assessments,sign,color} from './records.js?rev=zc17'
-import {esc,name,fmt} from './hall-data.js?rev=zc11'
+import {games,ordinary,assessments,sign,color} from './records.js?rev=zc18'
+import {esc,name,fmt} from './hall-data.js?rev=zc18'
 import {picture} from './hall-art.js?rev=zc11'
 import {journal} from './path-store.js?rev=zc12'
 import {syllabus} from './path-data.js?rev=zc12'

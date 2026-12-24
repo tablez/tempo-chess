@@ -1,7 +1,7 @@
-import {types,boards,boardRow,puzzleRow,fmt,esc,name} from './hall-data.js?rev=zc11'
+import {types,boards,boardRow,puzzleRow,fmt,esc,name} from './hall-data.js?rev=zc18'
 import {entries} from './progress-store.js?rev=zc11'
 import {picture} from './hall-art.js?rev=zc11'
-import {assessments} from './records.js?rev=zc17'
+import {assessments} from './records.js?rev=zc18'
 const q=id=>document.getElementById(id)
 function collect(){
  const all=[],seen=new Set()
@@ -42,7 +42,7 @@ export function openVault(dialog,start,activate){
  '<div class="vFilters"><select id="vGame" aria-label="按游戏筛选"><option value="">全部游戏</option>'+types.map(k=>'<option value="'+k+'">'+name(k)+'</option>').join('')+'</select>'+
  '<input id="vQuery" type="search" placeholder="搜索游戏、局名或日期" aria-label="搜索对局"></div>'+
  '<div id="vTabs">'+tabs.map(([k,t])=>'<button data-v-tab="'+k+'">'+t+'</button>').join('')+'</div>'+
- '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc17">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
+ '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc18">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
  const list=q('vItems')
  function draw(){
   const needle=q('vQuery').value.trim().toLowerCase(),k=q('vGame').value

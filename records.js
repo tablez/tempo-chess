@@ -1,4 +1,4 @@
-import {boardRow} from './hall-data.js?rev=zc11'
+import {boardRow} from './hall-data.js?rev=zc18'
 import {progress,levels,validBook,reviewed} from './rating.js?rev=zc17'
 export const games=['chess','xiang','go','five']
 export const sign=x=>x>0?'+'+x:String(x)
@@ -25,7 +25,7 @@ export function ordinary(k){
   if(!item)return
   const key=item.id||JSON.stringify([s.mode,s.moves])
   if(seen.has(key))return
-  if(k!=='chess'&&[1,-1].includes(s.win)){
+  if(k!=='chess'&&!s.provisional&&[1,-1].includes(s.win)){
    const winner=color(k,s.win===1?0:1)+'胜'
    item.result=s.mode==='play'?(s.win===s.side?'你赢了':'你输了')+' · '+winner:winner
   }

@@ -11,10 +11,11 @@ export function boardRow(k,s,active){
  if(!s||!Array.isArray(s.moves)||(!s.moves.length&&!(k==='flight'&&s.pendingDie)))return null
  const chess=k==='chess'
  if(!chess&&s.game!==k||s.mode==='lesson'||s.moves.length>(chess?600:1200))return null
- const done=chess?!!s.result&&s.result!=='*':s.win!==undefined
+ const pending=k==='go'&&s.provisional===true
+ const done=pending?false:chess?!!s.result&&s.result!=='*':s.win!==undefined
  const moves=s.moves.length
  const mode=s.mode==='study'?'开局训练':s.mode==='free'?'自由对局':'人机对局'
- const result=!done?'未结束':chess?s.result==='1/2-1/2'?'和棋':s.result==='1-0'?'白胜':s.result==='0-1'?'黑胜':'已完成':s.win===0?'和棋':s.mode==='play'?s.win===s.side?'胜利':'负局':'已完成'
+ const result=pending?'待确认数子':!done?'未结束':chess?s.result==='1/2-1/2'?'和棋':s.result==='1-0'?'白胜':s.result==='0-1'?'黑胜':'已完成':s.win===0?'和棋':s.mode==='play'?s.win===s.side?'胜利':'负局':'已完成'
  return {k,active,done,id:isId(s.id)?s.id:null,t:date(s.date),title:typeof s.title==='string'?s.title:'',moves,mode,result,detail:mode+' · '+moves+' 步'+(k==='flight'&&s.pendingDie?' · 骰子 '+Number(s.pendingDie):''),replayed:s.replayed===true,reviewed:s.reviewed===true}
 }
 export function puzzleRow(k,s,active=true){

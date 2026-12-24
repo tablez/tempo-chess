@@ -111,6 +111,13 @@ function draw(anim,reverse){
 }
 function historyPanel(){
  showNote()
+ $('battleHistory')?.remove()
+ if(rev&&!branch&&!course&&mode!=='study'&&game.game_over()){
+  const recap=button('终局战报 ↗',()=>{})
+  recap.id='battleHistory'
+  $('history').append(recap)
+  Tempo.battle(recap,false,chessBattle,toast)
+ }
  let root=$('moves'),prevScroll=root.scrollTop
  root.replaceChildren()
  if(!moves.length){root.textContent='等待第一步';root.style.display='block';return}
@@ -205,6 +212,17 @@ function emptyCoach(){
 function action(label,fn){
  $('next').hidden=false;$('next').textContent=label;$('next').onclick=fn
 }
+function chessBattle(){
+ const past=!!rev
+ const win=game.in_checkmate()?(game.turn()==='b'?1:-1):0
+ return {k:'chess',names:['白方','黑方'],moves,win,reason:reason(),vs:mode==='play',side:color==='w'?0:1,past,modal,pause:stop,
+  jump:i=>{review(0,true);stop();seek(i)},replay:i=>review(i,true),review:i=>review(i),
+  again:past?null:()=>{
+   archive(false)
+   if(!read('games',[]).some(x=>x.id===activeId&&matches(x,snapshotGame())))return toast('无法保存本局，请先导出棋谱。')
+   newGame(mode,{color,level,skip:true})
+  }}
+}
 function renderTurn(anim,reverse=false){
  stop();let token=++epoch
  selected=null;current=null
@@ -217,6 +235,11 @@ function renderTurn(anim,reverse=false){
   $('feedback').textContent='对局结束。查看双方的关键选择，试走更好的变化。'
   action('开始整盘复盘 →',()=>review(1))
   $('variants').append(button('回放这盘棋',()=>review(0,true)))
+  if(mode!=='study'&&!course){
+   const recap=button('终局战报 ↗',()=>{})
+   recap.id='battleOpen';$('variants').prepend(recap)
+   Tempo.battle(recap,!!anim&&!reverse,chessBattle,toast)
+  }
   return
  }
  if(isOff()){
