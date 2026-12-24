@@ -559,6 +559,13 @@ export function mount(root,k,g){
    }catch{toast('无法加载实战训练，请稍后重试。')}
   })
  }
+ function impact(loss){
+  if(!Number.isFinite(loss))return '暂无可比估值'
+  if(!loss)return '与首选同分'
+  if(loss>=50000)return k==='go'?'涉及终局数子':'涉及胜负手'
+  if(loss>=4*g.scale)return '候选差距较大'
+  return loss>=g.scale?'建议对照两条路线':'候选评分接近'
+ }
  function showReview(){
   if(!at){q('analysis').textContent='向前走一步查看实际走法与推荐。';return}
   q('analysis').textContent='正在分析第 '+at+' 步…'
@@ -566,7 +573,7 @@ export function mount(root,k,g){
    const best=rows[0],s=states[at-1]
    if(!best){q('analysis').textContent='本手认输。';return}
    let msg=equal(best.m,game.moves[at-1])?'与首选一致':loss>=g.scale?'值得重练':'可选变化'
-   q('analysis').innerHTML='<b>'+msg+'　·　推荐 '+esc(label(s,best.m))+'</b><p>'+esc(best.why)+'</p><small>候选差值 '+(loss??'—')+' 分 · 本机启发式评分</small><div class="row wrap">'+rows.map((r,i)=>btn('line'+i,label(s,r.m)+' ↗')).join('')+'</div><p>推演　'+esc(line(s,best.pv))+'</p>'
+   q('analysis').innerHTML='<b>'+msg+'　·　推荐 '+esc(label(s,best.m))+'</b><p>'+esc(best.why)+'</p><small>'+impact(loss)+' · 本机启发式评分</small><div class="row wrap">'+rows.map((r,i)=>btn('line'+i,label(s,r.m)+' ↗')).join('')+'</div><p>推演　'+esc(line(s,best.pv))+'</p>'
    rows.forEach((r,i)=>action('line'+i,()=>trial(r.pv)))
    offerPractice([at])
   })
@@ -596,7 +603,7 @@ export function mount(root,k,g){
      at=misses.find(j=>j>at)||misses[0];trial();q('advice').textContent='重做第 '+at+' 步，找一个更好的走法。';return
     }
     history()
-    q('analysis').innerHTML='<b>已分析 '+game.moves.length+' 步 · '+(game.mode==='play'?'我方':'双方')+'建议重练 '+misses.length+' 步</b><div class="bars">'+indices.slice().sort((a,b)=>a-b).map(j=>'<button title="第 '+j+' 步 · 差 '+analyses[j].loss+' 分" data-j="'+j+'" style="height:'+Math.min(60,6+analyses[j].loss/g.scale*21)+'px"></button>').join('')+'</div><div class="row wrap">'+indices.slice(0,4).map(j=>btn('error'+j,'第 '+j+' 步')).join('')+btn('export','分析 JSON')+'</div>'
+    q('analysis').innerHTML='<b>已分析 '+game.moves.length+' 步 · '+(game.mode==='play'?'我方':'双方')+'建议重练 '+misses.length+' 步</b><div class="bars">'+indices.slice().sort((a,b)=>a-b).map(j=>'<button title="第 '+j+' 步 · '+impact(analyses[j].loss)+'" data-j="'+j+'" style="height:'+Math.min(60,6+analyses[j].loss/g.scale*21)+'px"></button>').join('')+'</div><div class="row wrap">'+indices.slice(0,4).map(j=>btn('error'+j,'第 '+j+' 步')).join('')+btn('export','分析 JSON')+'</div>'
     q('analysis').querySelector('.bars').onclick=e=>{if(e.target.dataset.j)jump(+e.target.dataset.j)}
     indices.slice(0,4).forEach(j=>action('error'+j,()=>jump(j)))
     action('export',()=>download({...game,analysis:analyses},name+'-分析'))

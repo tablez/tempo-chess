@@ -1,0 +1,74 @@
+:host{display:block;color:var(--text);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--wood:#ebc590;--stroke:#684424}
+nav,#under,#buttons,#actions,#save,#promote{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:14px}
+nav span,small{font-size:13px;color:var(--mute)}
+button:not(.spot){font-size:14px;border-radius:10px;padding:9px 13px;font-weight:600}
+#back,#flip,#collect{padding:6px 8px;font-size:13px;background:transparent;color:var(--accent)}
+#back:hover,#flip:hover,#collect:hover{background:var(--soft)}
+.center{margin:auto;max-width:500px;text-align:center;padding:clamp(24px,9dvh,84px) 10px}
+.center h2,h2{font-size:23px;line-height:1.4;margin:6px 0 12px;letter-spacing:0}
+.center small,#scope,#topic,.good{color:var(--accent);font-weight:700}
+p{margin:9px 0 14px}
+progress{width:100%;height:9px;accent-color:var(--accent);margin:12px 0}
+#actions{justify-content:center;margin-top:16px}
+.exercise{display:grid;grid-template-columns:minmax(285px,37%) 1fr;gap:clamp(16px,3vw,36px);align-items:center;padding:0;border:none}
+#extra{display:flex;align-items:center;gap:7px;font-size:14px}
+#predict{width:17px;height:17px;margin:4px 0;accent-color:var(--accent)}
+#guess{color:var(--accent);margin-bottom:7px}
+#guess:empty{display:none}
+#pane{min-width:0;padding-left:5px;align-self:center}
+.stage{width:100%;display:grid;justify-items:center;min-width:0;grid-column:2;grid-row:1;padding:0;position:static}
+#surface{width:min(100%,max(275px,calc((100dvh - 220px)*var(--ratio))));margin:0 0 13px}
+#under{justify-content:center}
+#buttons{margin-top:12px}
+#buttons button{flex:1;min-width:0}
+#buttons .main,#actions .main,#tabs [aria-pressed=true]{background:var(--accent);color:var(--ink)}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#tabs button{font-weight:400;font-size:12px;padding:6px 0;white-space:normal}
+#tabs b{display:block;font-size:14px}
+#tabs #path3,#tabs #path4{grid-column:1/-1}
+#effect{padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0}
+#film{display:flex;flex-wrap:wrap;gap:4px}
+#film button{font-size:13px;padding:5px 8px}
+#film [aria-current=true]{color:var(--accent);border-color:var(--accent);background:var(--panel)}
+#demo{padding:7px 12px;color:var(--accent);font-size:13px}
+#mark{font-size:13px;padding:7px 10px}
+#mark[aria-pressed=true]{background:#fff1db;color:#9d4207}
+.replyMark{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;stroke:#c1490c;stroke-linecap:round;stroke-linejoin:round;fill:none;z-index:7;filter:drop-shadow(0 0 1px white)}
+#playback{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;margin-top:7px}
+#collect{font-size:13px;padding:6px 4px}
+#save a{margin:6px 0;color:var(--accent)}
+#source{font-size:12px}
+@media(max-width:720px) and (orientation:portrait),(max-width:550px){
+ nav{margin-bottom:7px;padding-bottom:3px}
+ nav span,#scope,#topic{font-size:12px}
+ .exercise{display:flex;flex-direction:column-reverse;gap:6px}
+ #pane{padding:0;width:100%}
+ .stage{position:relative}
+ #surface{width:min(100%,max(242px,calc((100dvh - 494px)*var(--ratio))));margin-bottom:11px}
+ #film{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ #film button{flex:none}
+ #demo,#mark,#collect{padding:6px 5px;font-size:12px}
+ #playback{gap:3px}
+ #save a{font-size:12px}
+ .exercise:has(#scope) #surface{width:min(100%,max(246px,calc((100dvh - 325px)*var(--ratio))))}
+ #under{position:absolute;right:0;top:100%;z-index:1}
+ #flip{padding:3px 5px;font-size:12px}
+ #pane h2{font-size:19px;margin:4px 0 7px}
+ #pane p{font-size:13px;margin:6px 0}
+ #buttons{margin-top:7px}
+ #effect{padding:6px 9px}
+ #tabs b{font-size:13px}
+ #tabs button{padding:4px 0}
+ #guess{font-size:13px}
+ #source{display:block;margin-top:5px}
+}
+@media(max-height:600px) and (min-width:551px){
+ .exercise{grid-template-columns:1fr 46%;align-items:start}
+ .stage{position:sticky;top:0}
+ #surface{width:min(100%,max(185px,calc((100dvh - 115px)*var(--ratio))))}
+ #pane{align-self:start}
+ nav{margin-bottom:7px;padding-bottom:4px}
+ #pane h2{font-size:18px}
+ #pane p{font-size:13px}
+}

@@ -116,7 +116,7 @@ function button(id,title,cb){
 }
 const sheet=new Promise(resolve=>{
  const tag=document.createElement('link')
- tag.rel='stylesheet';tag.href='battle.css?rev=zc18'
+ tag.rel='stylesheet';tag.href='battle.css?rev=zc19'
  tag.onload=tag.onerror=resolve;document.head.append(tag)
 })
 export async function show(d,active,fresh){
@@ -174,6 +174,18 @@ export async function show(d,active,fresh){
    act('battleReview',d.vs&&r.focus?'复盘我的末手':'逐步复盘',()=>d.review(d.vs&&r.focus?r.focus:1)))
  }
  foot.append(act('battleBoard',d.past?'返回棋谱':'查看终盘',()=>{}))
+ if(!waiting&&['chess','xiang','five','go'].includes(d.k)){
+  const start=button('turnStart','重练关键手',async()=>{
+   start.disabled=true;start.textContent='载入中…'
+   try{
+    const practice=await import('./turns.js?rev=zc19')
+    if(node.isConnected&&modal.open)practice.mount(d,node,modal)
+   }catch{start.textContent='重试加载';return}
+   finally{start.disabled=false}
+   start.textContent='重练关键手'
+  })
+  controls.append(start)
+ }
  if(!waiting&&d.again)foot.append(act('battleAgain','同设置再来一局 ↗',d.again))
  if(!waiting&&d.adjust)foot.append(act('adjustScore','调整死子',d.adjust))
  if(fresh&&r.style==='victory'){

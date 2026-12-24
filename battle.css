@@ -28,6 +28,11 @@
 #battle .battleActions{margin:19px 0 6px}
 #battle .battleActions button{flex:1;min-width:0;min-height:43px}
 #battle .battleActions button:last-child{background:var(--accent);color:var(--ink)}
+#battle .battleActions:has(#turnStart) button{padding-inline:2px;font-size:clamp(11px,3.25vw,14px)}
+#modal:has(#turnHost){width:min(1020px,97vw);max-width:97vw;padding:clamp(10px,1.7vw,20px);max-height:97dvh}
+#modal:has(#turnHost) #content{overflow:visible;max-height:none}
+#modal:has(#turnHost) #battle{display:none}
+#turnHost{display:block}
 #battle .battleActions button:hover{filter:brightness(.95)}
 #battle .battleFoot{flex-wrap:wrap;gap:3px}
 #battle .battleFoot button{color:var(--accent);font-size:13px;background:none;padding:9px}
@@ -55,6 +60,7 @@
  #battle .battleFoot button{padding:7px 4px;font-size:12px}
 }
 @media(min-width:550px) and (max-height:490px){
+ #battle .battleActions:has(#turnStart) button{font-size:11px}
  #modal:has(#battle){width:min(735px,96vw);max-height:96dvh}
  #battle{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
  #battle .outcome{grid-column:1;grid-row:1}

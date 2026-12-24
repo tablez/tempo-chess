@@ -97,5 +97,5 @@ export function prepare(card,Engine){
   const diff=best.value-lines[i].value
   return isChess?(diff===0||diff<=30&&Math.abs(best.value)<99000):diff===0
  }
- return {k,g,origin,history,lines,played,legal,next,accepted,match}
+ return {k,g,origin,history,lines,played,legal,next,accepted,match,variation}
 }

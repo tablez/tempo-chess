@@ -104,7 +104,7 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
   el.onpointerup=el.onpointercancel=e=>{
    if(!drag||e.pointerId!==drag.id)return
    const {man,moved}=drag;drag=null
-   let cell=man.parentElement,hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]')
+   let cell=man.parentElement,hit=el.getRootNode().elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]')
    man.style.transform='';man.style.pointerEvents='';cell.style.zIndex=''
    if(e.type==='pointercancel')return
    if(e.pointerType==='touch'||e.pointerType==='pen')handled.add(el)
