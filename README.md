@@ -2,6 +2,14 @@
 
 [打开训练室](https://tablez.github.io/tempo-chess/)
 
+## 四棋学堂 · 连招实训
+
+[开始连招实训](https://tablez.github.io/tempo-chess/tactic.html?rev=zc25) 或在大厅点「四棋进阶 · 连招实训」。学堂「学习路线」中也有各自棋种的入口。四种棋各 3 关，每关有 A、B 两种指定防守。自己连续走完两步或三步，黑王逃向哪边、白子救哪一块、对方堵哪一个点，都会影响下一步。部分防守在第二次应手时才分开。
+
+先试试 [让开攻击线](https://tablez.github.io/tempo-chess/tactic.html?rev=zc25&route=2)、[车引双炮](https://tablez.github.io/tempo-chess/tactic.html?rev=zc25&route=8)、[追击转双打](https://tablez.github.io/tempo-chess/tactic.html?rev=zc25&route=16) 或 [连续冲四](https://tablez.github.io/tempo-chess/tactic.html?rev=zc25&route=22)。点「思路提示」再点「显示走法」可查看示范。走错或看提示后会加入「待重练」，从头独立走完才计入掌握。点棋谱逐手回看。两路都独立通过后，在结算页「本关棋谱」旁点「对照两种防守」，并排比较两条教学示范。
+
+题目按指定战术目标判定，采用预设教学应手与本地棋规，围棋只练局部，五子棋用自由规则。课程进度保存在当前浏览器，进行中的正确步骤只保留在当前标签页。独立于原 64 道基础题、实战棋力和对局备份。
+
 ## 从益智战绩回看和重试
 
 扫雷、数字拼图和数独结束后，点成绩单上的「回放」或「复盘」。换题以后，在游戏内的「战绩」和[进度中心的历史成绩](https://tablez.github.io/tempo-chess/progress.html?rev=zc24&view=scores)也能打开。蓝色的入口查看后各自变灰。

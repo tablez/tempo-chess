@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "f4b4108a7fda",
+ "version": "9253cd7b59c5",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -159,15 +159,15 @@
    5004
   ],
   "hall.css": [
-   "c0091045bac089072d8d9965985cc42e15a7857ec687942028a14315a838a412",
-   18661
+   "6c87e3834a69beae7cfeb94440dfefc32f568cebe4292a1a799387e1aa2073fd",
+   18827
   ],
   "hall.js": [
-   "3bf84f32e7f99a7db4bd1658b1881db791c650fbcd343d6ad8b68cb0eaad16d3",
-   10818
+   "6087218a362ef7d32131b18e3621ff0de86b7a29a2af63c46fb4884411376220",
+   10834
   ],
   "index.html": [
-   "0fa719137bcd186121e1cc5c4468ee90884a4e2590d3c7ca9f2eda22101f28f9",
+   "26d723a6ad2e8d1322340035eab3d406ae35ffe57ca08c6f08e4965b8dcbe1cd",
    627
   ],
   "interaction.js": [
@@ -243,7 +243,7 @@
    1896
   ],
   "lobby.js": [
-   "88d9cdaaef4650a6e1546d870e8200928cb18fafa7d1e60c3df99967d3f0d03d",
+   "62e83e9115fa21c5dc8b630bab8f73a3359b3a66a99a52a168963bf72915a77c",
    6664
   ],
   "look.js": [
@@ -287,12 +287,12 @@
    9039
   ],
   "path.html": [
-   "d0b85253620198fe822f5bf1229daa287534fc2c51f832e0b2d9467dbcb56542",
+   "7a2f42afb77abfe919b8dcf6896bca6c402b1118f59c4c6bff016671b1fd4eab",
    2016
   ],
   "path.js": [
-   "92e7eb089cd813c834ca49c1eda860a8a21fb56daec9c4f65f5c168134c3d53e",
-   16042
+   "9cd5da1dbd3a281360642a3a911343dff095f9049590fed73c16a7eea8d0f4b7",
+   16104
   ],
   "profile-archive.js": [
    "13037c0fabf313772b431ee78c7b005d88e166d13b46e4437c0a8f0ee46c7048",
@@ -449,6 +449,26 @@
   "sudoku.js": [
    "13dda16a3969a525143abe651d2adf545bc42251b73507371b7a5de7075c3f38",
    7715
+  ],
+  "tactic-model.js": [
+   "aab87451a21c23e76c2e5f4a33dc5fa0d1c72e1e3954806aaf24153c47cf2845",
+   5860
+  ],
+  "tactic-set.js": [
+   "7ad5afe372bbe0b9c6ef64e2ec7ec0ce329726c494b0d62daedf080531cf8d26",
+   5949
+  ],
+  "tactic.css": [
+   "e47ae1eaf9be96be2603c8ea3df113291bbb5fc4d6484ea7f6a4cc8490366437",
+   5639
+  ],
+  "tactic.html": [
+   "b5b40cb9c73a3b531aff20ac5c9080d94a448da407bcad68de88bc3adc5ba46f",
+   2309
+  ],
+  "tactic.js": [
+   "17e36f8021e0557b4700e64c247f6b2fca0f708db9eb0019f946147f912d44f0",
+   14666
   ],
   "theory.js": [
    "7503c4d6438e697e8209aac5066bd51fdbfa14f925b3631c89a602b9581fa6e8",
