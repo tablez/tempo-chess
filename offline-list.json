@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "1bfea56b91bc",
+ "version": "7578de68e143",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -102,6 +102,18 @@
    "e0e1d6ce4e1b79eca89b86d0f940e4ef0442d38802819c336862eb6af05e2fd8",
    4105
   ],
+  "duel-lessons.js": [
+   "f919c4d01c34ec47e4af1176065f5fa2d1dd39dde7e00455cd055927390b236b",
+   3872
+  ],
+  "duel-model.js": [
+   "4c3350f8199556e37be60b097f44d55d4acee34aa8e97f054a2e255df69ebc8a",
+   4331
+  ],
+  "duel.js": [
+   "20a5fe90e7e03e1cef00038b5f595bd7afcbb1fe0433f3519c152ec88e26ef24",
+   12752
+  ],
   "engine.js": [
    "91d0b63e85045c2941c9e3a28d769ad05fc1791e734b97875de8c4b8c80ca1d5",
    7838
@@ -151,11 +163,11 @@
    18661
   ],
   "hall.js": [
-   "9b6f5bdcf8292b1aa5e1350b03887c4005f7e1af30470352b23bfb5f15bd26f1",
-   10824
+   "9ff97b01886e050eec42569f1b2b7e8aa0fd09a57894ce57e564770777b69e6d",
+   10818
   ],
   "index.html": [
-   "931d4bb71ef0c0872e22b80a4063d2407abbb89894e442de6fa20bfbc0a26d3d",
+   "543d8ce213b48660d76dd39f4ed41679668fc60bd815427ee1c6d22d80d35199",
    627
   ],
   "interaction.js": [
@@ -175,16 +187,16 @@
    5352
   ],
   "lab.css": [
-   "983727e8e83ec66ccc7b5481bdf9a6c2741c21154cd92ee4a8e6f9b3adb667dc",
-   6007
+   "bd86373c6dd4642a9006471957e99e3baff78bfddb2bef2bb1fd663cb4c3faa8",
+   11421
   ],
   "lab.html": [
-   "62fbd0db80d851c66437067091e9f38142dfe1e8d7ee93326afc75d30413c83c",
-   2546
+   "12d4fe73a64d5b18dd6112d01de2a8161ed0780a4893a52150c90e7b95d2127c",
+   2784
   ],
   "lab.js": [
-   "15ffc6d825d9f77f3705efa9d6e83040ebd8c18775682bcc66c748ec364264c6",
-   19392
+   "b48a4ded60ee5cbb9f679d80d6e73434ded528e4c4ef83a01ce43f18ba28d11b",
+   22693
   ],
   "lesson-board.js": [
    "4d835eb672926130470e855e0cc95109eebf251c1e7a5c0196b46539124263c6",
@@ -231,7 +243,7 @@
    1896
   ],
   "lobby.js": [
-   "1ad35abf612e6d05d5013878dc81ad06e4797b07c726ad0d2b09ddd39d4e2e56",
+   "5ec9e1110099c336b670e3951936766290b4b14e00e1c2bfc94a9b09e05f3af5",
    6664
   ],
   "look.js": [

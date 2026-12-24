@@ -56,7 +56,7 @@ window.Tempo=(()=>{
   try{
    const ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [hall]=await Promise.all([import('./hall.js?rev=zc22'),ready,import('./hall-art.js?rev=zc11'),import('./hall-data.js?rev=zc18')])
+   const [hall]=await Promise.all([import('./hall.js?rev=zc23'),ready,import('./hall-art.js?rev=zc11'),import('./hall-data.js?rev=zc18')])
    hall.mountHall(root,(...args)=>{link.remove();launch(...args)},brand)
   }catch(err){
    console.error(err)

@@ -1,3 +1,4 @@
+import {lessons,miniature,accomplished} from './duel-lessons.js?rev=zc23'
 import {day,due,readCards,record,remove,games,guides} from './lab-store.js?rev=zc11'
 import {prepare,same} from './lab-position.js?rev=zc12'
 import {paint} from './grid.js?rev=zc12'
@@ -18,6 +19,57 @@ let game=games.includes(initial)?initial:'all',theme='',status='all',limit=20
 let deck=[],queue=[],card,task,mode,selected,flip,assist,feedback,frames,index,step,branch,guess
 let round={},overlay=false,fromStep=0
 const sessionKey='tempo.lab.round'
+let subject=games.includes(initial)?initial:'chess'
+function showLessons(){
+ const list=lessons.filter(x=>x.k===subject)
+ q('badges').textContent=lessons.filter(accomplished).length+' / '+lessons.length+' 个目标已达成'
+ q('drillTabs').innerHTML=games.map(k=>'<button id="drill-'+k+'" aria-pressed="'+(subject===k)+'">'+name(k)+'</button>').join('')
+ for(const k of games)on('drill-'+k,()=>{subject=k;showLessons()})
+ q('scenes').innerHTML=list.map(c=>'<button class="scene" id="'+c.id+'">'+miniature(c.k,prepare(c,Chess))+
+  '<span><b>'+c.title+'</b><small>'+c.goal+'</small><em>'+(accomplished(c)?'✓ 已达成 · 再练':'开始挑战')+' →</em></span></button>').join('')
+ list.forEach(c=>on(c.id,()=>scenario(c)))
+}
+function scenario(c,resume){
+ subject=c.k;card=c;task=prepare(c,Chess);mode='solve'
+ guess=null;queue=[];showDesk(true)
+ q('lesson').textContent='正在准备对练…'
+ launch(resume)
+}
+let duel=null,loading=0,trialPrefix=[]
+async function launch(resume){
+ const ticket=++loading,owner=task
+ try{
+  const {spar}=await import('./duel.js?rev=zc23')
+  if(ticket!==loading||owner!==task||duel||q('sheet').open)return
+  const paths=[]
+  const add=(name,frames)=>{
+   if(!paths.some(p=>same(p.frames.map(f=>f.move),frames.map(f=>f.move))))paths.push({name,frames})
+  }
+  if(mode==='compare')add('当前推演',frames.slice(1,step+1))
+  if(mode==='explore')add('当前试走',[...trialPrefix,...branch.slice(1)])
+  add('原题',[])
+  if(guess)add('我的着法',[guess.frame])
+  if(mode!=='solve'){
+   add('原局走法',[task.lines[0].frames[1]])
+   add('首选之后',[task.lines[1].frames[1]])
+  }
+  const demo=lessons.includes(card)
+  spar({task,card,paths,resume,dialog,button,esc,demo,entered:session=>{duel=session;notify()},
+   exit:next=>{
+    duel=null;selected=null
+    if(demo){
+     if(next)scenario(lessons[(lessons.indexOf(card)+1)%lessons.length])
+     else library()
+    }else{render();window.scrollTo(0,0)}
+   }})
+ }catch{
+  if(ticket!==loading)return
+  if(duel){duel.stop();duel=null}
+  if(lessons.includes(card))library();else render()
+  if(resume)try{sessionStorage.removeItem('tempo.lab.duel')}catch{}
+  notify(resume?'上次对练无法恢复，已保留原题。':'无法启动对练，请检查网络或离线更新后重试。')
+ }
+}
 function saveRound(){
  try{sessionStorage.setItem(sessionKey,JSON.stringify({id:card.id,queue:queue.map(c=>c.id),round}))}catch{}
 }
@@ -34,7 +86,7 @@ function dialog(title,body){
  q('sheet').showModal()
 }
 on('close',()=>q('sheet').close())
-on('help',()=>dialog('把对局变成练习题','<p>① 从棋局或战绩打开 AI 复盘，选择你想再练的一步，等分析结束后点「收录这一步」。</p><p>② 批量收录时，国际象棋等全盘评分完成后点「收录转折」。中国象棋、围棋和五子棋先点「整盘分析」，再收录建议重练的转折。每次最多收录 6 题，人机对局只批量收录己方。</p><p>③ 回到这里，先独立下，再看实战应对和其他候选。提示或看答案会记入本次练习，重新独立通过才会推迟复习日期。</p><p>主题按推荐理由归类，只统计你主动收录的局面。评分随引擎和计算深度而异。重复收录同一棋谱的同一步会保留第一次的分析和成绩。</p>'+links()))
+on('help',()=>dialog('把对局变成练习题','<p>无需棋谱也可以先试「AI 续局挑战」。先达成局面目标，再和 AI 继续下。完成标记只存在本浏览器。</p><p>① 从棋局或战绩打开 AI 复盘，选择你想再练的一步，等分析结束后点「收录这一步」。</p><p>② 批量收录时，国际象棋等全盘评分完成后点「收录转折」。中国象棋、围棋和五子棋先点「整盘分析」，再收录建议重练的转折。每次最多收录 6 题，人机对局只批量收录己方。</p><p>③ 回到这里，先独立下，再看实战应对和其他候选。提示或看答案会记入本次练习，重新独立通过才会推迟复习日期。</p><p>④ 点「AI 对练」，可从原题、答案推演或自由试走中的某一步接着下。选执方和强度，退回合改走后可以切回上一条路线。对练本身不计分。</p><p>主题按推荐理由归类，只统计你主动收录的局面。评分随引擎和计算深度而异。重复收录同一棋谱的同一步会保留第一次的分析和成绩。</p>'+links()))
 function showDesk(open){
  q('libraryLab').hidden=open;q('studio').hidden=!open;q('catalog').hidden=!open
  if(open)route.searchParams.set('id',card.id)
@@ -44,10 +96,13 @@ function showDesk(open){
  window.scrollTo(0,0)
 }
 function library(){
+ loading++
+ if(duel){duel.stop();duel=null}
  notify()
- if(card)try{sessionStorage.removeItem(sessionKey)}catch{}
+ if(card&&!lessons.includes(card))try{sessionStorage.removeItem(sessionKey)}catch{}
  task=card=null
  showDesk(false)
+ showLessons()
  try{
   const {cards,invalid}=readCards()
   deck=cards
@@ -213,6 +268,7 @@ function navigate(n){
  selected=null;overlay=false;step=Math.max(0,Math.min(frames.length-1,n));render()
 }
 function explore(first){
+ trialPrefix=first===guess?.frame?[first]:frames.slice(1,step+1)
  fromStep=step;overlay=false
  branch=[first];frames=branch;step=0;selected=null;mode='explore'
  feedback='';render()
@@ -233,7 +289,7 @@ function render(){
  q('context').textContent=(card.title||'个人棋谱')+'　·　'+(solving?'独立挑战':card.theme)
  const heading=solving?can?'你会怎么走？':'回看前序着法':exploring?'自由试走':!guess?'答案演示':guess.hit?'找到了好棋':'比较一下两种走法'
  const pass=card.k==='go'&&options.some(o=>o.move[1]===-1)?button('pass','停着'):''
- let html='<h2>'+heading+'</h2>'
+ let html='<div class="dBar"><h2>'+heading+'</h2>'+(!solving||can?button('duel','AI 对练 ↗'):'')+'</div>'
  if(solving){
   html+='<p>'+(can?(card.k==='chess'?'找出分析首选，或与首选相差不超过 0.30 兵的已列候选。':'找出本机分析的首选或并列候选。评分只作练习参考。'):'这里仅回看原局。回到题目后再落子。')+'</p>'
   if(can)html+='<div class="row wrap actions">'+pass+button('hint','提示')+button('show','看答案')+(queue.length?button('skip','跳过'):'')+'</div>'
@@ -261,6 +317,7 @@ function render(){
  if(feedback)html+='<div class="response">'+esc(feedback)+'</div>'
  q('lesson').innerHTML=html
  q('trackRecord').textContent=card.rounds?'首次'+(card.first?'独立答对':'未独立答对')+'　·　独立答对 '+card.hits+' / '+card.rounds+'　·　'+dueText(card):'还未尝试。提示和看答案会计入本次记录。'
+ on('duel',()=>launch())
  on('pass',()=>answer([-1,-1]))
  on('hint',hint);if(q('hint'))q('hint').disabled=assist
  on('show',reveal);on('skip',()=>{round[card.id]??={first:'skip',last:'skip'};begin(queue,round)});on('retry',reset)
@@ -290,20 +347,26 @@ function summary(){
  on('backDeck',()=>q('sheet').close())
 }
 document.addEventListener('keydown',e=>{
- if(!task||q('sheet').open||mode==='explore'||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!task||duel||lessons.includes(card)||q('sheet').open||mode==='explore'||e.altKey||e.ctrlKey||e.metaKey)return
  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();navigate(step+(e.key==='ArrowLeft'?-1:1))}
 })
 window.addEventListener('storage',e=>{if(!task&&(!e.key||e.key.startsWith('tempo.lab.')))library()})
-window.addEventListener('pageshow',e=>{if(e.persisted)library()})
+window.addEventListener('pagehide',()=>{if(duel){duel.stop(false);duel=null}})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const initialId=route.searchParams.get('id')
 library()
 if(initialId){
  const found=deck.find(c=>c.id===initialId)
  let prior
  try{prior=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
- if(found&&prior?.id===initialId&&Array.isArray(prior.queue)&&prior.round){
+ const sample=lessons.find(x=>x.id===initialId)
+ let data
+ try{data=JSON.parse(sessionStorage.getItem('tempo.lab.duel'))}catch{}
+ if(sample)scenario(sample,data?.id===initialId?data:null)
+ else if(found&&prior?.id===initialId&&Array.isArray(prior.queue)&&prior.round){
   const map=new Map(deck.map(c=>[c.id,c]))
   begin([found,...prior.queue.map(id=>map.get(id)).filter(Boolean)],prior.round)
  }else if(found)begin([found])
  else notify('该训练题已移除，或保存在另一台设备上。')
+ if(found&&task&&data?.id===card.id)launch(data)
 }

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="lobby.css?rev=zc11">
 <link rel="stylesheet" href="room.css?rev=zc11">
 <link rel="stylesheet" href="daily.css?rev=zc11">
-<link rel="stylesheet" href="lab.css?rev=zc11">
+<link rel="stylesheet" href="lab.css?rev=zc23">
 </head>
 <body>
 <header class="dailyHead labHead">
@@ -19,9 +19,13 @@
 <p id="noticeLab" role="status" hidden></p>
 <main id="libraryLab">
  <div class="labIntro">
-  <div><div class="kicker">个人复盘</div><h1>从自己的对局中重练</h1><p>先独立尝试，再比较实战和候选着法。</p></div>
+  <div><div class="kicker">个人复盘</div><h1>从自己的对局中重练</h1><p>独立答题、对照推演，或从任意一步与 AI 对练。</p></div>
   <button id="today" class="primary" hidden>开始复习</button>
  </div>
+ <section id="drills" aria-label="AI 续局挑战">
+  <div class="drillTop"><h2>AI 续局挑战 <small id="badges"></small></h2><nav id="drillTabs" aria-label="挑战棋种"></nav></div>
+  <div id="scenes"></div>
+ </section>
  <section id="numbers" aria-label="训练进度"></section>
  <div class="labBody">
   <aside id="breakdown"></aside>
@@ -41,6 +45,6 @@
 <dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
 <script src="lobby.js?rev=zc11"></script>
 <script src="chess.js?rev=history1"></script>
-<script type="module" src="lab.js?rev=zc12"></script>
+<script type="module" src="lab.js?rev=zc23"></script>
 </body>
 </html>

@@ -2,6 +2,14 @@
 
 [打开训练室](https://tablez.github.io/tempo-chess/)
 
+## 从一道题继续与 AI 下棋
+
+[实战训练](https://tablez.github.io/tempo-chess/lab.html?rev=zc23)提供 8 个可直接玩的续局挑战。试试[国际象棋守住王翼](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-shelter)、[中国象棋中路反击](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-horse)、[围棋两子逃生](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-liberty)或[五子棋造出双杀](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-fork)。第一步判断局部目标，使用提示也可完成。之后可以继续下到终局。完成标记单独存放在本浏览器，不进入题库、评测或备份。
+
+个人题库里打开任意一道题，点「AI 对练」。可从题目、自己的尝试、候选变化或自由试走的中间局面出发，选择执方和三档强度。讲解可隐藏。点「退回合」或直接点着法回看，改走后可在新旧两条路线间切换。退出对练回到原练习。题库原本的独立答题、看答案、使用提示仍按原规则记录，对练本身不更改复习次数、评分或棋局。国际象棋使用 Stockfish 10，另三棋使用本机启发式 AI，提示仅供参考。围棋双方停着后按盘面估算，未扣死子。
+
+每条路线从原题起最多 800 手，暂存当前路线和上一次改走前的路线。本标签页刷新可恢复对练，刷新后退出会回到题目起点。退出或关闭标签页将结束暂存。存储空间不足时可继续下，刷新可能丢失这次对练。
+
 ## 从棋力评测进入针对性训练
 
 在[棋力评测](https://tablez.github.io/tempo-chess/skill.html?rev=zc22)下完一局，或从「评测记录」打开过去的棋局，点「诊断与重练」。从最近最多 10 个自己的回合开始，也可继续检查更早的回合。停着、认输和终局手不出题。橙色表示有值得比较的候选，虚线表示建议回看。五子棋遇到自己不能直接取胜、对方已有多个成五点时，会提示往前找防守机会。
