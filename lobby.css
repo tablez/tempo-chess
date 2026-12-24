@@ -58,6 +58,10 @@ header{gap:12px;font-size:13px}.logo{font-size:21px}.hall{margin-top:18px}
 .dailySeal{background:#f8dd9f;color:#403420;border-radius:50%;width:47px;text-align:center;font:700 25px/47px KaiTi,serif;outline:1px solid #996a37;outline-offset:-5px}
 .dailyLink{margin-left:auto;font-weight:600;font-size:14px}
 .dailyLink b{color:#ffe4a7;font-variant-numeric:tabular-nums}
+.hallTitle{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#progressHub{white-space:nowrap;color:var(--accent);font-weight:600;text-decoration:none;background:var(--panel);border-radius:10px;padding:8px 13px;border:1px solid var(--line)}
+#progressHub:hover{background:var(--soft)}
+@media(max-width:520px){.hallTitle h1{font-size:clamp(20px,5.4vw,26px)}#progressHub{padding:6px 8px;font-size:13px}}
 .hall:has(.dailyCard){margin-top:clamp(14px,3vh,40px)}
 .hall:has(.dailyCard) .cards{margin-block:18px}
 @media(max-width:680px){

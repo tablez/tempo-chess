@@ -159,7 +159,7 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 .digits button.filled{color:var(--mute);background:transparent;border-color:var(--line)}
 .digits button[aria-pressed=true],.digits button[aria-pressed=true]:hover{background:var(--accent);color:var(--ink)}
 .digits button[aria-pressed=true] small{color:inherit}
-.sudokuActions{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}
+.sudokuActions{grid-template-columns:1.5fr repeat(5,minmax(0,1fr));margin-top:10px}
 .numberModes,.slideOptions{display:contents}
 .sudokuActions button{font-size:13px;padding:9px 0}
 .sudokuDetail{display:grid;gap:9px}
@@ -186,7 +186,7 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 .sudokuBoard i.hit{background:#ffe15c;color:#382909;font-weight:bold;border-radius:20%}
 .slideRoom{width:min(1230px,95%)}
 .slideRoom .puzzleBoard,.slideRoom .stage>.spread{width:min(100%,max(340px,100dvh - 197px))}
-.slideControls{grid-template-columns:1.5fr 1fr 1fr 1fr}
+.slideControls{grid-template-columns:1.55fr 1.1fr 1fr 1fr 1fr}
 .slideControls button{padding:10px 3px;font-size:13px}
 .slideStats{margin:20px 0 12px}
 .slideStats progress{width:100%;accent-color:var(--accent);height:10px;margin:6px 0 14px}
@@ -370,3 +370,15 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 
 .slideBoard button{transition:background-color .12s}
 .slideBoard button:active{transform:none}
+.puzzleName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+.roomHead #shelf{color:var(--accent);background:var(--soft);font-weight:600}
+@media(max-width:790px){
+ .roomHead:has(#shelf){padding:7px 2%;gap:4px;flex-wrap:nowrap}
+ .roomHead:has(#shelf) nav{order:0;width:auto;gap:2px}
+ .roomHead:has(#shelf) button{padding:7px 5px;font-size:12px}
+ .roomHead:has(#shelf) strong{font-size:15px}
+ .roomHead:has(#shelf)>.row{gap:2px}
+ .sudokuRoom .sudokuActions button{font-size:12px;padding-inline:0}
+ .slideControls button{padding-inline:0;font-size:12px}
+}
+@media(max-width:370px){.roomHead:has(#shelf) strong{font-size:13px}.roomHead:has(#shelf) button{padding-inline:3px}}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>益智进度中心 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc9">
+<link rel="stylesheet" href="progress.css?rev=zc9">
+</head>
+<body>
+<header>
+ <a href="./?hall=1" class="logo"><i></i>Z·Chess</a>
+ <a href="./?hall=1">‹ 游戏大厅</a>
+ <div class="transfer"><button id="allBackup">全部备份</button><button id="import">导入</button></div>
+ <input id="upload" hidden type="file" accept=".json,application/json">
+</header>
+<main>
+ <section class="intro"><div><div class="kicker">益智训练室</div><h1>进度中心</h1>
+ <p>换题自动保留旧局，随时选一局继续玩。</p></div>
+ <div id="jump"></div></section>
+ <div id="summary"></div>
+ <nav id="views" aria-label="切换进度或战绩"><button id="ongoing">待续对局</button><button id="completed">历史成绩</button></nav>
+ <div class="tools"><div id="filters" aria-label="按游戏筛选"></div><input type="search" aria-label="搜索存档" placeholder="搜索名称、难度或尺寸" id="find"></div>
+ <p id="status" role="status" hidden></p>
+ <section id="list"></section>
+ <footer>进度和成绩仅保存在当前浏览器。「全部备份」包含这三款游戏的待续对局和历史成绩。导入整包时会跳过重复记录，单局文件则另存为副本。<br>文件中包含完整局面，数独含答案，扫雷含雷位，请妥善保管。</footer>
+</main>
+<dialog id="dialog"><form id="editor">
+ <h2 id="dialogTitle">修改名称</h2>
+ <p id="detail"></p>
+ <input id="title" maxlength="32" aria-label="对局名称" placeholder="给对局取个名字">
+ <div class="actions"><button type="button" id="cancel">取消</button><button class="primary" type="submit" id="confirm">保存</button></div>
+</form></dialog>
+<script type="module" src="progress-center.js?rev=zc9"></script>
+</body>
+</html>

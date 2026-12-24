@@ -1,12 +1,19 @@
-const stamp=sec=>String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
+import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc9'
 export function shuffle(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
 }
 export function puzzle(spec){
  return ctx=>{
-  const {q,btn,get,put,action,modal,toast,name,k,options,download}=ctx
-  let stats=get('scores',[]),s=get('active',null),paused=false,undo=[],hint='',extra={}
+  const {q,btn,get,put,action,modal,toast,name,k,options,download,esc}=ctx
+  let stats=get('scores',[]),s=get('active',null),paused=false,hint='',extra={}
+  const raw=()=>{try{return localStorage.getItem(activeKey(k))}catch{return null}}
+  let snapshot=raw(),unsaved=false
+  if(snapshot!==null&&!isPlayable(k,s)){
+   document.querySelector('.stage').hidden=true
+   q('left').innerHTML='<section class="panel"><h2>上次进度无法读取</h2><p>已保留原始数据，先到进度中心下载备份。</p><a href="progress.html">打开进度中心</a></section>'
+   return
+  }
   document.querySelector('.room').classList.add(k+'Room','logicRoom')
   if(k==='sudoku'){
    const frame=document.createElement('div')
@@ -20,44 +27,62 @@ export function puzzle(spec){
   let desired=s?.level
   paused=!!s?.paused
   if(!Array.isArray(stats))stats=[]
-  q('modes').innerHTML=btn('rules','玩法说明')
+  q('modes').innerHTML=btn('shelf','进度中心')+btn('rules','规则')
+  action('shelf',()=>{
+   interrupt();save(true)
+   if(!unsaved){location.href='progress.html?game='+k;return}
+   modal('当前进度尚未保存','<p>本机空间不足或已关闭存储。离开前可导出备份，之后在进度中心导入。</p>'+btn('emergency','导出当前进度')+' <a href="progress.html">离开并打开进度中心</a>')
+   action('emergency',()=>download({format:'ZChess.Puzzle.1',game:k,state:s},name+'-进度'))
+  })
   action('rules',()=>modal(name+' · 玩法','<p>'+spec.rules+'</p>'))
-  let snapshot=JSON.stringify(s)
   function save(passive=false){
-   if(passive&&snapshot!==JSON.stringify(get('active',null)))return
+   if(snapshot!==raw()){
+    if(!passive){syncPuzzle();toast('其他页面已更新进度，已重新载入。')}
+    return
+   }
    s.paused=paused
-   if(put('active',s))snapshot=JSON.stringify(s)
-   else toast('浏览器无法写入进度')
+   unsaved=!put('active',s)
+   if(!unsaved)snapshot=JSON.stringify(s)
+   else if(!passive)toast('无法写入本机，可点进度中心导出备份。')
   }
   function syncPuzzle(){
    const latest=get('active',null)
-   if(!latest||!Array.isArray(latest.b)&&k!=='mines'||!spec.levels[latest.level])return
-   const text=JSON.stringify(latest)
+   if(!isPlayable(k,latest))return
+   const text=raw()
    if(text===snapshot)return
    snapshot=text
    if(JSON.stringify({...s,elapsed:0})===JSON.stringify({...latest,elapsed:0})){
     s.elapsed=Math.max(s.elapsed,latest.elapsed);q('time').textContent=stamp(s.elapsed);return
    }
-   s=latest;paused=!!s.paused;desired=s.level;extra=preferences();undo=[];hint='';draw()
+   s=latest;paused=!!s.paused;desired=s.level;extra=preferences();hint='';draw()
   }
   function start(level){
+   const next={...spec.make(level),level,elapsed:0,moves:0,hints:0,updated:Date.now()}
+   const retained=hasWork(s)
+   if(s){
+    try{swap(k,next,s,snapshot)}
+    catch(err){toast(err.message);return}
+    snapshot=JSON.stringify(next)
+   }
    desired=level
-   s={...spec.make(level),level,elapsed:0,moves:0,hints:0}
-   extra=preferences();paused=false;hint='';undo=[];save();draw()
+   s=next
+   extra=preferences();paused=false;hint='';save();draw()
+   if(retained)toast('上一局已保留，随时可在进度中心继续。')
   }
   function change(fn,record=true){
    if(s.result||paused)return
-   const prev=record&&spec.undo?structuredClone(s):null
+   const prev=record&&spec.undo?checkpoint(s):null
    let result=fn()
    if(result===false)return
    if(record){
-    if(prev){undo.push(prev);if(undo.length>80)undo.shift()}
     s.started=true;s.moves+=Number.isInteger(result)&&result>0?result:1;hint=''
+    if(prev)remember(s,prev)
    }
+   if(record||extra.mark)s.updated=Date.now()
    if(s.result){
     const recent=get('scores',stats)
     if(Array.isArray(recent))stats=recent
-    stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints})
+    stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints})
     stats=stats.slice(0,500);if(!put('scores',stats))toast('成绩保存失败，请检查本机空间')
    }
    save();draw()
@@ -71,12 +96,12 @@ export function puzzle(spec){
    clearTimeout(holdTimer)
    cancelGesture=null
    let level=spec.levels[s.level],board=q('board')
-   q('north').innerHTML='<b>'+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
+   q('north').innerHTML='<b class="puzzleName">'+(s.title?esc(s.title)+' · ':'')+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
    q('south').innerHTML='<b>'+(k==='slide'?(s.pushes??s.moves)+' 推 · ':'')+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
    let data=spec.view(s,extra)
    const title=s.result?s.result===1?'挑战成功':'踩到地雷':paused?'已暂停':k==='slide'?(s.n*s.n-1)+' Puzzle':k==='sudoku'?'数字键盘':'扫雷'
    const setup='<div class="puzzleSetup"><select aria-label="'+(k==='slide'?'棋盘尺寸':'难度')+'" id="level">'+options(spec.levels,desired)+'</select>'+btn('new',s.level===desired?'新局':'开始','primary')+(!s.result?btn('pause',paused?'继续':'暂停'):'')+'</div>'
-   const actions=(spec.undo?btn('undo','撤销'):'')+btn('hint','提示')
+   const actions=(spec.undo?btn('undo','撤销')+btn('redo','重做'):'')+btn('hint','提示')
    const hintText='<p class="puzzleHint" aria-live="polite">'+(hint||data.tip||'')+'</p>'
    let controls=''
    if(!s.result&&!paused){
@@ -84,7 +109,7 @@ export function puzzle(spec){
     else if(k==='slide')controls='<div class="slideControls">'+data.tools+actions+'</div>'+hintText
     else controls='<div class="mineControls">'+data.tools+actions+'</div>'+hintText
    }
-   q('left').innerHTML='<section class="panel puzzlePanel"><h2>'+title+'</h2>'+controls+setup+(k==='slide'&&!s.result&&!paused?data.detail:'')+'</section><small>已用提示 '+s.hints+' 次　·　本机自动保存</small>'
+   q('left').innerHTML='<section class="panel puzzlePanel"><h2>'+title+'</h2>'+controls+setup+(k==='slide'&&!s.result&&!paused?data.detail:'')+'</section><small>已用提示 '+s.hints+' 次　·　'+(unsaved?'未保存，请到进度中心导出':'本机自动保存')+'</small>'
    if(k==='slide'){
     document.title='Z·Chess · '+(s.n*s.n-1)+' Puzzle'
     document.querySelector('.roomHead strong').textContent=(s.n*s.n-1)+' Puzzle'
@@ -103,15 +128,15 @@ export function puzzle(spec){
    board.classList.toggle('paused',paused)
    if(!paused)spec.afterDraw?.(board,s,extra)
    q('level').onchange=e=>{desired=+e.target.value;q('new').textContent=desired===s.level?'新局':'开始'}
-   if(q('undo'))q('undo').disabled=!undo.length
-   action('new',()=>{if(!s.moves||s.result||confirm('结束当前挑战，开始新局？'))start(+q('level').value)})
-   action('pause',()=>{paused=!paused;save();draw()})
-   action('undo',()=>{
-    if(!undo.length)return toast('当前没有可撤销的步骤')
-    let {elapsed,hints}=s
-    s={...undo.pop(),elapsed,hints,started:true};extra=preferences();hint='';save();draw()
+   if(q('undo'))q('undo').disabled=!s.past?.length
+   if(q('redo'))q('redo').disabled=!s.future?.length
+   action('new',()=>start(+q('level').value))
+   action('pause',()=>{paused=!paused;s.updated=Date.now();save();draw()})
+   for(const id of ['undo','redo'])action(id,()=>{
+    if(!rewind(s,id==='redo'))return toast('这一步无法恢复，当前进度已保留。')
+    s.updated=Date.now();extra=preferences();hint='';save();draw()
    })
-   action('hint',()=>{s.hints++;hint=spec.hint(s,extra);save();draw()})
+   action('hint',()=>{s.updated=Date.now();s.hints++;hint=spec.hint(s,extra);save();draw()})
    if(!paused&&!s.result){
     let origin=null
     if(k==='mines'){
@@ -158,6 +183,11 @@ export function puzzle(spec){
   const eventIsForm=e=>e.ctrlKey||e.metaKey||e.altKey||['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName)
   document.addEventListener('keydown',e=>{
    if(e.key==='Escape')interrupt()
+   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!q('modal').open&&!paused&&!s.result&&spec.undo&&/^[zy]$/i.test(e.key)){
+    e.preventDefault()
+    q(e.shiftKey||e.key.toLowerCase()==='y'?'redo':'undo')?.click()
+    return
+   }
    if(paused||s.result||q('modal').open||eventIsForm(e))return
    spec.key?.(s,e,extra,change)
   })
@@ -174,6 +204,7 @@ export function puzzle(spec){
    if(e.key==='tempo.'+k+'.active')syncPuzzle()
    if(e.key==='tempo.'+k+'.scores')stats=get('scores',[])
   })
-  if(s){try{draw()}catch{start(spec.defaultLevel??0);toast('存档无法读取，已创建新题')}}else start(spec.defaultLevel??0)
+  if(s)draw()
+  else start(spec.defaultLevel??0)
  }
 }

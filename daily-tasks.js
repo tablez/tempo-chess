@@ -1,8 +1,8 @@
-import {challenges} from './challenges.js?rev=zc8'
-import {square} from './grid.js?rev=zc8'
-import xiang from './xiang.js?rev=zc8'
-import go from './go.js?rev=zc8'
-import five from './five.js?rev=zc8'
+import {challenges} from './challenges.js?rev=zc9'
+import {square} from './grid.js?rev=zc9'
+import xiang from './xiang.js?rev=zc9'
+import go from './go.js?rev=zc9'
+import five from './five.js?rev=zc9'
 
 export const subjects=['chess','xiang','go','five']
 const games={xiang,go,five}
