@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的开局树 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc11">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="path.css?rev=zc12">
+<link rel="stylesheet" href="branches.css?rev=zc26">
+</head>
+<body>
+<header class="pathHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a class="home" href="./?hall=1">‹ 大厅</a>
+ <strong>我的开局树</strong>
+ <a id="school" href="lines.html?rev=zc26">开局研究室</a>
+ <button id="about">统计口径</button>
+</header>
+<main class="school">
+ <section id="topic">
+  <nav id="subjects" aria-label="选择棋种"></nav>
+  <div id="filters">
+   <select id="size" aria-label="棋盘大小"></select>
+   <select id="side" aria-label="我的执色"></select>
+   <select id="source" aria-label="对局来源"></select>
+  </div>
+  <div class="unit" id="hero" aria-live="polite">正在核对棋谱…</div>
+ </section>
+ <section class="stage">
+  <div id="north" class="spread"><b id="turn"></b><button id="flip">翻转 ⇅</button></div>
+  <div id="board"></div>
+  <div id="south" class="spread"><span id="legend"></span><span id="index"></span></div>
+  <div id="actions"></div>
+  <div id="notice" role="status"></div>
+ </section>
+ <section id="coach">
+  <div id="trail" aria-label="当前分支"></div>
+  <div id="focus"></div>
+  <div id="comment" aria-live="polite"></div>
+  <div id="rows"></div>
+ </section>
+ <section id="road"></section>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<script src="lobby.js?rev=zc26"></script>
+<script src="chess.js?rev=history1"></script>
+<script src="openings.js?rev=history1"></script>
+<script type="module">
+import('./branches.js?rev=zc26').catch(error=>{
+ console.error(error)
+ document.getElementById('hero').innerHTML='开局树暂时无法载入，请检查连接。 <a href="" style="color:white">重新加载</a>'
+})
+</script>
+</body>
+</html>

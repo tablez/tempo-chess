@@ -15,7 +15,7 @@ let k=[liveKey,favorite].find(x=>games.includes(x))||'chess',tab='all',filter=0,
 let records,queue
 const skill=g=>'skill.html?rev=zc22&game='+g
 const path=g=>'path.html?rev=zc17&game='+g
-const study=g=>'lines.html?rev=zc17&game='+g
+const study=g=>'lines.html?rev=zc26&game='+g
 const lab=g=>'lab.html?rev=zc11&game='+g
 const link=(href,title,cl='')=>'<a class="'+cl+'" href="'+href+'">'+title+'</a>'
 const recordLink=r=>skill(r.k)+(r.active?'&resume=1':'&record='+r.id)
@@ -145,6 +145,7 @@ function render(){
  q('main').innerHTML=warning+'<div class="overview">'+hero(tests)+'<section class="goals box">'+
  goal('四棋学堂',school.total(k),4,'章',path(k),'每章独立通过两道测试题')+
  goal('开局研究室',studied,routes.length*2,'项',study(k),'同一条路线按执色分别统计')+
+ '<a class="lab spread" href="branches.html?rev=zc26&game='+k+'"><b>我的开局树 ↗</b><span>看实战分支与胜率</span></a>'+
  '<a class="lab spread" href="'+lab(k)+'"><b>实战训练 ↗</b><span>已攻克 '+passed+' / '+mine.length+' 题</span></a></section></div>'+
   weekly(tests,matches)+'<div class="columns"><aside class="box"><h2>待重练 <span id="queueCount"></span></h2><div id="chips"></div><div id="todo"></div></aside>'+
  '<section class="box archive"><div class="spread"><h2>对局记录 <span id="recordCount"></span></h2><input id="search" type="search" placeholder="搜索名称、日期或难度" aria-label="搜索对局"></div><div id="tabs"></div><div id="rows"></div></section></div>'

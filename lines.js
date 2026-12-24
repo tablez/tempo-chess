@@ -170,6 +170,7 @@ function board(){
  q('index').textContent=preview?'试走 '+preview.at+' 手':'已走 '+ply+' 手'+(practice()&&!done()?'':' / '+r.length)
 }
 function header(){
+ q('personal').href='branches.html?rev=zc26&game='+game
  q('subjects').innerHTML=keys.map(k=>'<button data-subject="'+k+'" aria-pressed="'+(k===game)+'">'+name(k)+'</button>').join('')
  for(const b of q('subjects').children)b.onclick=()=>{if(game!==b.dataset.subject)open(b.dataset.subject)}
  q('number').textContent=t.group.name
@@ -331,7 +332,10 @@ window.addEventListener('storage',e=>{
  }
 })
 const wanted=url.searchParams.get('game')
+const line=url.searchParams.get('line'),position=Number(url.searchParams.get('ply'))
+url.searchParams.delete('line');url.searchParams.delete('ply')
 const retry=url.searchParams.get('retry'),color=url.searchParams.get('side')
 url.searchParams.delete('retry');url.searchParams.delete('side')
 if(db.ids.get(retry)?.k===wanted&&['0','1'].includes(color))train('fixed',+color,retry)
+else if(db.ids.get(line)?.k===wanted&&Number.isInteger(position)&&position>=0&&position<=db.ids.get(line).length)read(line,position)
 else open(keys.includes(wanted)?wanted:db.game)

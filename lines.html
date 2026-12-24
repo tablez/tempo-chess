@@ -8,12 +8,13 @@
 <link rel="stylesheet" href="room.css?rev=zc11">
 <link rel="stylesheet" href="daily.css?rev=zc11">
 <link rel="stylesheet" href="path.css?rev=zc12">
-<link rel="stylesheet" href="lines.css?rev=zc13">
+<link rel="stylesheet" href="lines.css?rev=zc26">
 </head>
 <body>
 <header class="pathHead">
  <a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a class="home" href="./?hall=1">‹ 大厅</a>
  <strong>开局研究室</strong>
+ <a id="personal" href="branches.html?rev=zc26">我的开局树 ↗</a>
  <button id="paths">开局库</button>
  <button id="mistakes">待重练</button>
 </header>
@@ -46,7 +47,7 @@
 <script src="chess.js?rev=history1"></script>
 <script src="openings.js?rev=history1"></script>
 <script type="module">
-import('./lines.js?rev=zc17').catch(e=>{
+import('./lines.js?rev=zc26').catch(e=>{
  console.error(e)
  document.getElementById('goal').innerHTML='棋谱加载失败。<a href="">重新加载</a>'
 })
