@@ -103,9 +103,12 @@ export function mountHall(root,open,brand){
  for(const el of root.querySelectorAll('[data-category]'))el.onclick=()=>{filter=el.dataset.category;update()}
  q('allGames').onclick=()=>{filter='all';update()}
  q('vault').onclick=()=>showVault()
- const offline=q('offline'),manager=()=>import('./offline.js?rev=zc21')
+ const offline=q('offline'),manager=()=>import('./offline.js?rev=zc39')
  offline.onclick=()=>manager().then(m=>m.show(dialog,offline)).catch(()=>notify('无法打开离线管理，请联网刷新后重试。'))
- try{if(navigator.serviceWorker?.controller)manager().then(m=>m.status(offline)).catch(()=>{})}catch{}
+ try{if(navigator.serviceWorker?.controller)manager().then(m=>m.status(offline)).catch(()=>{})
+  else if(window.caches)caches.has('zchess:'+new URL('./',location.href).href+'partial').then(has=>{
+   if(has&&!dialog.open&&offline.isConnected)offline.querySelector('span').textContent='继续下载'
+  }).catch(()=>{})}catch{}
  if(q('once'))q('once').onclick=()=>depart(pick)
  q('start').onclick=()=>{
   remember({main:pick,likes:[...likes],quick:q('quick').checked})

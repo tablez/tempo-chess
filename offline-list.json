@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "3effd0de07da",
+ "version": "0c3a09e496cc",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -223,12 +223,12 @@
    5004
   ],
   "hall.css": [
-   "8cd9987f2f824ec3d0097b1324bae0692b97df92af0f4bd85afb729df1e84d71",
-   19316
+   "f5fdc2521c5821dd0e344357d7c1500cc4b9772d3ee8dbcc620ee46bdbf55ae4",
+   20620
   ],
   "hall.js": [
-   "72e5b63eb94e46b70efdcc3975a9beff84f708acb3b280696905a9d9fab0ad5a",
-   10918
+   "32e03cd57436580b0b3e9c6ee540b4ce6a8cc5566c0b3cbeea9a2b0e5486f456",
+   11140
   ],
   "hint-panel.css": [
    "52b5960339c617d8dc93218c4d67447ff2ab736f55be4bbb57e8a2cc605b2503",
@@ -239,7 +239,7 @@
    9703
   ],
   "index.html": [
-   "b94ed15d0426ff10b95613c16d6156273f9bea6eedd060f373dd82afabfa683e",
+   "564635c3cc85dacdfa3495f1a12e54b0062b043b63640e0290a17b74f3d4eb49",
    627
   ],
   "interaction.js": [
@@ -323,7 +323,7 @@
    1896
   ],
   "lobby.js": [
-   "93b24458a9779071d8efd94ff7b93e6cfdd3cb166cd74b55bf8f183a4986d0a0",
+   "665b69ae9088d98ed5afec884e9a058d1a8e5f5de1991c27625f4ff85ebfe0a7",
    6785
   ],
   "logic-hints.js": [
@@ -355,8 +355,8 @@
    5823
   ],
   "offline.js": [
-   "92b3578a2986b004043e2c01227114dc6ab488fdd32fc1f7969cd3f632778b32",
-   12089
+   "355bac41401da5d3feb3262fb174c21e8f4dc142c2d9f1af2cf4d0f9afdfe590",
+   21096
   ],
   "openings.js": [
    "3a07597e6c2afd59d15f796c03d161d61b3719938884c61ad11ff6c770035533",
@@ -754,5 +754,216 @@
    "21ea0d2cc925fd7b770d3d0ef7728209e22370099c0e781760b1eab95b5eef7a",
    9758
   ]
- }
+ },
+ "groups": [
+  [
+   "stockfish.wasm"
+  ],
+  [
+   "extensions.js"
+  ],
+  [
+   "replies.js"
+  ],
+  [
+   "bK.svg",
+   "bQ.svg",
+   "battle.js",
+   "branches.js",
+   "checkpoints.js",
+   "chess.js",
+   "compose.css",
+   "course-data.js",
+   "diagnosis.js",
+   "duel.js",
+   "engine.js",
+   "finish.js",
+   "five.js",
+   "focus.css",
+   "grid.js",
+   "hint-panel.css",
+   "lines-model.js",
+   "lines-reply.js",
+   "lines.css",
+   "lobby.css",
+   "logic-hints.js",
+   "path.css",
+   "profile-transfer.js",
+   "puzzle-tape.js",
+   "rating.js",
+   "replay.css",
+   "skill.html",
+   "slide.js",
+   "spar-entry.js",
+   "sudoku-deck.js",
+   "sudoku-study.css",
+   "wN.svg"
+  ],
+  [
+   "bP.svg",
+   "battle.css",
+   "focus.html",
+   "go.js",
+   "hall-vault.js",
+   "hint-panel.js",
+   "jungle.js",
+   "lab-store.js",
+   "learning-check.js",
+   "lines-data.js",
+   "mine-turn.js",
+   "path-store.js",
+   "path.js",
+   "profile.html",
+   "profile.js",
+   "progress-center.js",
+   "progress.html",
+   "report.js",
+   "room.js",
+   "sudoku-study.js",
+   "tactic.js"
+  ],
+  [
+   "branches.css",
+   "compose-model.js",
+   "daily-tasks.js",
+   "download.js",
+   "finish.css",
+   "focus.js",
+   "hall-data.js",
+   "interaction.js",
+   "profile-pack.js",
+   "review-book.js",
+   "review-check.js",
+   "review.js",
+   "skill-ai.js",
+   "skill.css",
+   "slide-path.js",
+   "slide-solver.js",
+   "spar-ai.js",
+   "spar-model.js",
+   "spar.css",
+   "sprint.css",
+   "starter.html",
+   "sudoku.js",
+   "tactic-model.js",
+   "tactic.html",
+   "training-view.css",
+   "turns-model.js",
+   "turns.css",
+   "wK.svg"
+  ],
+  [
+   "branch-index.js",
+   "branch-source.js",
+   "branch-worker.js",
+   "compose.html",
+   "critical.js",
+   "duel-model.js",
+   "hall.css",
+   "lab.html",
+   "learning-pack.js",
+   "lesson-board.js",
+   "lobby.js",
+   "path.html",
+   "profile-check.js",
+   "profile.css",
+   "progress.css",
+   "records.js",
+   "room.css",
+   "slide-guide.js",
+   "spar.html",
+   "sprint.js",
+   "starter.css",
+   "style.css",
+   "tactic-set.js",
+   "think.js",
+   "view-panel.js",
+   "wB.svg",
+   "xiang.js"
+  ],
+  [
+   "archive-check.js",
+   "compose.js",
+   "daily.html",
+   "drills.js",
+   "flight.js",
+   "lab.js",
+   "lines.js",
+   "main.js",
+   "offline.js",
+   "path-data.js",
+   "profile-learning.js",
+   "progress.js",
+   "review-set.js",
+   "sprint.html",
+   "starter.js",
+   "tactic.css",
+   "training-view.js",
+   "wR.svg"
+  ],
+  [
+   "bB.svg",
+   "bN.svg",
+   "bR.svg",
+   "branches.html",
+   "challenges.js",
+   "chess.html",
+   "coach.js",
+   "compose-records.js",
+   "course.js",
+   "daily.css",
+   "daily.js",
+   "duel-lessons.js",
+   "focus-model.js",
+   "hall-art.js",
+   "lab.css",
+   "lessons.js",
+   "library.js",
+   "lines.html",
+   "look.js",
+   "mine-challenge.js",
+   "mine-proof.js",
+   "piece-art.js",
+   "profile-archive.js",
+   "puzzle-coach.js",
+   "replay.js",
+   "review-book.css",
+   "review-cache.js",
+   "skill-model.js",
+   "slide-preview.js",
+   "sprint-deck.js",
+   "sprint-store.js",
+   "star.js",
+   "stockfish-17.1-lite-single-03e3232.js",
+   "stockfish.js",
+   "sudoku-drill.js",
+   "theory.js",
+   "turns.js",
+   "wP.svg"
+  ],
+  [
+   "app.js",
+   "branch-tree.js",
+   "hall.js",
+   "index.html",
+   "lab-position.js",
+   "lines-store.js",
+   "mines.js",
+   "openings.js",
+   "path-engine.js",
+   "progress-store.js",
+   "progress-transfer.js",
+   "puzzles.js",
+   "rated-lines.js",
+   "replay.html",
+   "skill.js",
+   "slide-guide.css",
+   "spar.js",
+   "sprint-model.js",
+   "starter-model.js",
+   "sudoku-study.html",
+   "wQ.svg"
+  ]
+ ],
+ "packed": 1053542
 }

@@ -360,3 +360,26 @@
  #entry .miniTracks{gap:9px}
  #entry .miniTracks a,#entry .miniTracks #dailyDate{font-size:11px;letter-spacing:0}
 }
+#offTransfer{border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:13px}
+.offRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#offPercent,#offPhase{font-size:15px;color:var(--accent)}
+#offTransfer progress{display:block;margin:10px 0}
+#offBytes{font-size:12px;color:var(--mute);margin-top:6px}
+#offBytes:empty{display:none}
+#offFoot{display:grid;gap:8px;justify-items:start}
+#hallDialog #offDiscard{font-size:13px;padding:6px 9px;color:var(--text);border:1px solid var(--line);background:transparent}
+#offActions button{min-height:40px}
+@media(max-width:380px),(max-height:520px){
+ #hallDialog .offPanel{gap:8px}
+ #hallDialog #offTransfer{padding:8px 10px}
+ #hallDialog #offActions button{padding-inline:7px;font-size:13px}
+ #hallDialog #offBytes{font-size:11px}
+}
+@media(max-height:540px){
+ #hallDialog .offLines{display:none}
+ #hallDialog:has(#offTransfer:not([hidden])) .offSummary{display:none}
+}
+#offText.offWarn{background:#fff2da;color:#7e411a;padding:8px 10px;border-radius:10px}
+#offTransfer progress::-webkit-progress-bar{background:var(--soft);border-radius:10px}
+#offTransfer progress::-webkit-progress-value{background:var(--accent);border-radius:10px}
+#offTransfer progress{appearance:none;border:0;border-radius:10px;background:var(--soft)}
