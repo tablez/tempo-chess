@@ -301,7 +301,7 @@ function hint(){
 let lastEngine=''
 function engineStatus(){
  const kind=Engine.ready?'17.1':Engine.fast?'10':''
- $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪'+(Engine.cached?' · 本机缓存':''):(Engine.fast?'● Stockfish 10':'● 轻量估算')+(Engine.broken?' · 完整引擎重试 ↻':' · 17.1 加载 '+Engine.progress+'%')
+ $('engineInfo').textContent=Engine.ready?'● Stockfish 17.1 Lite 已就绪'+(Engine.cached?' · 本机缓存':''):(Engine.fast?'● Stockfish 10':'● 轻量估算')+(!navigator.onLine?' · 离线可用':Engine.broken?' · 完整引擎重试 ↻':' · 17.1 加载 '+Engine.progress+'%')
  if(kind===lastEngine)return
  lastEngine=kind
  if(kind&&!course){

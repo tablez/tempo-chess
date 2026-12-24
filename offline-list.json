@@ -1,0 +1,458 @@
+{
+ "format": 1,
+ "version": "06b57e35303d",
+ "files": {
+  "app.js": [
+   "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
+   15435
+  ],
+  "archive-check.js": [
+   "59a8a3b7dee365475514d97267032f6680f87ed596dd936e75d5262a61bdaa1c",
+   5141
+  ],
+  "bB.svg": [
+   "a9d5f820a69d43be0a6f936ceb2011a3db95b05bff6ec1c3e3818409c5620abf",
+   739
+  ],
+  "bK.svg": [
+   "ec30c184102d9a8cf282766db60f4dfb0f2602ac23117c5b3278f4ac4af5f0a3",
+   816
+  ],
+  "bN.svg": [
+   "e6a9b01059f174f98228ea9beb003e10e748d97095d6b9f889cd26829b809562",
+   838
+  ],
+  "bP.svg": [
+   "f8c480d353ce6917a97075701304b922aa5151a1d5b0c873da7534c4577da952",
+   354
+  ],
+  "bQ.svg": [
+   "6ef76e96ba9ddd7c8f8d63fe55aa8d897432ddfa2ce30a18ecd9a464fdc1d247",
+   966
+  ],
+  "bR.svg": [
+   "7cc7c46d6f3f6857a01690afcda3be46d2688fc680728424f00782655567501b",
+   613
+  ],
+  "battle.css": [
+   "942228ec4f861d19cb542f880e55977bf3d2bf4af5f9c55e1c646fcb4fef68bb",
+   5103
+  ],
+  "battle.js": [
+   "f8451354e9d476ebc6c9e8e3fdcda6f98a05b975ea212818d3b23578945cd542",
+   10349
+  ],
+  "challenges.js": [
+   "0c4adcb7faef53e7aef735ab495a0bc06549656bdc69cc1baac6dd2ead2f29d1",
+   2357
+  ],
+  "checkpoints.js": [
+   "fc4021aeb52778c3197c728b3ec6cfe55f5d3d1ff18d37cbb47e57da7d3f98cc",
+   3549
+  ],
+  "chess.html": [
+   "e3e21603b4cdd81de9ecb8f657f35bc1742875370d50743963770b5a347614ce",
+   7968
+  ],
+  "chess.js": [
+   "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc",
+   47552
+  ],
+  "coach.js": [
+   "1a4a9ae757da295f6e318bc5e3db8c7a7fe2a060138e4e5a5d4750b9813498b4",
+   4284
+  ],
+  "course-data.js": [
+   "7a8565fcb9d694bad458256edb5490b7d0c86d100bf773d704c7e33cbfa04a17",
+   7950
+  ],
+  "course.js": [
+   "50eb76f0d758d98b324a6b50b6af34a7a8bc2cb31eca046e6c74cfd6626b131a",
+   11535
+  ],
+  "critical.js": [
+   "ceb5a62363ace5af0b764805fcc7d383808fc4a1fec78a083d67bb0cc1af93e5",
+   46478
+  ],
+  "daily-tasks.js": [
+   "dc70b4bc37bd06fa16ac87d13f555a0fbb31c3472a13a0eccf8fe9b123e00ddd",
+   6406
+  ],
+  "daily.css": [
+   "003e24e3230d82f97a8e0e6bf58fcd640f8bb638a7d12fcf2428ab696e3b6830",
+   5746
+  ],
+  "daily.html": [
+   "26714fe05e57807562ea8f83f2a41255b5967c8706dcd5d94abea7c70f5e4683",
+   1633
+  ],
+  "daily.js": [
+   "f4ae82adaeb7c0ee5ebdc26cd08faca9c05c3e32fe177cedf1a861f62c6e4ae8",
+   12254
+  ],
+  "download.js": [
+   "3f989ba65448341c2dad020f07718a99282be2e5c81f7548cdf59a0c27200fbe",
+   3180
+  ],
+  "drills.js": [
+   "e0e1d6ce4e1b79eca89b86d0f940e4ef0442d38802819c336862eb6af05e2fd8",
+   4105
+  ],
+  "engine.js": [
+   "91d0b63e85045c2941c9e3a28d769ad05fc1791e734b97875de8c4b8c80ca1d5",
+   7838
+  ],
+  "extensions.js": [
+   "17124490abff2387ca7b8fe387f37328f73bb331537a7b6421ce0bc2eb8bce78",
+   317687
+  ],
+  "finish.css": [
+   "28a60093fbf1e8c47f37200427ba8ddf4946e554b9b6501308d90418a136d79c",
+   4248
+  ],
+  "finish.js": [
+   "5c07dc295e072ccdfe740a6475c8417aec503d3038c097cfd03eea0383511337",
+   9400
+  ],
+  "five.js": [
+   "b98ec6a9f351f90be66a89d34734a0f53a00f13a7fbfbea918463fad333d8c62",
+   7342
+  ],
+  "flight.js": [
+   "61a7aa1705e0cbfe4a23e8f3d1ce741cca72a2477c71e19a1163d1384b897e09",
+   4301
+  ],
+  "go.js": [
+   "096394450842c4a6103ed0648b2518e9983307dfc68d998a15ec11938f621e08",
+   8480
+  ],
+  "grid.js": [
+   "e436ba4bbd8e119697631dee709727ec45ad55a017fb37b705ed9e8b7813f893",
+   6546
+  ],
+  "hall-art.js": [
+   "55b4f5b1774721adae4131244ea0a23d46c1fbcc074f2723456e031b8cf8caa3",
+   6157
+  ],
+  "hall-data.js": [
+   "68ec581115761c816b0aca35306130c0fe6da53a8ec883e316cc1fa39b26f559",
+   3453
+  ],
+  "hall-vault.js": [
+   "96ea8e389d1623094bb3b26adf70443c636a11eca0dc3901195d4a528f7cf7d2",
+   5004
+  ],
+  "hall.css": [
+   "c0091045bac089072d8d9965985cc42e15a7857ec687942028a14315a838a412",
+   18661
+  ],
+  "hall.js": [
+   "9f41450a52b6ace784ea12ed2033918cc4089eccaab5ac145b830e7042b8547d",
+   10825
+  ],
+  "index.html": [
+   "d79987efe535fc601c7720452a95f07e67ab5abaf222c2d8ab69c1591e1bbe5a",
+   627
+  ],
+  "interaction.js": [
+   "c27ac221de34c13495cb3142eba0e091bb17b7fd70e19a99fb8760dc0401a628",
+   2087
+  ],
+  "jungle.js": [
+   "b3750de3e82026d5a7a88908f3496200661caa77dfd3078f2b711744ab8b6063",
+   3945
+  ],
+  "lab-position.js": [
+   "48d54c1e67b068ac64645fea8e8b2a639ff20c97c06f566e41c8923944f376a1",
+   4359
+  ],
+  "lab-store.js": [
+   "5d6ab339644a26cba2619e06dcaa3cd2dac4281dcbdea40b14c4ba4064979159",
+   5352
+  ],
+  "lab.css": [
+   "983727e8e83ec66ccc7b5481bdf9a6c2741c21154cd92ee4a8e6f9b3adb667dc",
+   6007
+  ],
+  "lab.html": [
+   "62fbd0db80d851c66437067091e9f38142dfe1e8d7ee93326afc75d30413c83c",
+   2546
+  ],
+  "lab.js": [
+   "15ffc6d825d9f77f3705efa9d6e83040ebd8c18775682bcc66c748ec364264c6",
+   19392
+  ],
+  "lesson-board.js": [
+   "4d835eb672926130470e855e0cc95109eebf251c1e7a5c0196b46539124263c6",
+   711
+  ],
+  "lessons.js": [
+   "d13a80feed13e7c5d8eb190e97fe538c63db46d9de25f09aff3e6d54a7b6a022",
+   9317
+  ],
+  "library.js": [
+   "718310f7c6a8c3ee91db20b36ef67dac1eee541c97e22157b9f5bc31c9bcd2de",
+   13733
+  ],
+  "lines-data.js": [
+   "9bbc429af18db9f20affdf335317eb8bb97e6747a2623cd26de192b6b86fe303",
+   14389
+  ],
+  "lines-model.js": [
+   "868ab2cca5d95fdfbb6f403580e6997c187a5b156ad35e35f1e62032cfb4e922",
+   3455
+  ],
+  "lines-reply.js": [
+   "46ea238d378309be38f258d075a66be78ef89357efc259320334f2d2f3e38812",
+   1662
+  ],
+  "lines-store.js": [
+   "009a16f8b1a2599f1f891ec45bdde1f742cbf2654bdea16b5a25447306b12090",
+   2260
+  ],
+  "lines.css": [
+   "d94fc4b31e75f0a557ce23f8b8d74c95e596799e25f8a9399c3b12bb6b949e7e",
+   5850
+  ],
+  "lines.html": [
+   "915853e4e11442e9888b08bd58e093f2b15ec71971a9a2b0af723324c2485170",
+   2072
+  ],
+  "lines.js": [
+   "96ee048a858f4656d843d8c14362aa1a9173db931bde94fd2e38f268f6204e36",
+   17947
+  ],
+  "lobby.css": [
+   "ff1e5f16eb81d22137ae5b222a44ec2fb035dbcb026b2a8be02345bf273643c9",
+   1896
+  ],
+  "lobby.js": [
+   "5d9e4f5aaec2ac521164aa73da3f941bdf1a1be3970e93d7a32e587bdf87d9d5",
+   6664
+  ],
+  "look.js": [
+   "6120e5ddd1495e9a01a0adeea57c08b02b7598328d06af4bb500d36813438f0b",
+   9785
+  ],
+  "main.js": [
+   "31db69a95d39598152c5387fa5ab103d5400fc51b275e2563c8c591a72118b2d",
+   3753
+  ],
+  "mines.js": [
+   "c577a5264b7c4e3e6adf16327af1057c3a158fb118461fde835b7a7cd9fd6315",
+   3783
+  ],
+  "offline.js": [
+   "92b3578a2986b004043e2c01227114dc6ab488fdd32fc1f7969cd3f632778b32",
+   12089
+  ],
+  "openings.js": [
+   "3a07597e6c2afd59d15f796c03d161d61b3719938884c61ad11ff6c770035533",
+   2482
+  ],
+  "path-data.js": [
+   "d2dfc8a8a38fb8545f97ac8c406053859bd5c62e07ab74f3952823f986529da2",
+   7073
+  ],
+  "path-engine.js": [
+   "fba2f5b2039464e9c6ac0f3a3796c18778bcbe3839b3984e0c179837e722b517",
+   8154
+  ],
+  "path-store.js": [
+   "1b6f851e01828ba2798a3f4f3f6ea987b13195d1a79ff96aee94c0372f7737d6",
+   1858
+  ],
+  "path.css": [
+   "faf5f34f72904789ab8b42428b2d70aa44cdeebd9643092951e2dec2f3c9236f",
+   9039
+  ],
+  "path.html": [
+   "d0b85253620198fe822f5bf1229daa287534fc2c51f832e0b2d9467dbcb56542",
+   2016
+  ],
+  "path.js": [
+   "92e7eb089cd813c834ca49c1eda860a8a21fb56daec9c4f65f5c168134c3d53e",
+   16042
+  ],
+  "profile-archive.js": [
+   "13037c0fabf313772b431ee78c7b005d88e166d13b46e4437c0a8f0ee46c7048",
+   8031
+  ],
+  "profile-check.js": [
+   "49be5ddd2daf68fc3760396fb7fc49e51b981bbf7f5d50ccc88fd6eda3b35c03",
+   868
+  ],
+  "profile-pack.js": [
+   "89321938adaf85e0a8979dbf948f989160128ab1d3b7d7bb25decdc1447977e1",
+   9233
+  ],
+  "profile-transfer.js": [
+   "5572c90f21c15e881ff6a31ea5df8442957817aa410a4591528a91971ad9dafe",
+   6013
+  ],
+  "profile.css": [
+   "46362ebd0be5e5ac2faed5d2a78792717ffd5d3ab887c8cb2ff408b9a227cccf",
+   9487
+  ],
+  "profile.html": [
+   "467f8f138207667579237b2ea7761a0df86c3d345a6549276dd9d0e9b06c0ecc",
+   2077
+  ],
+  "profile.js": [
+   "bd27c08de2f573caed9f77f40c3e4f993403d4a9a0e620f3044ee5b963f11b55",
+   12158
+  ],
+  "progress-center.js": [
+   "30155898b4fdc1cfbbdd6b1f591e7b474c414bf34f164802264824f43a6c607a",
+   10693
+  ],
+  "progress-store.js": [
+   "66beda704e34d1c758c431bff446964cc2d45e0e90d8a2b4a4bd499fd41c5586",
+   5926
+  ],
+  "progress-transfer.js": [
+   "93775db71a118fdc581115f95bf45cb1cb3254ce1e737f347ccf710ce8a51566",
+   5665
+  ],
+  "progress.css": [
+   "306bced8904469fd3a23ad75e1e2dba32a82b70067f4efee321d543d3223df6f",
+   5312
+  ],
+  "progress.html": [
+   "2d2b7e48fb2f0afaa9ce2153513c785b9fc9ad913b883e2a6fcc5da76500a4a5",
+   1996
+  ],
+  "progress.js": [
+   "91aef7d94f0e18bf8630223597e67805b35e84006b6235d1cf48b20895332b6b",
+   4524
+  ],
+  "puzzles.js": [
+   "645c0946066f5d8f4bb4afc6d586367aa7178b2f75f7a04529a7fdfa71e0ba9b",
+   12880
+  ],
+  "rating.js": [
+   "31e2c8dc2f61b97a5a623a1270ff50e1a6dc9edffed0d59662d3cd2bd19dcc55",
+   1693
+  ],
+  "records.js": [
+   "83783841464c4250b47a8c9e2bd6dacb4ff55c1cfb9e5b337140d7f7a7aac3dc",
+   2164
+  ],
+  "replies.js": [
+   "7849d0661ed6d1af25cf186709e9cd0fd559d02ecbf6a880797f2cdb32e44c85",
+   347149
+  ],
+  "report.js": [
+   "b9d0e44a63ded69f91a5c57a94d7ef901e43f1f5c5729e254b92ddc8168f51b9",
+   5636
+  ],
+  "review.js": [
+   "50b6fbaac5b90365010f94e569969ed5913ad6882d022cf038575389901b47cb",
+   10948
+  ],
+  "room.css": [
+   "444a58618f2aab11e9cb6bb051b8adbe7021deb08954c062c7d0a07418e46116",
+   29481
+  ],
+  "room.js": [
+   "1d4b625e4f40c04d91f0ea565718c1af5c1ccebcccedbccef69d457313795701",
+   45333
+  ],
+  "skill-ai.js": [
+   "0fb8789c620ad2c57adebc587ba2a9cc0c0cdeb65ed17bd866b70b218ae16f4b",
+   1704
+  ],
+  "skill-model.js": [
+   "e6ae1598418c8a07fc9cb7da5d1000e70b9b74cafe045f17dc6de0faad4a379a",
+   1205
+  ],
+  "skill.css": [
+   "f6a9e32c9b4a73981e22318282fa308defd6f8fada9844d9f26e15154ed9ffbf",
+   6131
+  ],
+  "skill.html": [
+   "b69fa310abdcaa8c2b11e3bdcf55a1528fd86d93b9b70eaebe9712ada8dbd93e",
+   1713
+  ],
+  "skill.js": [
+   "896c301eff0682d7184bfbdf0c3f2e168bcf082605a77b54f2b59ede7985c884",
+   20052
+  ],
+  "slide.js": [
+   "a7af8c1b1a8cfd98d65c4661727cd0f98cbeb0b9626982412a2cebdfdaa8f209",
+   8927
+  ],
+  "star.js": [
+   "879e5c320dc2afbfa6999705d7a230cf9f179d9b5a4ab30da6941fcebb001258",
+   3217
+  ],
+  "stockfish-17.1-lite-single-03e3232.js": [
+   "1c8265e52fdaef797684b4979b42c5dcfe0350df3e11a87e48e4ec5f86e0ca5c",
+   20672
+  ],
+  "stockfish.js": [
+   "e9efe5d7758f51784a565db0c490082069d6986c3a7652d23b9241b7e00aef16",
+   62385
+  ],
+  "stockfish.wasm": [
+   "782f305b7925d9c135317031e1710227184cd7e14255e87a9f98425141caa962",
+   366900
+  ],
+  "style.css": [
+   "29a61819ef3ef938d76d80c89d42ea63650171e96c4838ffb8669d7eb3a1f8d5",
+   15275
+  ],
+  "sudoku.js": [
+   "16ddd61a8f30bc6677fa18075ad99dfe98bb0d572d80599ef0137ecddd566a0d",
+   7715
+  ],
+  "theory.js": [
+   "7503c4d6438e697e8209aac5066bd51fdbfa14f925b3631c89a602b9581fa6e8",
+   64828
+  ],
+  "think.js": [
+   "040dea3033627a2d656d2ccd00abc92be61b7ffe18b825a3e946a6c10e09cc26",
+   370
+  ],
+  "turns-model.js": [
+   "d4f69edae30c51dcf8144d4ad7f2a60e8daabfb4c37b2eb2602352e311bae561",
+   4402
+  ],
+  "turns.css": [
+   "e0ab547ff6cef878a425cc3f4c4366c22a673735e40eeab20fe8f54cbf6cb74a",
+   4234
+  ],
+  "turns.js": [
+   "d271a092fcb2f6e2ea243948a49dd7ec7ae88db57a4dc6d2713aca84869649b1",
+   13965
+  ],
+  "wB.svg": [
+   "b9fac479994b14ba5a0a55d131fd329d8a31ffe3281c1568ef39ea1baa35689b",
+   756
+  ],
+  "wK.svg": [
+   "065193e3e36491d023112954904436335b4e9d1940d3fa03fdbc978a527febfc",
+   643
+  ],
+  "wN.svg": [
+   "55ee45a72c0e4c741bed120a9a79116849490cf801d8c3ba85f632eddda47d7f",
+   649
+  ],
+  "wP.svg": [
+   "08a46945b11b1e37dc5d92bc6841cd6d58fd05508d86a356eeba628136a90775",
+   456
+  ],
+  "wQ.svg": [
+   "9c0a960b360e08cea48eedab54e852107145de289b81a82fe27942045e2ab665",
+   827
+  ],
+  "wR.svg": [
+   "d62a7e8af3b31791bfd736d66eab2ff2af91086a2968d7997bf556069f63ff20",
+   532
+  ],
+  "xiang.js": [
+   "21ea0d2cc925fd7b770d3d0ef7728209e22370099c0e781760b1eab95b5eef7a",
+   9758
+  ]
+ }
+}

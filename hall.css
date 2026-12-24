@@ -49,6 +49,35 @@
 .catalogTitle{justify-content:space-between;margin-bottom:13px}
 .catalogTitle h2{font-size:24px;letter-spacing:.01em}
 .filterButtons{gap:4px}
+.offLabel,#offline{display:flex;align-items:center;gap:12px}
+#offline{gap:5px;font-size:13px;border:1px solid var(--line);border-radius:20px;padding:5px 11px;color:var(--accent);background:var(--panel)}
+#offline:is(:hover,[data-ready=yes]){background:var(--wash);border-color:var(--accent)}
+#entry #offline svg{width:16px}
+#hallDialog:has(.offPanel){width:min(460px,94vw)}
+#hallDialog[open]:has(.offPanel){display:flex;flex-direction:column;overflow:hidden}
+#hallDialog:has(.offPanel) .vHead,#offActions{flex:none}
+@media(max-height:520px){
+ #hallDialog:has(.offPanel){padding:10px 14px}
+ #hallDialog:has(.offPanel) .vHead{margin-bottom:8px}
+ #hallDialog .offSummary{padding:8px}
+ #hallDialog .offPanel{gap:9px}
+ #hallDialog #offActions{padding-top:7px;margin-top:7px}
+}
+.offPanel{display:flex;flex-direction:column;gap:15px;font-size:14px;overflow:auto;overscroll-behavior:contain}
+.offPanel>*{flex:none}
+.offSummary,#offActions,#offIcon{display:flex;align-items:center;gap:12px}
+.offSummary{background:var(--wash);padding:14px;border-radius:14px}
+#offIcon{justify-content:center;background:var(--accent);color:var(--ink);width:40px;aspect-ratio:1;border-radius:12px;flex:none}
+#entry #offIcon svg{width:22px}
+.offSummary b{font-size:17px}
+.offSummary small{display:block;font-size:13px}
+.offLines p+p{margin-top:7px}
+.offLines b{color:var(--text);margin-right:9px}
+#offProgress{width:100%;height:10px;accent-color:var(--accent)}
+#offText{color:var(--accent);overflow-wrap:anywhere;font-weight:600}
+#offText:empty{display:none}
+#offActions{justify-content:flex-end;padding-top:12px;margin-top:12px;border-top:1px solid var(--line);background:var(--panel);gap:7px}
+#hallDialog #offRemove{margin-right:auto;background:transparent;color:var(--mute)}
 .filterButtons button{font-size:14px;background:transparent;color:var(--mute);padding:6px 14px}
 #entry [data-category][aria-pressed=true],#entry #vTabs [aria-pressed=true]{color:var(--ink);background:var(--accent)}
 .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
@@ -229,7 +258,11 @@
  .mastInner .logo{align-self:end}
  .mastInner .subtitle{grid-row:2;align-self:start;font-size:10px;letter-spacing:.02em}
  .mastButtons{grid-column:2;grid-row:1/span 2}
- .catalogTitle h2{display:none}
+ .offLabel{width:100%;justify-content:space-between}
+ .offPanel{gap:10px;font-size:13px}
+ #offline{font-size:12px;padding:4px 10px}
+ .offSummary{padding:10px}
+ #offActions{gap:4px}
  .filterButtons{width:100%;justify-content:space-between}
  .filterButtons button{padding:6px;font-size:13px}
  .cards .choose{padding:8px 0 8px 8px;gap:7px}

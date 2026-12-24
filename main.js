@@ -64,12 +64,17 @@ for(let k of ['auto','silent'])$(k).onchange=()=>{
  pref[k]=$(k).checked;write('settings',pref);paused=false;renderTurn()
 }
 $('engineInfo').onclick=()=>{
- if(Engine.broken)Engine.retry()
+ if(!navigator.onLine&&!Engine.ready)toast('正在使用本机分析，联网后可加载 Stockfish 17.1。')
+ else if(Engine.broken)Engine.retry()
  else if(!Engine.ready)toast((Engine.fast?'Stockfish 10 已可用。':'轻量估算已可用。')+'完整引擎正在后台加载，完成后自动切换。')
  else toast('Stockfish 17.1 Lite · 在浏览器本地计算，分数以白方为正')
 }
+window.addEventListener('offline',engineStatus)
+window.addEventListener('online',()=>{if(Engine.broken)Engine.retry();engineStatus()})
 window.addEventListener('enginechange',engineStatus)
 engineStatus()
 
-startChess()
-Tempo.warm('chess')
+if(!window.chessAssetMissing){
+ startChess()
+ Tempo.warm('chess')
+}else $('chessLoading').firstChild.textContent='部分游戏文件未载入，请检查连接并重试。 '

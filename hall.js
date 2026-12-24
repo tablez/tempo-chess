@@ -12,7 +12,7 @@ export function mountHall(root,open,brand){
  '<main class="hall"><div class="feature"><section class="skillHero"><div class="bannerArt">'+scene()+'</div><div class="dailyCopy"><span id="dailyDate"></span><h1><a href="skill.html?rev=zc17">棋力评测</a></h1><p>与 AI 实战，记录四种棋的进步</p><div id="dailyAction"><a href="skill.html?rev=zc17" id="skillHub"><b>开始评测 '+glyph('arrow')+'</b></a><a class="dailyCard" href="daily.html?rev=zc12"></a></div></div></section>'+
  '<div class="portals"><a id="linesHub" href="lines.html?rev=zc17"><i>'+glyph('play')+'</i><div><b>开局研究室</b><small>58 条路线<span> · 分支探索与对练</span></small></div>'+glyph('arrow')+'</a>'+[['labHub','lab','实战训练'],['progressHub','progress','益智进度']].map(([id,f,t])=>'<a id="'+id+'" href="'+f+'.html?rev=zc11"><i>'+glyph(f)+'</i><div><b>'+t+'</b><small></small></div>'+glyph('arrow')+'</a>').join('')+'</div></div>'+
  '<section id="recent" hidden></section>'+
- '<section class="collection"><div class="catalogTitle"><h2>游戏库</h2><div class="filterButtons" role="group" aria-label="游戏分类">'+tabs.map(([id,text])=>'<button data-category="'+id+'">'+text+'</button>').join('')+'</div></div>'+
+ '<section class="collection"><div class="catalogTitle"><div class="offLabel"><h2>游戏库</h2><button id="offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>离线游玩</span></button></div><div class="filterButtons" role="group" aria-label="游戏分类">'+tabs.map(([id,text])=>'<button data-category="'+id+'">'+text+'</button>').join('')+'</div></div>'+
  '<div class="cards"></div><div id="noCards" hidden>点游戏右上角的星标，把喜欢的游戏收藏到这里。<button id="allGames">查看全部</button></div></section>'+
  '<div class="dock"><div class="selection"><span id="choiceIcon"></span><div><b id="choiceName"></b><small id="choiceInfo"></small></div></div><label><input type="checkbox" id="quick">下次直达主玩</label><div class="launchActions">'+(main?'<button id="once">仅玩这次</button>':'')+'<button id="start" class="primary"></button></div></div>'+
  '<p id="info" role="status" hidden></p></main><dialog id="hallDialog"></dialog></div>'
@@ -103,6 +103,9 @@ export function mountHall(root,open,brand){
  for(const el of root.querySelectorAll('[data-category]'))el.onclick=()=>{filter=el.dataset.category;update()}
  q('allGames').onclick=()=>{filter='all';update()}
  q('vault').onclick=()=>showVault()
+ const offline=q('offline'),manager=()=>import('./offline.js?rev=zc21')
+ offline.onclick=()=>manager().then(m=>m.show(dialog,offline)).catch(()=>notify('无法打开离线管理，请联网刷新后重试。'))
+ try{if(navigator.serviceWorker?.controller)manager().then(m=>m.status(offline)).catch(()=>{})}catch{}
  if(q('once'))q('once').onclick=()=>depart(pick)
  q('start').onclick=()=>{
   remember({main:pick,likes:[...likes],quick:q('quick').checked})

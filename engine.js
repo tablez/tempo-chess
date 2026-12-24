@@ -68,6 +68,7 @@ const Engine=(()=>{
    if(controller!==cancel)return
    if(!data){
     prime()
+    if(!navigator.onLine){broken=true;tell();return release()}
     await new Promise(ok=>setTimeout(ok,1100))
     data=await fetchEngine(url,cancel.signal,pct=>{
      if(controller===cancel&&progress!==pct){progress=pct;tell()}
