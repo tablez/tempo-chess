@@ -1,4 +1,5 @@
 import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc11'
+import {panel,report,trace,celebrate,freeze} from './finish.js?rev=zc16'
 export function shuffle(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
@@ -8,7 +9,26 @@ export function puzzle(spec){
   const {q,btn,get,put,action,modal,toast,name,k,options,download,esc}=ctx
   let stats=get('scores',[]),s=get('active',null),paused=false,hint='',extra={}
   const raw=()=>{try{return localStorage.getItem(activeKey(k))}catch{return null}}
-  let snapshot=raw(),unsaved=false
+  let snapshot=raw(),unsaved=false,scoreSaved=true,showTimer,stopTrace
+  const skin=document.createElement('link')
+  skin.rel='stylesheet';skin.href='finish.css?rev=zc16';document.head.append(skin)
+  function cancelReport(){clearTimeout(showTimer)}
+  function review(){
+   cancelReport()
+   stopTrace=trace(ctx,s,spec,preferences,draw)
+  }
+  function results(fresh=false){
+   cancelReport()
+   if(!s.result||q('modal').open||!q('report'))return
+   report(ctx,s,spec,stats,start,review,fresh,scoreSaved)
+  }
+  function announce(){
+   celebrate(q('board'),k,s)
+   showTimer=setTimeout(()=>results(true),matchMedia('(prefers-reduced-motion: reduce)').matches?180:s.result===1?920:720)
+  }
+  document.addEventListener('pointerdown',e=>{if(s?.result&&e.target.closest('button:not([data-i]),select,a'))cancelReport()},true)
+  document.addEventListener('keydown',e=>{if(s?.result&&['Escape','Enter',' '].includes(e.key))cancelReport()},true)
+  window.addEventListener('pagehide',cancelReport)
   if(snapshot!==null&&!isPlayable(k,s)){
    document.querySelector('.stage').hidden=true
    q('left').innerHTML='<section class="panel"><h2>上次进度无法读取</h2><p>已保留原始数据，先到进度中心下载备份。</p><a href="progress.html">打开进度中心</a></section>'
@@ -54,7 +74,8 @@ export function puzzle(spec){
    if(JSON.stringify({...s,elapsed:0})===JSON.stringify({...latest,elapsed:0})){
     s.elapsed=Math.max(s.elapsed,latest.elapsed);q('time').textContent=stamp(s.elapsed);return
    }
-   s=latest;paused=!!s.paused;desired=s.level;extra=preferences();hint='';draw()
+   if(q('results')&&q('modal').open)q('modal').close()
+   s=latest;scoreSaved=true;paused=!!s.paused;desired=s.level;extra=preferences();hint='';draw()
   }
   function start(level){
    const next={...spec.make(level),level,elapsed:0,moves:0,hints:0,updated:Date.now()}
@@ -64,13 +85,14 @@ export function puzzle(spec){
     catch(err){toast(err.message);return}
     snapshot=JSON.stringify(next)
    }
-   desired=level
+   desired=level;scoreSaved=true
    s=next
    extra=preferences();paused=false;hint='';save();draw()
    if(retained)toast('上一局已保留，随时可在进度中心继续。')
   }
   function change(fn,record=true){
    if(s.result||paused)return
+   if(snapshot!==raw()){syncPuzzle();toast('其他页面已更新进度，请重新确认。');return}
    const prev=record&&spec.undo?checkpoint(s):null
    let result=fn()
    if(result===false)return
@@ -80,12 +102,18 @@ export function puzzle(spec){
    }
    if(record||extra.mark)s.updated=Date.now()
    if(s.result){
-    const recent=get('scores',stats)
-    if(Array.isArray(recent))stats=recent
-    stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints})
-    stats=stats.slice(0,500);if(!put('scores',stats))toast('成绩保存失败，请检查本机空间')
-   }
-   save();draw()
+    s.finishedAt=Date.now()
+    save()
+    const recent=get('scores',null)
+    const safe=Array.isArray(recent)||Tempo.raw(k+'.scores')===null
+    const row={date:s.finishedAt,level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints}
+    const next=[row,...(Array.isArray(recent)?recent:[])].slice(0,500)
+    scoreSaved=!unsaved&&safe&&put('scores',next)
+    if(scoreSaved)stats=next
+    else toast('成绩未写入，请检查本机存储。')
+   }else save()
+   draw()
+   if(s.result)announce()
   }
   let touchPress=false,holdTimer,cancelGesture
   function interrupt(){
@@ -93,13 +121,15 @@ export function puzzle(spec){
    cancelGesture?.()
   }
   function draw(){
+   cancelReport();stopTrace?.();stopTrace=null
    clearTimeout(holdTimer)
    cancelGesture=null
    let level=spec.levels[s.level],board=q('board')
    q('north').innerHTML='<b class="puzzleName">'+(s.title?esc(s.title)+' · ':'')+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
    q('south').innerHTML='<b>'+(k==='slide'?(s.pushes??s.moves)+' 推 · ':'')+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
+   if(s.result&&k==='sudoku')extra=preferences()
    let data=spec.view(s,extra)
-   const title=s.result?s.result===1?'挑战成功':'踩到地雷':paused?'已暂停':k==='slide'?(s.n*s.n-1)+' Puzzle':k==='sudoku'?'数字键盘':'扫雷'
+   const title=paused?'已暂停':k==='slide'?(s.n*s.n-1)+' Puzzle':k==='sudoku'?'数字键盘':'扫雷'
    const setup='<div class="puzzleSetup"><select aria-label="'+(k==='slide'?'棋盘尺寸':'难度')+'" id="level">'+options(spec.levels,desired)+'</select>'+btn('new',s.level===desired?'新局':'开始','primary')+(!s.result?btn('pause',paused?'继续':'暂停'):'')+'</div>'
    const actions=(spec.undo?btn('undo','撤销')+btn('redo','重做'):'')+btn('hint','提示')
    const hintText='<p class="puzzleHint" aria-live="polite">'+(hint||data.tip||'')+'</p>'
@@ -109,12 +139,13 @@ export function puzzle(spec){
     else if(k==='slide')controls='<div class="slideControls">'+data.tools+actions+'</div>'+hintText
     else controls='<div class="mineControls">'+data.tools+actions+'</div>'+hintText
    }
-   q('left').innerHTML='<section class="panel puzzlePanel"><h2>'+title+'</h2>'+controls+setup+(k==='slide'&&!s.result&&!paused?data.detail:'')+'</section><small>已用提示 '+s.hints+' 次　·　'+(unsaved?'未保存，请到进度中心导出':'本机自动保存')+'</small>'
+   q('left').innerHTML='<section class="panel puzzlePanel">'+(s.result?panel(k,s,btn):'<h2>'+title+'</h2>')+controls+setup+(k==='slide'&&!s.result&&!paused?data.detail:'')+'</section><small>已用提示 '+s.hints+' 次　·　'+(unsaved?'未保存，请检查本机空间':s.result&&!scoreSaved?'成绩未保存':'本机自动保存')+'</small>'
    if(k==='slide'){
     document.title='Z·Chess · '+(s.n*s.n-1)+' Puzzle'
     document.querySelector('.roomHead strong').textContent=(s.n*s.n-1)+' Puzzle'
    }
-   board.className='puzzleBoard '+k+'Board'
+   board.className='puzzleBoard '+k+'Board'+(s.result===1?' cleared':s.result===-1?' lostBoard':'')
+   if(s.result){action('report',()=>results());action('trace',review)}
    board.style.setProperty('--n',s.n)
    board.dataset.size=s.n
    if(k==='sudoku'){
@@ -127,6 +158,7 @@ export function puzzle(spec){
    else board.innerHTML=data.html
    board.classList.toggle('paused',paused)
    if(!paused)spec.afterDraw?.(board,s,extra)
+   if(s.result)freeze(board)
    q('level').onchange=e=>{desired=+e.target.value;q('new').textContent=desired===s.level?'新局':'开始'}
    if(q('undo'))q('undo').disabled=!s.past?.length
    if(q('redo'))q('redo').disabled=!s.future?.length
@@ -173,11 +205,12 @@ export function puzzle(spec){
    }else board.onclick=board.oncontextmenu=board.onpointerdown=board.onpointerup=board.onpointerover=board.onpointerleave=board.onpointermove=board.onpointercancel=board.onlostpointercapture=null
   }
   action('library',()=>{
-   let won=stats.filter(x=>x.result===1)
-   modal(name+' · 本地战绩','<p>最近 '+stats.length+' 局 · 完成 '+won.length+' 局</p>'+spec.levels.map((v,i)=>{
+   const history=stats.filter(x=>x&&Number.isInteger(x.level)&&[1,-1].includes(x.result)&&[x.date,x.moves,x.elapsed,x.pushes??0,x.hints??0].every(Number.isSafeInteger))
+   let won=history.filter(x=>x.result===1)
+   modal(name+' · 本地战绩','<p>最近 '+history.length+' 局 · 完成 '+won.length+' 局</p>'+spec.levels.map((v,i)=>{
     const best=won.filter(x=>x.level===i&&!x.hints).sort((a,b)=>a.elapsed-b.elapsed)[0]
     return '<div class="spread"><b>'+v+'</b><small>无提示最佳　'+(best?stamp(best.elapsed):'—')+'</small></div>'
-   }).join('')+btn('export','导出成绩 JSON')+stats.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次</div>').join(''))
+   }).join('')+btn('export','导出成绩 JSON')+history.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次</div>').join(''))
    action('export',()=>download(stats,name+'-成绩'))
   })
   const eventIsForm=e=>e.ctrlKey||e.metaKey||e.altKey||['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName)
@@ -202,7 +235,7 @@ export function puzzle(spec){
   window.addEventListener('pageshow',e=>{if(e.persisted)syncPuzzle()})
   window.addEventListener('storage',e=>{
    if(e.key==='tempo.'+k+'.active')syncPuzzle()
-   if(e.key==='tempo.'+k+'.scores')stats=get('scores',[])
+   if(e.key==='tempo.'+k+'.scores'){const latest=get('scores',[]);if(Array.isArray(latest))stats=latest}
   })
   if(s)draw()
   else start(spec.defaultLevel??0)

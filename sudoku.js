@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=zc11'
+import {puzzle,shuffle} from './puzzles.js?rev=zc16'
 const digits=[1,2,3,4,5,6,7,8,9],cells=Array.from({length:81},(_,i)=>i)
 const peers=cells.map(i=>cells.filter(j=>i!==j&&(i%9===j%9||(i/9|0)===(j/9|0)||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))))
 function choices(b,i){return digits.filter(n=>!peers[i].some(j=>b[j]===n))}
@@ -64,7 +64,7 @@ function tap(s,i,e,change){
 }
 const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,tap,
  rules:'点数字即可高亮同数，再点空格连续填入。再点同一格擦除自己填写的数字，题目给定数字不会被擦掉。也能先点空格再选数字，或切换到先选格模式。方向键移动，数字键填写，退格清除，方括号键可循环高亮 1 至 9，Esc 取消选择。笔记可记录候选数，圆点可给格子标色。每行、每列、每宫都应含 1 到 9 且不重复。',
- status:s=>'剩余 '+s.b.filter(x=>!x).length+' 格',
+ status:s=>s.result?'九宫格全部完成':'剩余 '+s.b.filter(x=>!x).length+' 格',
  hint(s,e){
   e.mark=e.digit=0;e.erase=false;e.pending=true
   let i=cells.find(i=>s.b[i]&&s.b[i]!==s.answer[i])
