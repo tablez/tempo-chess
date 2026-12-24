@@ -205,11 +205,11 @@ function loadGame(x,action='load'){
  newGame(x.mode,{...x,paused:true,inspect,skip:inspect})
  if(inspect){
   $('autosave').textContent='正在查看存档 · 当前局已保留'
-  review(action==='replay'?0:1,action==='replay')
+  review(action==='replay'?0:1,action==='replay',action==='sheet')
  }
 }
 function library(){
- if(rev)stop()
+ if(rev){stop();rev.book?.flush()}
  modal('本地战绩与棋库')
  $('modal').classList.add('wide')
  const root=$('content')
@@ -241,6 +241,7 @@ function library(){
  if(moves.length)$('downloads').append(button('当前 JSON',()=>exportGame(snapshotGame())),button('当前 PGN',()=>exportGame(snapshotGame(),true)))
  $('upload').onchange=e=>{importFile(e.target.files[0]);e.target.value=''}
  function list(){
+  const progress=[]
   let el=$('records');el.replaceChildren()
   const match=x=>[true,x.mode==='play'&&x.result!=='*',x.result==='*'&&x.mode!=='study',!x.replayed,!x.reviewed,...['胜利','负局','和棋'].map(v=>x.mode==='play'&&outcome(x)===v),x.mode==='study',x.mode==='free'][filter.selectedIndex]
   for(const obj of shelf.filter(match).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))){
@@ -259,10 +260,16 @@ function library(){
    }),button('删除',()=>{
     if(!confirm('从棋库删除这条记录？'))return
     let next=shelf.filter(x=>x!==obj)
-    if(write('games',next)){if(activeId===obj.id)removed=true;shelf=next;library()}
+    if(write('games',next)){
+     if(activeId===obj.id)removed=true
+     import('./review-book.js?rev=zc33').then(m=>m.removeGame('chess',obj.id)).catch(()=>{})
+     shelf=next;library()
+    }
    }))
    item.append(badge,name,desc,bar);el.append(item)
+   progress.push({game:obj,node:item,open:()=>loadGame(obj,'sheet')})
   }
+  if(progress.length)import('./review-book.js?rev=zc33').then(m=>m.decorate('chess',progress)).catch(()=>{})
   if(!el.children.length)el.textContent=shelf.length?'没有匹配的棋局':'还没有存档。走棋后点击「保存」，或导入棋谱。'
  }
  $('search').oninput=list;list()

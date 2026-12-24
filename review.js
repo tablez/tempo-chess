@@ -1,5 +1,6 @@
 'use strict'
-function review(at=1,replay=false){
+function review(at=1,replay=false,fromShelf=false){
+ rev?.book?.flush();$('reviewMeter').replaceChildren()
  $('labNotice').replaceChildren()
  if(!moves.length)return library()
  stop();epoch++;branch=null;selected=null
@@ -11,16 +12,73 @@ function review(at=1,replay=false){
  let g=new Chess(),positions=[g.fen()],terminal=null
  for(let m of moves){g.move(m);positions.push(g.fen())}
  if(g.game_over())terminal={choices:[],cp:g.in_checkmate()?-100000:0,grade:3,source:reason(g)}
- rev={at:0,game:new Chess(),positions,labels:[],scores:[],serial:0}
+ rev={at:0,game:new Chess(),positions,labels:[],scores:[],serial:0,terminal,reading:true,busy:false,paused:false}
  if(terminal)rev.scores[moves.length]=terminal
- seek(at);scan()
+ seek(at);readReport(rev,fromShelf)
+}
+function scanRows(session){
+ const list=[]
+ for(let j=0;j<moves.length;j++){
+  const v=session.labels[j],pre=session.scores[j],post=session.scores[j+1]
+  if(!v||!pre?.choices.length||!post)continue
+  const comparable=v.loss!==null
+  list.push({i:j+1,side:moves[j].color==='w'?0:1,move:moves[j].san,tag:v.text+lossText(v),
+   best:v.cls==='best',comparable,loss:v.loss,focus:comparable&&v.loss>=40&&v.cls!=='best',
+   source:pre.source,path:()=>variation(session.positions[j],pre.choices[0].pv).map(m=>m.san).join(' → ')+'。'+explainVerdict(j,session).better})
+ }
+ return list
+}
+function pauseReport(session){
+ session.paused=true;session.busy=false;session.serial++
+ session.book?.flush();session.book?.refresh()
+}
+async function readReport(session,fromShelf){
+ const active=()=>rev===session
+ const game=snapshotGame()
+ try{
+  const mod=await import('./review-book.js?rev=zc33')
+  if(!active())return
+  session.book=mod.attach({k:'chess',game,active,host:()=>$('reviewMeter'),
+   count:()=>session.scores.filter(Boolean).length,busy:()=>session.busy,
+   retry:()=>session.scores.some(s=>s?.grade===0)&&(Engine.ready||Engine.fast),
+   run:()=>{session.paused=false;scan()},pause:()=>{stop();pauseReport(session)},
+   restore(data){
+    Object.assign(session.scores,data)
+    if(Object.values(data).some(x=>x.grade===2)&&!session.choseDepth)$('quality').selectedIndex=1
+    for(let i=0;i<moves.length;i++){
+     const a=session.scores[i],b=session.scores[i+1]
+     if(a&&b)session.labels[i]=verdict(a,b,moves[i])
+    }
+   },
+   rows:()=>scanRows(session),
+   jump(i,way){
+    seek(i)
+    if(way==='retry')quiz([i-1])
+    if(way==='line')beginLine(i-1,variation(session.positions[i-1],session.scores[i-1].choices[0].pv))
+   }
+  })
+  await session.book.load()
+ }catch(e){
+  console.warn('Review report unavailable',e)
+  if(!active())return
+  session.book=null
+  $('reviewMeter').textContent='本机报告暂不可用，仍可复盘。'
+ }
+ if(!active())return
+ session.reading=false
+ if(session.terminal)session.book?.save(moves.length,session.terminal)
+ if(!branch){graph();describe();historyPanel()}
+ if(fromShelf&&session.book&&session.scores.filter(Boolean).length===session.positions.length){
+  stop();session.book.open()
+ }else scan()
 }
 async function scan(){
- if(!rev||rev.replay)return
+ if(!rev||rev.replay||rev.reading||rev.paused)return
  const session=rev,id=++session.serial
  const full=$('quality').selectedIndex===1
  const valid=()=>rev===session&&id===session.serial
  const todo=Array.from(session.positions.keys()).filter(i=>!session.scores[i]||session.scores[i].grade<(Engine.ready||Engine.fast?(full?2:1):0)||Engine.ready&&session.scores[i].source.startsWith('Stockfish 10 '))
+ session.busy=!!todo.length;session.book?.refresh()
  while(valid()&&todo.length){
   let pick=todo.indexOf(Math.max(0,session.at-1))
   if(pick===-1)pick=todo.indexOf(session.at)
@@ -29,12 +87,13 @@ async function scan(){
   let r=deep?snapshot(deep.choices,'Stockfish · 复核 '+deep.choices[0].depth,3):await Engine.analyse(session.positions[i],full,moves.slice(0,i).map(uci).join(' '),valid)
   if(!valid())return
   session.scores[i]=r
+  session.book?.save(i,r,!todo.length)
   for(let k of [i-1,i])if(k>=0&&session.scores[k]&&session.scores[k+1])session.labels[k]=verdict(session.scores[k],session.scores[k+1],moves[k])
   if(!branch&&[session.at-1,session.at].includes(i))describe()
   if(!todo.length||i%3===0||r.grade!==3){graph();historyPanel()}
   if(!r.grade||i%8===0)await new Promise(ok=>setTimeout(ok,20))
  }
- if(valid()){graph();historyPanel()}
+ if(valid()){session.busy=false;session.book?.flush();graph();historyPanel()}
 }
 function seek(index,keep=false){
  if(!rev)return
@@ -55,8 +114,10 @@ function seek(index,keep=false){
  $('forward').disabled=$('end').disabled=n===moves.length
  $('try').disabled=!n
  $('continue').disabled=rev.game.game_over()
+ rev.book?.refresh()
 }
 function graph(){
+ rev.book?.refresh()
  let n=rev.scores.filter(Boolean).length,N=moves.length+1
  let bad=rev.labels.filter(v=>v?.cls==='bad').length,top=rev.labels.filter(v=>v?.cls==='best').length
  let approx=rev.scores.filter(r=>r?.grade===0).length
@@ -222,9 +283,9 @@ $('lineBack').onclick=()=>{
 $('lineNext').onclick=()=>{stop();stepLine()}
 $('linePlay').onclick=()=>togglePlayback(true)
 $('lineExit').onclick=()=>seek(rev.at)
-$('quality').onchange=()=>scan()
+$('quality').onchange=()=>{if(rev){rev.choseDepth=true;rev.paused=false;scan()}}
 $('leave').onclick=()=>{
- stop();rev=branch=null;previous=null;paused=true
+ rev?.book?.flush();stop();rev=branch=null;previous=null;paused=true
  if(returnGame){const original=returnGame;newGame(original.mode,{...original,skip:true,paused:true})}
  else renderTurn()
 }

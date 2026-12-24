@@ -57,6 +57,8 @@ export function mount(root,k,g){
  const move=(s,m)=>m[0]===-2?{...s,win:-s.t,end:who(s.t)+'认输'}:g.play(s,m)
  const done=s=>s.win!==undefined
  let book=get('book',[]),earned=get('earned',{}),auto=get('auto',false),active,game,states,at,view='',lesson=-1,quiz=false,flip=false
+ const notebooks=['go','five','xiang'].includes(k)
+ let workbook=null,reading=false
  let chain=null,marking=null,numbers=get('numbers',false)
  let precise=get('precise',false),chosen=null,tip=null,allowed=[],showArea=false,roll=0,worker,request=0,botTimer,film,branch=null,analyses={},scanning=false,watchdog,lightMode=false,scanID=0,assisted=false
  const state=()=>branch?branch.state:states[at]
@@ -121,14 +123,16 @@ export function mount(root,k,g){
   if(done(state())||book.some(r=>r.id===active.id))save()
  }
  function cancel(){
+  workbook?.flush()
   clearTimeout(botTimer);clearTimeout(watchdog);scanID++;worker?.terminate();worker=null;request++;scanning=false
   clearInterval(film);film=null
  }
  function reset(){
   chosen=tip=chain=marking=null;branch=null;showArea=false;roll=0
  }
- function open(r,kind='',id=-1,test=false,verified=null,position=null){
+ function open(r,kind='',id=-1,test=false,verified=null,position=null,fromShelf=false){
   cancel();reset();q('modal').close()
+  workbook=null;reading=notebooks&&kind==='review'
   lesson=id;quiz=test;assisted=false;view=kind;analyses={}
   ;[game,states]=verified||check(r,false)
   if(id>=0)game.mode='lesson'
@@ -142,6 +146,7 @@ export function mount(root,k,g){
    if(active?.id===game.id){active=game;put('active',active)}
   }else persist()
   draw()
+  if(reading)loadReport(game,fromShelf)
   if(kind==='replay'&&position===null)toggleFilm()
  }
  function start(n=game.n,mode=game.mode,side=game.side,level=game.level){
@@ -197,6 +202,7 @@ export function mount(root,k,g){
     let rows
     try{rows=g.analyze(pos,0,actual)}catch{
      scanning=false
+     updateScan()
      if(q('analysis'))q('analysis').textContent='此局面暂时无法分析，请切换步数重试。'
      toast('计算失败，可重试或悔棋');return
     }
@@ -441,7 +447,7 @@ export function mount(root,k,g){
   if(c){
    content=panel+'<div class="row wrap">'+(over?btn('exam','独立测验','primary')+(practice[lesson+1]&&!!practice[lesson+1].task===!!c.task?btn('next',c.task?'下一题':'下一课'):'')+btn('continue','自由续下'):tools+btn('demo','看示范'))+'</div><div id="advice"></div></div><div class="row wrap">'+btn('retry','重练')+btn('studyList','目录')+btn('leave','返回对局')+'</div>'
   }else if(view){
-   content=panel+(branch?'<div class="row wrap">'+tools+btn('return','结束试走')+btn('continue','另存并续下')+'</div><div id="advice"></div>':'<input id="range" type="range" aria-label="回放进度" min="0" max="'+game.moves.length+'" value="'+at+'"><div class="row wrap">'+btn('first','|‹')+btn('prev','上一步')+btn('film','播放')+btn('next','下一步')+btn('last','›|')+'<select id="speed">'+options(['0.5×','1×','2×','4×'],get('speed',1))+'</select></div>'+(view==='review'?'<div id="analysis"></div><div class="row wrap">'+(at?btn('try','从这步重下'):'')+btn('scan','整盘分析')+btn('errors','错题训练')+'</div>':'')+'<div class="row wrap">'+(view==='review'?btn('switch','只看回放'):btn('switch','转 AI 复盘','primary'))+btn('rotate','翻转')+btn('leave','返回当前局')+'</div>')+'</div>'
+   content=panel+(branch?'<div class="row wrap">'+tools+btn('return','结束试走')+btn('continue','另存并续下')+'</div><div id="advice"></div>':'<input id="range" type="range" aria-label="回放进度" min="0" max="'+game.moves.length+'" value="'+at+'"><div class="row wrap">'+btn('first','|‹')+btn('prev','上一步')+btn('film','播放')+btn('next','下一步')+btn('last','›|')+'<select id="speed">'+options(['0.5×','1×','2×','4×'],get('speed',1))+'</select></div>'+(view==='review'?'<div id="reviewMeter"></div><div id="analysis"></div><div class="row wrap">'+(at?btn('try','从这步重下'):'')+btn('scan','整盘分析')+btn('errors','错题训练')+'</div>':'')+'<div class="row wrap">'+(view==='review'?btn('switch','只看回放'):btn('switch','转 AI 复盘','primary'))+btn('rotate','翻转')+btn('leave','返回当前局')+'</div>')+'</div>'
   }else{
    const bar='<div class="row wrap tools">'+tools+btn('save','保存')+btn('new','新局')+(g.dice&&game.moves.length&&!finish&&!ai?btn('resign','认输'):'')+'</div>'
    content=(g.dice?'':bar)+panel+
@@ -545,11 +551,72 @@ export function mount(root,k,g){
   q('film').textContent='暂停'
   film=setInterval(()=>jump(at+1,true),[2600,1300,650,325][get('speed',1)])
  }
- function analyzeStep(i,cb){
-  if(analyses[i])return cb(analyses[i])
+ function reportRows(){
+  return Object.keys(analyses).map(Number).sort((a,b)=>a-b).map(i=>{
+   const r=analyses[i],s=states[i-1],m=game.moves[i-1],best=r.rows[0]
+   const same=best&&equal(m,best.m),comparable=!r.light&&Number.isFinite(r.loss)&&!!best
+   const focus=comparable&&r.loss>=g.scale
+   return {i,side:s.t===1?0:1,move:label(s,m),best:same,comparable,focus,loss:r.loss,
+    tag:!best?'认输':r.light?'轻量估算':same?'首选':focus?'建议重练':impact(r.loss),
+    source:best?(r.light?'轻量估算':'本机启发式评分'):'',
+    path:best?()=>line(s,best.pv)+'。'+best.why:null}
+  })
+ }
+ function updateScan(){
+  if(!workbook||!q('scan'))return
+  workbook.refresh()
+  q('scan').textContent=scanning?'暂停分析':Object.keys(analyses).length===game.moves.length?(Object.values(analyses).some(x=>x.light)?'复核轻量估算':'分析小结'):Object.keys(analyses).length?'继续整盘分析':'整盘分析'
+ }
+ function pauseStudy(){
+  if(!scanning){if(film)toggleFilm();return}
+  cancel()
+  updateScan()
+  if(q('analysis'))q('analysis').textContent='已暂停。继续时只计算缺少的步骤。'
+ }
+ async function loadReport(match,fromShelf){
+  const active=()=>match===game&&view==='review'
+  try{
+   const mod=await import('./review-book.js?rev=zc33')
+   if(!active())return
+   workbook=mod.attach({game:match,k,host:()=>q('reviewMeter'),active,count:()=>Object.keys(analyses).length,
+    busy:()=>scanning,run:()=>scan(),pause:pauseStudy,rows:reportRows,
+    retry:()=>Object.values(analyses).some(x=>x.light),
+    restore:data=>{analyses=data},
+    jump(i,way){
+     jump(i)
+     if(way==='line')trial(analyses[i].rows[0].pv)
+     if(way==='retry'){
+      trial()
+      q('advice').textContent='重做第 '+i+' 步，试着找出更好的走法。'
+     }
+    }})
+   await workbook.load()
+  }catch(e){
+   console.warn('Review report unavailable',e)
+   if(!active())return
+   workbook=null
+   if(q('reviewMeter'))q('reviewMeter').textContent='整盘报告暂不可用，仍可分析。'
+  }
+  if(!active())return
+  reading=false
+  if(branch)return
+  reviewPanel()
+  if(fromShelf&&workbook&&Object.keys(analyses).length){
+   if(Object.keys(analyses).length===game.moves.length)workbook.open()
+   else scan()
+  }
+ }
+ function analyzeStep(i,cb,replace=false){
+  if(analyses[i]&&!replace)return cb(analyses[i])
   const m=game.moves[i-1]
-  if(m[0]===-2)return cb(analyses[i]={rows:[],loss:0})
-  ask(states[i-1],1,m,r=>{analyses[i]=r;cb(r)})
+  const receive=r=>{
+   analyses[i]=r
+   workbook?.save(i,r,!scanning||i===game.moves.length)
+   updateScan()
+   cb(r)
+  }
+  if(m[0]===-2)return receive({rows:[],loss:0})
+  ask(states[i-1],1,m,r=>receive(lightMode?{...r,light:true}:r))
  }
  function offerPractice(indices,batch=false){
   if(!['xiang','go','five'].includes(k))return
@@ -576,11 +643,11 @@ export function mount(root,k,g){
  function showReview(){
   if(!at){q('analysis').textContent='向前走一步查看实际走法与推荐。';return}
   q('analysis').textContent='正在分析第 '+at+' 步…'
-  analyzeStep(at,({rows,loss})=>{
+  analyzeStep(at,({rows,loss,light})=>{
    const best=rows[0],s=states[at-1]
    if(!best){q('analysis').textContent='本手认输。';return}
    let msg=equal(best.m,game.moves[at-1])?'与首选一致':loss>=g.scale?'值得重练':'可选变化'
-   q('analysis').innerHTML='<b>'+msg+'　·　推荐 '+esc(label(s,best.m))+'</b><p>'+esc(best.why)+'</p><small>'+impact(loss)+' · 本机启发式评分</small><div class="row wrap">'+rows.map((r,i)=>btn('line'+i,label(s,r.m)+' ↗')).join('')+'</div><p>推演　'+esc(line(s,best.pv))+'</p>'
+   q('analysis').innerHTML='<b>'+msg+'　·　推荐 '+esc(label(s,best.m))+'</b><p>'+esc(best.why)+'</p><small>'+(light?'轻量估算 · 仅供参考':impact(loss)+' · 本机启发式评分')+'</small><div class="row wrap">'+rows.map((r,i)=>btn('line'+i,label(s,r.m)+' ↗')).join('')+'</div><p>推演　'+esc(line(s,best.pv))+'</p>'
    rows.forEach((r,i)=>action('line'+i,()=>trial(r.pv)))
    offerPractice([at])
   })
@@ -596,15 +663,18 @@ export function mount(root,k,g){
   draw()
  }
  function scan(test=false){
-  cancel();scanning=true
+  cancel();scanning=true;updateScan()
+  const recheck=workbook&&Object.keys(analyses).length===game.moves.length&&Object.values(analyses).some(x=>x.light)
+  if(recheck)lightMode=false
   const currentScan=scanID
   let i=0
   function next(){
    if(!scanning||currentScan!==scanID)return
+   while(i<game.moves.length&&analyses[i+1]&&!(recheck&&analyses[i+1].light))i++
    if(++i>game.moves.length){
-    scanning=false
+    scanning=false;workbook?.flush();updateScan()
     const indices=Object.keys(analyses).map(Number).filter(j=>game.moves[j-1][0]!==-2&&(game.mode==='free'||states[j-1].t===game.side)).sort((a,b)=>analyses[b].loss-analyses[a].loss)
-    let misses=indices.filter(j=>analyses[j].loss>=g.scale)
+    let misses=indices.filter(j=>!analyses[j].light&&analyses[j].loss>=g.scale)
     if(test){
      if(!misses.length){toast('未发现明显失误');showReview();return}
      at=misses.find(j=>j>at)||misses[0];trial();q('advice').textContent='重做第 '+at+' 步，找一个更好的走法。';return
@@ -618,7 +688,7 @@ export function mount(root,k,g){
     return
    }
    q('analysis').textContent='整盘分析　'+i+' / '+game.moves.length+'　·　切换步数可中止'
-   analyzeStep(i,()=>setTimeout(next,0))
+   analyzeStep(i,()=>setTimeout(next,0),recheck)
   }
   next()
  }
@@ -630,12 +700,17 @@ export function mount(root,k,g){
   q('range').oninput=e=>{q('range').setAttribute('aria-valuetext','第 '+e.target.value+' 步');q('left').querySelector('.kicker').textContent='第 '+e.target.value+' 步 / '+game.moves.length}
   q('range').onchange=e=>jump(+e.target.value)
   if(view==='review'){
-   action('try',()=>trial());action('scan',()=>scan());action('errors',()=>scan(true));showReview()
+   for(const id of ['try','scan','errors'])if(q(id))q(id).disabled=reading
+   workbook?.refresh()
+   if(reading){q('analysis').textContent='正在读取本机分析…';return}
+   action('try',()=>trial());action('scan',()=>scanning?pauseStudy():scan());action('errors',()=>scan(true))
+   updateScan();showReview()
   }
  }
 
  function library(){
   if(film)toggleFilm()
+  workbook?.flush()
   if(active?.moves.length)save(active)
   const finished=book.filter(r=>!r.provisional&&r.win!==undefined&&r.mode==='play'),totals=['胜利','负局','和棋'].map(t=>finished.filter(r=>result(r)===t).length)
   modal(name+' · 本地战绩','<div class="scores">'+['人机完局','胜','负','和','胜率'].map((t,i)=>'<div><b>'+[finished.length,...totals,finished.length?Math.round(totals[0]*100/finished.length)+'%':'—'][i]+'</b>'+t+'</div>').join('')+'</div><small>仅保存在此浏览器。蓝色未看，灰色已看。可反复查看。</small><div class="row wrap">'+btn('backup','全部 JSON')+btn('import','导入 JSON')+'<input id="upload" hidden type="file" accept=".json"><select id="filter">'+options(['全部记录','未回放','未复盘','胜利','负局','和棋','未终局',...(g.adjudicate?['待确认数子']:[])],0)+'</select></div><input aria-label="搜索战绩" id="findGame" placeholder="搜索棋局名称、日期或笔记"><div id="records"></div>')
@@ -683,7 +758,9 @@ export function mount(root,k,g){
     if(query&&![r.title,new Date(r.date).toLocaleString('zh-CN'),...Object.values(r.notes||{})].join(' ').toLowerCase().includes(query))return ''
     return '<section class="record"><div class="spread"><b>'+(r.title?esc(r.title)+' · ':'')+result(r)+' · '+(r.mode==='play'?'执'+who(r.side)+' / '+levels[r.level]:'同屏双人')+'</b><small>'+r.moves.length+' 步</small></div><small>'+new Date(r.date).toLocaleString('zh-CN')+(g.sizes?'　'+r.n+' × '+r.n:'')+'</small><div class="row wrap">'+visit('rp'+i,'回放',r.replayed)+visit('rv'+i,'复盘',r.reviewed)+btn('load'+i,'载入')+btn('json'+i,'JSON')+btn('rename'+i,'改名')+btn('del'+i,'删除')+'</div></section>'
    }).join('')||'<p>暂无匹配记录。</p>'
+   const progress=[]
    book.forEach((r,i)=>{
+    if(notebooks&&q('rv'+i))progress.push({game:r,node:q('rv'+i).closest('section'),open:()=>open(r,'review',-1,false,null,null,true)})
     action('rp'+i,()=>open(r,'replay'));action('rv'+i,()=>open(r,'review'));action('load'+i,()=>loadRecord(r));action('json'+i,()=>download(r,name+'-'+r.date))
     action('rename'+i,()=>{
      const title=prompt('棋局名称',r.title||'')?.trim().slice(0,64)
@@ -700,11 +777,13 @@ export function mount(root,k,g){
      const updated=book.filter(x=>x.id!==r.id)
      if(!put('book',updated)){q('dialogTitle').textContent='删除失败';return}
      book=updated
+     if(notebooks)import('./review-book.js?rev=zc33').then(m=>m.removeGame(k,r.id)).catch(()=>{})
      if(active?.id===r.id){active=make(preferred());put('active',active)}
      if(game.id===r.id)restore()
      library()
     })
    })
+   if(progress.length)import('./review-book.js?rev=zc33').then(m=>m.decorate(k,progress)).catch(()=>{})
   }
   q('findGame').oninput=list;q('filter').onchange=list;list()
  }

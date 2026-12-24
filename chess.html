@@ -73,6 +73,7 @@ window.addEventListener('error',chessAssetError,true)
 <section id="review" class="panel" hidden>
 <div class="split"><b id="viewerTitle">整盘复盘</b><select id="quality" aria-label="复盘深度"><option>快速</option><option>精细</option></select><button id="leave">返回对局</button></div>
 <div id="film" hidden><p id="filmTitle"></p><h2 id="filmMove"></h2><input type="range" min="0" id="filmRange" aria-label="回放进度"><div class="split"><small id="filmCount"></small><button id="toAnalysis">切换到 AI 复盘</button></div></div>
+<div id="reviewMeter" class="reviewExtras"></div>
 <div id="summary" aria-live="polite"></div>
 <div id="plot"></div>
 <div id="legend" class="split"><span>上方白优 · 下方黑优</span><label>回放速度 <select id="pace"><option value="2400">慢速</option><option value="1350" selected>标准</option><option value="760">快速</option></select></label></div>
@@ -80,7 +81,7 @@ window.addEventListener('error',chessAssetError,true)
 <button id="start" title="开头">|‹</button><button id="prev" title="上一步（←）">‹</button><button id="run">播放</button><button id="forward" title="下一步（→）">›</button><button id="end" title="结尾">›|</button>
 </div>
 <div class="split"><button id="mistake">定位失误</button><button id="try">从这步重下</button><button id="continue">从这里实战</button></div>
-<div class="split reviewExtras"><button id="report">对局报告</button><button id="quiz">错题训练</button><button id="notes">复盘 JSON</button></div>
+<div class="split reviewExtras"><button id="report">双方统计</button><button id="quiz">错题训练</button><button id="notes">复盘 JSON</button></div>
 <div class="split reviewExtras"><button id="saveTurn" disabled>收录这一步</button><button id="saveSwings" disabled>收录转折</button><button id="visitLab">实战训练 ↗</button></div>
 <small class="reviewExtras" id="labNotice" role="status"></small>
 </section>
@@ -120,5 +121,5 @@ window.addEventListener('error',chessAssetError,true)
 <script src="course.js?rev=zc12"></script>
 <script src="interaction.js?rev=history1"></script>
 <script src="coach.js?rev=history1"></script>
-<script src="critical.js?rev=history1"></script><script src="drills.js?rev=history1"></script><script src="review.js?rev=zc11"></script><script src="library.js?rev=zc11"></script><script src="report.js?rev=zc11"></script><script src="progress.js?rev=history1"></script><script src="lobby.js?rev=zc21"></script><script src="main.js?rev=zc21"></script>
+<script src="critical.js?rev=history1"></script><script src="drills.js?rev=history1"></script><script src="review.js?rev=zc33"></script><script src="library.js?rev=zc33"></script><script src="report.js?rev=zc11"></script><script src="progress.js?rev=history1"></script><script src="lobby.js?rev=zc21"></script><script src="main.js?rev=zc21"></script>
 <script async fetchpriority="low" src="replies.js?rev=history1"></script></body></html>
