@@ -1,4 +1,4 @@
-import {puzzle} from './puzzles.js?rev=zc24'
+import {puzzle} from './puzzles.js?rev=zc29'
 function dist(n,i,j){return Math.abs(i%n-j%n)+Math.abs((i/n|0)-(j/n|0))}
 function neighbors(n,i){return [i-1,i+1,i-n,i+n].filter(j=>j>=0&&j<n*n&&dist(n,i,j)===1)}
 function cost(b,n){return b.reduce((sum,x,i)=>sum+(x?dist(n,i,x-1):0),0)}
@@ -138,24 +138,6 @@ const hues=[157,211,33,275,346,186,70,238,9,119,315,195,48,255,140]
 const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+3)+'　·　'+((i+3)**2-1)+' 块'),make,cost,tap,train,afterDraw:animateShift,undo:true,
  rules:'点击数字或向空格方向拖动，同行、同列的数字会一起移动一格。例：1 2 3 □，向右推 1 就变为 □ 1 2 3。按从左到右、从上到下的顺序排列，最后一格留空。方向键单步，Shift 加方向键推到行或列的边缘。每块移动一格计一步，撤销按次还原。先拼顶行和左列，逐圈缩小范围。',
  status:s=>s.result?'数字全部归位':'距离目标至少 '+cost(s.b,s.n)+' 步',
- hint(s,e){
-  e.goal=false
-  let n=s.n,seen=new Set(),best=Infinity,limit=n>9?6:n>6?7:9
-  function search(b,a,depth,first){
-   const hash=b.join(',')
-   if(seen.has(hash))return
-   seen.add(hash)
-   let v=cost(b,n)+depth*.32
-   if(depth&&v<best){best=v;e.mark=first}
-   if(depth>=limit||!v)return
-   for(let i of neighbors(n,a)){
-    swap(b,i,a);search(b,i,depth+1,first??i);swap(b,i,a)
-   }
-   seen.delete(hash)
-  }
-  search(s.b,s.b.indexOf(0),0)
-  return '尝试移动 '+s.b[e.mark]+'。提示使用局部搜索，不保证最短解。'
- },
  view(s,e){
   const {n}=s,byColumn=e.col,nums=e.goal?s.b.map((_,i)=>(i+1)%(n*n)):s.b
   function tile(i){

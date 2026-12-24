@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "5517e1447d38",
+ "version": "074de452067a",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -214,8 +214,16 @@
    "1a2b47f33b3566e0c3daf6bf50a564231c6dc035e4d774ec537580679b605a0a",
    10828
   ],
+  "hint-panel.css": [
+   "52b5960339c617d8dc93218c4d67447ff2ab736f55be4bbb57e8a2cc605b2503",
+   4167
+  ],
+  "hint-panel.js": [
+   "c7f2acbd64501928fcce577bf8701592bedd7404b655e792e97d9f0759e2c0d8",
+   9365
+  ],
   "index.html": [
-   "c357ec2bfbc9281e300d0b83578c167e12edffe6af66ccec834a9fa20668d9ae",
+   "909753d250e4963edaa1c019e20ee9eae2a267a32bfaf349c219ce2f7efec25d",
    627
   ],
   "interaction.js": [
@@ -291,8 +299,12 @@
    1896
   ],
   "lobby.js": [
-   "1ab6914ef446ecd113b2f0893a225eb08e42ef30eff4af9f499f270417c4a200",
+   "25fa1fb17e955dca718ac4737e280fb24d4b4aab8ac8f9f923680bd03c2d410c",
    6702
+  ],
+  "logic-hints.js": [
+   "0ab1259a30e3cb662130ab73ee88f4e5e519d762b4d639af5a6bce0b6d3b8f3a",
+   9311
   ],
   "look.js": [
    "6120e5ddd1495e9a01a0adeea57c08b02b7598328d06af4bb500d36813438f0b",
@@ -307,8 +319,8 @@
    754
   ],
   "mines.js": [
-   "7c152bbb38375a57fb57c137d53578aa00bbd800470da0dab8d80a35cc700269",
-   3195
+   "51a90b09d4161310f50f5e75fbf7ed4db32cf4cf708de5d1488923da4db6fca0",
+   2434
   ],
   "offline.js": [
    "92b3578a2986b004043e2c01227114dc6ab488fdd32fc1f7969cd3f632778b32",
@@ -403,8 +415,8 @@
    6682
   ],
   "puzzles.js": [
-   "46b597ce2b45e4939f4425fde91dac63cefe57703134efd9f20a002912f8fdc2",
-   13978
+   "ea4fb0840e6e4a99fd8175922e91b3ced1fd309e3ac857d3ad2e229bf14bbc49",
+   14110
   ],
   "rated-lines.js": [
    "0c3bc8bbcf33e5f8c0e21720be813be9b1d2d7e5e9ce33e09d2b3790dba450da",
@@ -470,9 +482,17 @@
    "5e0420acf9b365f5a2a1cb0ebc0025848aa4a8bcfac78d2771a03265d4fd4aed",
    21350
   ],
+  "slide-preview.js": [
+   "c3cd8208dda53f7931e0f7f0cd9d9eaabb50e8027da7fe26e494728b59e710f1",
+   3048
+  ],
+  "slide-solver.js": [
+   "9b4b8272110915450b24e8fe6a8080f798827660bef3fa20efd932d7652a39f9",
+   2795
+  ],
   "slide.js": [
-   "6cc0984d7843bdd3b356258633aa859c466c79ed129d3f4dfd344973bc414fd6",
-   8927
+   "13dc40754348db18536db999035b802bdd42b977a60f7f5bf39ebec6d21d957c",
+   8384
   ],
   "star.js": [
    "879e5c320dc2afbfa6999705d7a230cf9f179d9b5a4ab30da6941fcebb001258",
@@ -511,8 +531,8 @@
    15275
   ],
   "sudoku.js": [
-   "13dda16a3969a525143abe651d2adf545bc42251b73507371b7a5de7075c3f38",
-   7715
+   "082ceb4ef48dc0242bc2e6d4cda8ab3682ffb7335f5fe06d8678aa1d88673814",
+   7202
   ],
   "tactic-model.js": [
    "aab87451a21c23e76c2e5f4a33dc5fa0d1c72e1e3954806aaf24153c47cf2845",

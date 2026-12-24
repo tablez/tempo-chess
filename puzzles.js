@@ -1,6 +1,7 @@
 import {beginTurn,addTurn,storeFilm,movieLinks} from './puzzle-tape.js?rev=zc24'
 import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc11'
 import {panel,report,trace,celebrate,freeze} from './finish.js?rev=zc24'
+import {tutor} from './hint-panel.js?rev=zc29'
 export function shuffle(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
@@ -8,11 +9,12 @@ export function shuffle(a){
 export function puzzle(spec){
  return ctx=>{
   const {q,btn,get,put,action,modal,toast,name,k,options,download,esc}=ctx
-  let stats=get('scores',[]),s=get('active',null),paused=false,hint='',extra={}
+  let stats=get('scores',[]),s=get('active',null),paused=false,extra={}
   const raw=()=>{try{return localStorage.getItem(activeKey(k))}catch{return null}}
   let snapshot=raw(),unsaved=false,scoreSaved=true,showTimer,stopTrace
   const skin=document.createElement('link')
   skin.rel='stylesheet';skin.href='finish.css?rev=zc24';document.head.append(skin)
+  const coach=tutor(k,{draw,save,spec,modal,live:state=>state===s&&!paused&&!s.result&&snapshot===raw()})
   function cancelReport(){clearTimeout(showTimer)}
   function review(){
    cancelReport()
@@ -83,7 +85,7 @@ export function puzzle(spec){
     s.elapsed=Math.max(s.elapsed,latest.elapsed);q('time').textContent=stamp(s.elapsed);return
    }
    if(q('results')&&q('modal').open)q('modal').close()
-   s=latest;scoreSaved=true;paused=!!s.paused;desired=s.level;extra=preferences();hint='';draw()
+   coach.reset();s=latest;scoreSaved=true;paused=!!s.paused;desired=s.level;extra=preferences();draw()
   }
   function start(level){
    const next={...spec.make(level),level,elapsed:0,moves:0,hints:0,updated:Date.now()}
@@ -94,8 +96,8 @@ export function puzzle(spec){
     snapshot=JSON.stringify(next)
    }
    desired=level;scoreSaved=true
-   s=next
-   extra=preferences();paused=false;hint='';save();draw()
+   coach.reset();s=next
+   extra=preferences();paused=false;save();draw()
    if(retained)toast('上一局已保留，随时可在进度中心继续。')
   }
   function change(fn,record=true,cell){
@@ -106,7 +108,8 @@ export function puzzle(spec){
    let result=fn()
    if(result===false)return
    if(record){
-    s.started=true;s.moves+=Number.isInteger(result)&&result>0?result:1;hint=''
+    coach.moved(s,extra)
+    s.started=true;s.moves+=Number.isInteger(result)&&result>0?result:1
     if(prev)remember(s,prev)
     addTurn(k,s,tape,cell)
    }
@@ -145,7 +148,7 @@ export function puzzle(spec){
    const title=paused?'已暂停':k==='slide'?(s.n*s.n-1)+' Puzzle':k==='sudoku'?'数字键盘':'扫雷'
    const setup='<div class="puzzleSetup"><select aria-label="'+(k==='slide'?'棋盘尺寸':'难度')+'" id="level">'+options(spec.levels,desired)+'</select>'+btn('new',s.level===desired?'新局':'开始','primary')+(!s.result?btn('pause',paused?'继续':'暂停'):'')+'</div>'
    const actions=(spec.undo?btn('undo','撤销')+btn('redo','重做'):'')+btn('hint','提示')
-   const hintText='<p class="puzzleHint" aria-live="polite">'+(hint||data.tip||'')+'</p>'
+   const hintText='<p class="puzzleHint" aria-live="polite">'+(data.tip||'')+'</p>'
    let controls=''
    if(!s.result&&!paused){
     if(k==='sudoku')controls='<div class="pad">'+data.keypad+'<div class="sudokuActions">'+data.tools+actions+'</div>'+hintText+data.detail+'</div>'
@@ -176,15 +179,15 @@ export function puzzle(spec){
    if(q('undo'))q('undo').disabled=!s.past?.length
    if(q('redo'))q('redo').disabled=!s.future?.length
    action('new',()=>start(+q('level').value))
-   action('pause',()=>{paused=!paused;s.updated=Date.now();save();draw()})
+   action('pause',()=>{coach.reset();paused=!paused;s.updated=Date.now();save();draw()})
    for(const id of ['undo','redo'])action(id,()=>{
     if(snapshot!==raw()){syncPuzzle();return}
     const tape=beginTurn(k,s)
     if(!rewind(s,id==='redo'))return toast('这一步无法恢复，当前进度已保留。')
-    addTurn(k,s,tape,null,id==='undo')
-    s.updated=Date.now();extra=preferences();hint='';save();draw()
+    coach.reset();addTurn(k,s,tape,null,id==='undo')
+    s.updated=Date.now();extra=preferences();save();draw()
    })
-   action('hint',()=>{s.updated=Date.now();s.hints++;hint=spec.hint(s,extra);save();draw()})
+   coach.paint(s,extra,board,paused)
    if(!paused&&!s.result){
     let origin=null
     if(k==='mines'){
