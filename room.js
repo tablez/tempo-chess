@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc2'
+import {paint,square} from './grid.js?rev=zc3'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -85,6 +85,25 @@ export function mount(root,k,g){
   clean.win=stack.at(-1).win
   return [clean,stack]
  }
+ function syncBook(){
+  const fresh=get('book',[])
+  if(!Array.isArray(fresh))return
+  for(const r of new Set([active,game])){
+   if(!r||r.mode==='lesson')continue
+   const remote=fresh.find(x=>x.id===r.id)
+   if(!remote)continue
+   if(remote.n!==r.n||JSON.stringify(remote.moves)!==JSON.stringify(r.moves)){
+    const prior=book.find(x=>x.id===r.id)
+    if(!prior||JSON.stringify(prior.moves)!==JSON.stringify(remote.moves))r.id=crypto.randomUUID()
+   }else{
+    r.replayed||=remote.replayed;r.reviewed||=remote.reviewed
+    r.title=remote.title||'';r.notes={...remote.notes,...r.notes}
+   }
+  }
+  book=fresh
+ }
+ window.addEventListener('storage',e=>{if(e.key==='tempo.'+k+'.book')syncBook()})
+ window.addEventListener('pageshow',e=>{if(e.persisted)syncBook()})
  function save(r=game){
   if(!r.moves.length||r.mode==='lesson')return
   const next=[structuredClone(r),...book.filter(x=>x.id!==r.id)].sort((a,b)=>b.date-a.date)
@@ -134,7 +153,7 @@ export function mount(root,k,g){
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=zc2');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=zc3');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -175,7 +194,7 @@ export function mount(root,k,g){
   }
   if(lightMode)return fallback()
   try{
-   if(!worker)worker=new Worker('./think.js?rev=zc2')
+   if(!worker)worker=new Worker('./think.js?rev=zc3')
    worker.onmessage=e=>{
     if(token!==request||e.data.token!==token)return
     clearTimeout(watchdog)

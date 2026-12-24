@@ -2,6 +2,21 @@
 let shelf=read('games',[])
 let notes={},gameTitle='',returnGame=null,activeId='',recordDate='',visits={},removed=false
 function recordID(){return crypto.randomUUID()}
+function syncShelf(){
+ const fresh=read('games',[])
+ if(!Array.isArray(fresh))return
+ const other=fresh.find(x=>x.id===activeId),prior=shelf.find(x=>x.id===activeId)
+ if(other&&moves.length){
+  if(matches(other,snapshotGame())){
+   visits.replayed||=other.replayed;visits.reviewed||=other.reviewed;notes={...other.notes,...notes}
+  }else if(!prior||!matches(prior,other))activeId=recordID()
+ }
+ shelf=fresh
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('storage',e=>{if(e.key==='tempo.games')syncShelf()})
+ window.addEventListener('pageshow',e=>{if(e.persisted)syncShelf()})
+}
 function matches(a,b){return a.mode===b.mode&&a.color===b.color&&a.moves.join(' ')===b.moves.join(' ')}
 if(shelf.some(x=>!x.id)){
  for(const x of shelf)if(!x.id)x.id=recordID()
@@ -146,16 +161,37 @@ async function importFile(file){
   if(!data.length||data.length>200||data.reduce((n,x)=>n+(x?.moves?.length||0),0)>6000)throw Error('单次请导入 1 至 200 盘，合计不超过 6000 步')
   let valid=[]
   for(let x of data){valid.push(validate(x));if(valid.length%5===0)await new Promise(ok=>setTimeout(ok,0))}
-  let merged=[],seen=new Map()
-  for(const obj of valid.concat(shelf)){
-   const same=obj.id||shelf.find(x=>matches(x,obj))?.id
-   const key=same||JSON.stringify([obj.moves,obj.mode,obj.color])
-   if(!obj.id)obj.id=same||recordID()
-   if(!seen.has(key)){seen.set(key,obj);merged.push(obj)}
-   else{const entry=seen.get(key);if(!matches(obj,entry)){merged.push({...obj,id:recordID()});continue}entry.replayed||=obj.replayed;entry.reviewed||=obj.reviewed;entry.notes={...obj.notes,...entry.notes}}
+  // Keep local identities stable. Earlier snapshots in a backup must never
+  // replace the active game or claim its ID if it hasn't been archived yet.
+  const current=returnGame||snapshotGame(),records=new Map(shelf.map(x=>[x.id,x]))
+  for(const obj of valid){
+   const prior=obj.id?records.get(obj.id):[...records.values()].find(x=>matches(x,obj))
+   let entry=prior
+   if(prior&&!matches(prior,obj)||!prior&&obj.id===current.id&&!matches(current,obj)){
+    entry=[...records.values()].find(x=>x.date===obj.date&&matches(x,obj))
+    if(!entry)obj.id=recordID()
+   }
+   if(entry){
+    records.set(entry.id,{...entry,replayed:!!(obj.replayed||entry.replayed),reviewed:!!(obj.reviewed||entry.reviewed),notes:{...obj.notes,...entry.notes}})
+   }else{
+    obj.id||=recordID();records.set(obj.id,obj)
+   }
   }
+  const merged=[...records.values()]
   if(!write('games',merged))throw Error('本地存储空间不足')
-  shelf=merged;library();$('importMsg').textContent='已校验 '+valid.length+' 盘，相同记录已合并。'
+  shelf=merged
+  const here=records.get(activeId)
+  if(here&&matches(here,snapshotGame())){
+   notes={...here.notes,...notes};visits.replayed||=!!here.replayed;visits.reviewed||=!!here.reviewed
+   if(!returnGame)autosave()
+   sync();historyPanel()
+  }
+  const back=returnGame&&records.get(returnGame.id)
+  if(back&&matches(back,returnGame)){
+   returnGame.replayed||=!!back.replayed;returnGame.reviewed||=!!back.reviewed
+   returnGame.notes={...back.notes,...returnGame.notes};write('current',returnGame)
+  }
+  library();$('importMsg').textContent='已校验 '+valid.length+' 盘，相同记录已合并。'
  }catch(e){msg.textContent='导入失败，原棋局未改变。'+(e instanceof SyntaxError?'请检查 JSON 格式。':e.message)}
 }
 function loadGame(x,action='load'){

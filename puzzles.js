@@ -12,7 +12,24 @@ export function puzzle(spec){
   if(!Array.isArray(stats))stats=[]
   q('modes').innerHTML=btn('rules','玩法说明')
   action('rules',()=>modal(name+' · 玩法','<p>'+spec.rules+'</p>'))
-  function save(){s.paused=paused;if(!put('active',s))toast('浏览器无法写入进度')}
+  let snapshot=JSON.stringify(s)
+  function save(passive=false){
+   if(passive&&snapshot!==JSON.stringify(get('active',null)))return
+   s.paused=paused
+   if(put('active',s))snapshot=JSON.stringify(s)
+   else toast('浏览器无法写入进度')
+  }
+  function syncPuzzle(){
+   const latest=get('active',null)
+   if(!latest||!Array.isArray(latest.b)&&k!=='mines'||!spec.levels[latest.level])return
+   const text=JSON.stringify(latest)
+   if(text===snapshot)return
+   snapshot=text
+   if(JSON.stringify({...s,elapsed:0})===JSON.stringify({...latest,elapsed:0})){
+    s.elapsed=Math.max(s.elapsed,latest.elapsed);q('time').textContent=stamp(s.elapsed);return
+   }
+   s=latest;paused=!!s.paused;desired=s.level;extra={};undo=[];hint='';draw()
+  }
   function start(level){
    desired=level
    s={...spec.make(level),level,elapsed:0,moves:0,hints:0}
@@ -28,6 +45,8 @@ export function puzzle(spec){
     s.started=true;s.moves++;hint=''
    }
    if(s.result){
+    const recent=get('scores',stats)
+    if(Array.isArray(recent))stats=recent
     stats.unshift({date:Date.now(),level:s.level,elapsed:s.elapsed,moves:s.moves,result:s.result,hints:s.hints})
     stats=stats.slice(0,500);if(!put('scores',stats))toast('成绩保存失败，请检查本机空间')
    }
@@ -88,10 +107,15 @@ export function puzzle(spec){
   })
   setInterval(()=>{
    if((s.started||s.moves)&&!s.result&&!paused&&!document.hidden&&!q('modal').open){
-    s.elapsed++;q('time').textContent=stamp(s.elapsed);if(!(s.elapsed%5))save()
+    s.elapsed++;q('time').textContent=stamp(s.elapsed);if(!(s.elapsed%5))save(true)
    }
   },1000)
-  window.addEventListener('pagehide',save)
+  window.addEventListener('pagehide',()=>save(true))
+  window.addEventListener('pageshow',e=>{if(e.persisted)syncPuzzle()})
+  window.addEventListener('storage',e=>{
+   if(e.key==='tempo.'+k+'.active')syncPuzzle()
+   if(e.key==='tempo.'+k+'.scores')stats=get('scores',[])
+  })
   if(s){try{draw()}catch{start(spec.defaultLevel??0);toast('存档无法读取，已创建新题')}}else start(spec.defaultLevel??0)
  }
 }
