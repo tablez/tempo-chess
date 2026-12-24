@@ -34,7 +34,7 @@ function startChess(){
  if(entry?.action==='library')return library()
  if(['replay','review'].includes(entry?.action)){
   const x=entry.id==='active'?opts:shelf.find(r=>r.id===entry.id)
-  try{loadGame(validate(x),entry.action)}catch{toast('这份棋谱无法打开，当前局已保留。')}
+  try{loadGame(validate(x),entry.action,entry.turn)}catch{toast('这份棋谱无法打开，当前局已保留。')}
   return
  }
  if(opts)toast('已恢复上次对局')

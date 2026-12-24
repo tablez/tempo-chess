@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "79528b713ed8",
+ "version": "57171c57ed45",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -79,7 +79,7 @@
    3549
   ],
   "chess.html": [
-   "e7e4b0ff70bea629e29276ddb68261be95ea364a2d7e36784455f2203ca0a772",
+   "843a4aee56f960b19ebc3ee10fce51225e90566471d90abf9877a045a3bd50d1",
    8063
   ],
   "chess.js": [
@@ -186,6 +186,22 @@
    "70a975618cb3e4dcd5eb15bb009776ba4d4204712a5dc992b32b59712087f161",
    4308
   ],
+  "focus-model.js": [
+   "0f7d34db61b28a9edac88fb8c2db5dc09bf459487e0ed73a88f8829fafa968b1",
+   5696
+  ],
+  "focus.css": [
+   "4323ab9c3ec1be5478080a881c93b1cae19ac7205ce193c58468f84093a496d3",
+   5116
+  ],
+  "focus.html": [
+   "efffd6d980437f7c914bd9842384e266ae11d452a585fe5d46a3dcb16bc90bdc",
+   2453
+  ],
+  "focus.js": [
+   "00639b34afd017a02f49a420976c21463ce813c5969d26bc3af8171c512d0bf0",
+   10979
+  ],
   "go.js": [
    "096394450842c4a6103ed0648b2518e9983307dfc68d998a15ec11938f621e08",
    8480
@@ -223,7 +239,7 @@
    9365
   ],
   "index.html": [
-   "4369246027d5e62640e5a33b4da1f87b3f6b7a278f3b2bc9e4363068fdf55c46",
+   "bbf3c8317ecfe10fd0a45a34e6b9bdf4f8ef150d21c2345f57cc8c9e50801c90",
    627
   ],
   "interaction.js": [
@@ -243,16 +259,16 @@
    5352
   ],
   "lab.css": [
-   "bd86373c6dd4642a9006471957e99e3baff78bfddb2bef2bb1fd663cb4c3faa8",
-   11421
+   "21dc685a3c51c9c50e6a9f417fe879893a414faa82abddf134faaec094a73c0c",
+   13439
   ],
   "lab.html": [
-   "9aa70d696d5c9ec2dd367cae89b4e24a0104cd10230a6ee4acab2b23a83f9379",
-   3033
+   "1422cbf13c654e174ae633e2906db689799a1daa076ae7d0d3eaefa2bf364604",
+   3101
   ],
   "lab.js": [
-   "3e4c93f15f299086b145e34d22cd6c9d526bb45cae19719d8e00251f796d1a96",
-   22648
+   "b7b51b50e38bb7ec397d494f9438186e12db0a316632ca9da83ac415f0affba3",
+   24888
   ],
   "learning-check.js": [
    "171e2990187d7df00529452e38ccfe2cefdb91e9222faff3f1ed25bdbd16550e",
@@ -271,8 +287,8 @@
    9317
   ],
   "library.js": [
-   "3b2207cb710cd24cdb88ffa20cae6b2c2b1ca0a18de1747ac2438244a2a21b40",
-   14078
+   "d228e36b66b3899a1645acc0888f7d68f4b831ad3d260e85a088ec3fad10aa21",
+   14094
   ],
   "lines-data.js": [
    "9bbc429af18db9f20affdf335317eb8bb97e6747a2623cd26de192b6b86fe303",
@@ -307,8 +323,8 @@
    1896
   ],
   "lobby.js": [
-   "114eb49da71c7498857fd8ea8841dc14716898cf6cdbb9752bf37ef096503429",
-   6702
+   "d30ff0bef57e5e7cdd38f19b956e307dca3610dc5e0c91076ab0da44a80a9d9e",
+   6782
   ],
   "logic-hints.js": [
    "0ab1259a30e3cb662130ab73ee88f4e5e519d762b4d639af5a6bce0b6d3b8f3a",
@@ -319,8 +335,8 @@
    8604
   ],
   "main.js": [
-   "31db69a95d39598152c5387fa5ab103d5400fc51b275e2563c8c591a72118b2d",
-   3753
+   "123438014c6dfcc60c9c645e1ea4d7e9fd5ad79055abb7689f2dca19c6057f3f",
+   3764
   ],
   "mine-turn.js": [
    "04d254aa3ae4eb9537f38f96f2905203be91e6b35d2d61c1fd5e8c43e1cc4df8",
@@ -391,12 +407,12 @@
    12751
   ],
   "profile.html": [
-   "7c7d93bd2d6ba2911629a21cf293cf71f423fa09ba629d1e7a489ec624150458",
+   "9a3607cbb9afce32d73f0e26aad3c200b2511c42b1f0091a358799157627cb67",
    2129
   ],
   "profile.js": [
-   "426f50b3d80d5b4e868774b095ace19ad6632cc29671aec38b03433736e7de9a",
-   12615
+   "1337f65e8f63cd27de7fb150db009c4feff5ae6fd935fb4159163328b8a46968",
+   12741
   ],
   "progress-center.js": [
    "edeb10e6b49ad940cbdda43b4fdbda118a5faf3c357560a1ad45b63878b80184",
@@ -471,23 +487,23 @@
    5937
   ],
   "review-book.js": [
-   "4bc26bfd9f3b7db555746574cea394123a932366084e555ef3d89b8204db4bb5",
-   10048
+   "8bf95c703a320be2882a89efd816f6e8f4efa51b2ee28220d7e8858e14f3211a",
+   10272
   ],
   "review-cache.js": [
-   "5f1eb1523a96f9db103c876718700c6b54b498191912df2fb3b1e9cd9f5c2357",
-   5035
+   "c533148b36f26484554bd9301d687b80aed0dfbb33fa7367588b5bc8298481c4",
+   5321
   ],
   "review-check.js": [
-   "5deab788d7847f4006697ca38dbb310bee20140ba7803e64acc9d256cc2c6dac",
-   2656
+   "0d23a80b9b322bda7e23fd34291ab13ecd0ec9a6fd12dd60cf0df84b012a0aa5",
+   2864
   ],
   "review-set.js": [
    "c8764b4fe31e2ebc93aaaba12cf575765acb54407281366a25fd28cc7eb78427",
    5878
   ],
   "review.js": [
-   "228a39242739e5b44a73bfe398c95e25c84a38265901cd214a2e9eaae7f1a742",
+   "ec4f226b841dcca2a96d9c27c97e116659312dc5e44d2f023b8a784262a6112b",
    13593
   ],
   "room.css": [
@@ -495,8 +511,8 @@
    29481
   ],
   "room.js": [
-   "77a937e8f5d6d51e3fe21155e41f8b71665f8277fecb1c01d4c20f57c998bd2b",
-   49135
+   "20b3e7e811ef74e5859b25a48dbeafbca3320fe29cefefab22b2c7a8e15e0b5e",
+   49152
   ],
   "skill-ai.js": [
    "0fb8789c620ad2c57adebc587ba2a9cc0c0cdeb65ed17bd866b70b218ae16f4b",

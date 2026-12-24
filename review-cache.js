@@ -27,15 +27,21 @@ const timed=(p,ms=2400)=>new Promise((ok,fail)=>{
 const result=req=>new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
 const total=(k,g)=>g.moves.length+(k==='chess'?1:0)
 const signature=(k,g)=>JSON.stringify([1,k,g.id,g.n||8,g.mode,g.side||g.color,g.moves,g.dead||[],!!g.provisional])
-function inspect(game,k,rows){
+function inspect(game,k,rows,training=false){
  return new Promise((ok,no)=>{
-  const w=new Worker('./review-check.js?rev=zc33')
+  const w=new Worker('./review-check.js?rev=zc34')
   const timer=setTimeout(()=>{w.terminate();no(Error('worker timeout'))},30000)
   const finish=x=>{clearTimeout(timer);w.terminate();if(x)ok(x);else no(Error('review unavailable'))}
   w.onmessage=e=>finish(e.data)
   w.onerror=e=>{e.preventDefault();finish(null)}
-  w.postMessage({k,n:game.n,moves:game.moves,rows})
+  w.postMessage({k,n:game.n,moves:game.moves,rows,training})
  })
+}
+export async function trainingReport(k,game){
+ const db=await timed(database())
+ const rows=await timed(result(db.transaction('results').objectStore('results').get(signature(k,game))))
+ if(!rows)throw Error('报告已移除')
+ return inspect(game,k,rows,true)
 }
 export async function indexGames(k,games){
  const db=await timed(database())

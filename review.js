@@ -36,7 +36,7 @@ async function readReport(session,fromShelf){
  const active=()=>rev===session
  const game=snapshotGame()
  try{
-  const mod=await import('./review-book.js?rev=zc33')
+  const mod=await import('./review-book.js?rev=zc34')
   if(!active())return
   session.book=mod.attach({k:'chess',game,active,host:()=>$('reviewMeter'),
    count:()=>session.scores.filter(Boolean).length,busy:()=>session.busy,

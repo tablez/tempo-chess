@@ -34,7 +34,7 @@ function boardRow(g,state,r,actual){
  if(real&&!same(real.m,actual))return
  return {rows,real,loss:real?Math.round(Math.max(0,rows[0].v-real.v)):null,light:!!r.light}
 }
-onmessage=async({data:{k,n,moves,rows}})=>{
+onmessage=async({data:{k,n,moves,rows,training}})=>{
  try{
   const out={}
   if(k==='chess'){
@@ -59,6 +59,10 @@ onmessage=async({data:{k,n,moves,rows}})=>{
     state=g.play(state,m)
    }
   }
-  postMessage(out)
+  if(training){
+   const {extract}=await import('./focus-model.js?rev=zc34')
+   const g=k==='chess'?Chess:(await import('./'+k+'.js?rev=zc11')).default
+   postMessage(extract(k,n,moves,out,g))
+  }else postMessage(out)
  }catch{postMessage(null)}
 }

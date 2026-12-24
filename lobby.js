@@ -23,8 +23,8 @@ window.Tempo=(()=>{
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const current=get('choices',{}),likes=new Set((Array.isArray(current.likes)?current.likes:[]).filter(valid))
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc33','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc29':k==='flight'?'zc27':'zc11')])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc33','room.css?rev=zc14')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc34','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc29':k==='flight'?'zc27':'zc11')])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc34','room.css?rev=zc14')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -33,10 +33,10 @@ window.Tempo=(()=>{
   setTimeout(()=>idle(next),2800)
  }
  function intent(){
-  const match=location.hash.match(/^#(resume|replay|review|library)=(active|[a-f0-9-]{36}|none)$/i)
+  const match=location.hash.match(/^#(resume|replay|review|library)=(active|[a-f0-9-]{36}|none)(?:@([1-9][0-9]{0,3}))?$/i)
   if(!match)return null
   history.replaceState(null,'',location.pathname+location.search)
-  return {action:match[1],id:match[2]}
+  return {action:match[1],id:match[2],turn:match[1]==='review'&&match[3]?Number(match[3]):null}
  }
  function retry(k='',tag='',failed=false){
   const title=k?catalog[k][0]:'游戏大厅'
@@ -65,7 +65,7 @@ window.Tempo=(()=>{
  }
  async function launch(k,action='',id=''){
   const tag=action?'#'+action+'='+(id||'none'):location.hash
-  if(k==='chess')return location.replace('chess.html?rev=zc33'+tag)
+  if(k==='chess')return location.replace('chess.html?rev=zc34'+tag)
   const timeout=setTimeout(()=>retry(k,tag),7000)
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
@@ -73,7 +73,7 @@ window.Tempo=(()=>{
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc33'),import('./'+k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc29':k==='flight'?'zc27':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc29')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc34'),import('./'+k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc29':k==='flight'?'zc27':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc29')]:[])])
    const route=new URL(location.href)
    route.hash=tag;route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

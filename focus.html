@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨局重练 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="focus.css?rev=zc34">
+</head>
+<body>
+<header><div class="wrap top"><a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a id="profile" href="profile.html">成长档案</a><a id="deck" href="lab.html">我的题库</a></div></header>
+<main class="wrap">
+ <div class="lead"><div><h1>跨局重练</h1><p>从最近的复盘报告里，挑出值得再走一次的局面。</p></div><nav id="subjects" aria-label="选择棋种"></nav></div>
+ <div class="controls"><select id="who" aria-label="对局和执方"></select><button id="refresh">重新读取</button><a id="book">查看战绩 ↗</a></div>
+ <div id="loading" role="status">正在读取本机战绩…</div>
+ <div id="overview" hidden></div>
+ <p id="notice" role="status"></p>
+ <div id="resume"></div>
+ <div class="columns" hidden>
+  <aside><h2>按主题挑选</h2><div id="topics"></div><p id="guide"></p></aside>
+  <section class="choices">
+   <div class="bar"><h2 id="heading">本组练习</h2><label><input type="checkbox" id="pending"> 只看待练</label></div>
+   <div class="run"><span id="count" aria-live="polite"></span><button id="choose">推荐选题</button><button class="primary" id="start">开始盲练</button></div>
+   <p id="error" role="alert"></p>
+   <div id="items"></div>
+   <button id="more" hidden>显示更多</button>
+   <p>开始后将选中局面加入实战题库。已收录的同一步沿用原分析和成绩。答题后可对照原局、试走变化或与 AI 对练。</p>
+  </section>
+ </div>
+ <details id="reports"><summary>报告来源</summary><div id="sources"></div></details>
+ <footer>每种模式最多读取最近写入的 12 份本机报告，包含未完局。人机实战只看己方。按首选理由归类，按棋盘与行棋方合并相同局面。主题出现次数取决于已分析的棋局，不能换算为棋力等级。轻量估算、认输和缺少可比较评分的手数不出题。</footer>
+</main>
+<script src="lobby.js?rev=zc34"></script>
+<script type="module">
+import('./focus.js?rev=zc34').catch(()=>{document.querySelector('#loading').textContent='未能打开跨局重练，请检查网络或更新离线包再重试。'})
+</script>
+</body></html>

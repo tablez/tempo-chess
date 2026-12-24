@@ -11,9 +11,13 @@ const route=new URL(location.href),initial=route.searchParams.get('game')
 let game=games.includes(initial)?initial:'all',theme='',status='all',limit=20
 let deck=[],queue=[],card,task,mode,selected,flip,assist,feedback,frames,index,step,branch,guess
 let round={},overlay=false,fromStep=0
-const sessionKey='tempo.lab.round'
+const focusScope=route.searchParams.get('focus')
+let focused=games.includes(initial)&&['mine','both','0','1'].includes(focusScope)&&!!route.searchParams.get('id')
+const focusLink='focus.html?rev=zc34&game='+game+'&scope='+focusScope
+const sessionKey=()=>focused?'tempo.focus.round.'+initial+'.'+focusScope:'tempo.lab.round'
 let subject=games.includes(initial)?initial:'chess'
 function showLessons(){
+ q('focusLink').href='focus.html?rev=zc34&game='+subject
  q('setupLink').href='compose.html?rev=zc28&game='+subject
  const list=lessons.filter(x=>x.k===subject)
  q('badges').textContent=lessons.filter(accomplished).length+' / '+lessons.length+' 个目标已达成'
@@ -65,7 +69,7 @@ async function launch(resume){
  }
 }
 function saveRound(){
- try{sessionStorage.setItem(sessionKey,JSON.stringify({id:card.id,queue:queue.map(c=>c.id),round}))}catch{}
+ try{sessionStorage.setItem(sessionKey(),JSON.stringify({id:card.id,queue:queue.map(c=>c.id),round}))}catch{}
 }
 const stage=c=>!c.rounds?'未练习':!c.streak?'待攻克':due(c)?'到期复习':'已通过'
 const dueText=c=>!c.rounds?'首次挑战':due(c)?'今天复习':c.due-day()===1?'明天复习':(c.due-day())+' 天后复习'
@@ -83,6 +87,9 @@ on('close',()=>q('sheet').close())
 on('help',()=>dialog('把对局变成练习题','<p>无需棋谱也可以先试「AI 续局挑战」。先达成局面目标，再和 AI 继续下。完成标记只存在本浏览器。</p><p>① 从棋局或战绩打开 AI 复盘，选择你想再练的一步，等分析结束后点「收录这一步」。</p><p>② 批量收录时，国际象棋等全盘评分完成后点「收录转折」。中国象棋、围棋和五子棋先点「整盘分析」，再收录建议重练的转折。每次最多收录 6 题，人机对局只批量收录己方。</p><p>③ 回到这里，先独立下，再看实战应对和其他候选。提示或看答案会记入本次练习，重新独立通过才会推迟复习日期。</p><p>④ 点「AI 对练」，可从原题、答案推演或自由试走中的某一步接着下。选执方和强度，退回合改走后可以切回上一条路线。对练本身不计分。</p><p>主题按推荐理由归类，只统计你主动收录的局面。评分随引擎和计算深度而异。重复收录同一棋谱的同一步会保留第一次的分析和成绩。</p>'+links()))
 function showDesk(open){
  q('libraryLab').hidden=open;q('studio').hidden=!open;q('catalog').hidden=!open
+ q('catalog').textContent=focused?'跨局选题':'我的题库'
+ if(focused&&open)route.searchParams.set('focus',focusScope)
+ else route.searchParams.delete('focus')
  if(open)route.searchParams.set('id',card.id)
  else route.searchParams.delete('id')
  route.searchParams.set('game',game)
@@ -93,7 +100,7 @@ function library(){
  loading++
  if(duel){duel.stop();duel=null}
  notify()
- if(card&&!lessons.includes(card))try{sessionStorage.removeItem(sessionKey)}catch{}
+ if(card&&!lessons.includes(card))try{sessionStorage.removeItem(sessionKey())}catch{}
  task=card=null
  showDesk(false)
  showLessons()
@@ -108,6 +115,7 @@ function renderList(){
  const group=deck.filter(c=>game==='all'||c.k===game)
  const themes=[...new Set(group.map(c=>c.theme))]
  if(!themes.includes(theme))theme=''
+ if(game!=='all')q('focusLink').href='focus.html?rev=zc34&game='+game
  const base=group.filter(c=>!theme||c.theme===theme)
  const pending=base.filter(c=>due(c)),practiced=base.filter(c=>c.rounds)
  const pass=base.filter(c=>c.streak),first=practiced.filter(c=>c.first)
@@ -153,7 +161,7 @@ function filter(k,t,s){
 }
 q('theme').onchange=e=>filter(game,e.target.value,status)
 q('status').onchange=e=>filter(game,theme,e.target.value)
-on('catalog',library)
+on('catalog',()=>focused?location.assign(focusLink):library())
 function begin(items,progress={}){
  round=progress
  queue=items.slice(1)
@@ -176,7 +184,10 @@ function log(code){
   round[card.id]={first:previous?.first||code,last:code}
   saveRound()
  }
- catch(e){notify(e.message+' 本次成绩未保存。')}
+ catch(e){
+  round[card.id]={first:round[card.id]?.first||'error',last:'error'}
+  saveRound();notify(e.message+' 本次成绩未保存。')
+ }
 }
 function hint(){
  if(!assist)log('hint')
@@ -279,7 +290,7 @@ function render(){
  const frame=frames[step],options=can?task.legal(frame):[]
  board(options,can)
  q('gameLabel').textContent=name(card.k)+'　·　第 '+card.moves.length+' 步'
- q('stepLabel').textContent=queue.length?'后续 '+queue.length+' 题':'本轮最后一题'
+ q('stepLabel').textContent=focused?'跨局重练 · '+(queue.length?'还剩 '+(queue.length+1)+' 题':'最后一题'):queue.length?'后续 '+queue.length+' 题':'本轮最后一题'
  q('context').textContent=(card.title||'个人棋谱')+'　·　'+(solving?'独立挑战':card.theme)
  const heading=solving?can?'你会怎么走？':'回看前序着法':exploring?'自由试走':!guess?'答案演示':guess.hit?'找到了好棋':'比较一下两种走法'
  const pass=card.k==='go'&&options.some(o=>o.move[1]===-1)?button('pass','停着'):''
@@ -310,6 +321,10 @@ function render(){
  }
  if(feedback)html+='<div class="response">'+esc(feedback)+'</div>'
  q('lesson').innerHTML=html
+ if(focused&&mode==='compare'){
+  const lesson=q('lesson')
+  lesson.querySelector('.dBar').after(lesson.querySelector('.actions'))
+ }
  q('trackRecord').textContent=card.rounds?'首次'+(card.first?'独立答对':'未独立答对')+'　·　独立答对 '+card.hits+' / '+card.rounds+'　·　'+dueText(card):'还未尝试。提示和看答案会计入本次记录。'
  q('trackRecord').insertAdjacentHTML('beforeend','<div>'+button('bring','用这个局面摆棋 ↗')+'</div>')
  on('bring',()=>{
@@ -336,15 +351,34 @@ function render(){
  if(q('undo'))q('undo').disabled=branch.length<=1
  on('endTrial',()=>{feedback='';compare(index,fromStep)})
 }
+function scoreSheet(rows,passed,first,missed){
+ const clean=passed===rows.length
+ const codes={skip:'跳过',show:'看过答案',hint:'使用提示',miss:'未命中',error:'未写入'}
+ const hero='<div class="labResult'+(clean?' clear':'')+'"><b>'+passed+' / '+rows.length+'</b><div><strong>'+(clean?'全部独立通过':'还有 '+missed.length+' 题可以再试')+'</strong><small>首答通过 '+first+'　·　重练通过 '+(passed-first)+'</small></div></div>'
+ const order=Object.keys(round)
+ const cards=rows.slice().sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+ const list=cards.slice(0,8).map(c=>{
+  const r=round[c.id],ok=r.last==='hit'
+  const tag=ok?r.first==='hit'?'首答通过':'重练通过':codes[r.last]||'再试一次'
+  return '<div class="scoreItem"><div><b>'+esc(c.theme)+' · 第 '+c.moves.length+' 手</b><small>'+esc(c.title||name(c.k))+(ok?' · '+dueText(c):'')+'</small></div><span class="'+(ok?'pass':'repeat')+'">'+tag+'</span></div>'
+ }).join('')
+ return hero+'<div class="scoreItems">'+list+'</div>'+(rows.length>8?'<small>仅展示前 8 题，完整成绩见题库。</small>':'')
+}
 function summary(){
+ const fromFocus=focused
  library()
+ focused=false
  const rows=deck.filter(c=>round[c.id]),missed=rows.filter(c=>round[c.id].last!=='hit')
  const first=rows.filter(c=>round[c.id].first==='hit'&&round[c.id].last==='hit').length
  const passed=rows.length-missed.length
+ if(!rows.length){
+  dialog('本轮总结','<p>本组练习记录已移除或暂时无法读取，未统计成绩。</p>')
+  return
+ }
  const tags=[...new Set(missed.map(c=>c.theme))]
- dialog('本轮总结','<p>本轮独立通过 '+passed+' / '+rows.length+' 题，其中首答通过 '+first+' 题，重练通过 '+(passed-first)+' 题。</p>'+
-  (missed.length?'<p>建议继续练习　'+tags.join('、')+'</p>'+button('retryRound','再练剩余 '+missed.length+' 题','primary'):'<p>本轮题目已全部通过。下次复习时间见题库。</p>')+' '+button('backDeck','查看题库'))
- on('retryRound',()=>{q('sheet').close();begin(missed)})
+ dialog('本轮总结',scoreSheet(rows,passed,first,missed)+'<div class="recapActions">'+
+  (missed.length?'<p>建议继续练习　'+tags.join('、')+'</p>'+button('retryRound','再练剩余 '+missed.length+' 题','primary'):'')+' '+button('backDeck','查看题库')+(fromFocus?' <a href="'+focusLink+'">查看跨局进度 →</a>':'')+'</div>')
+ on('retryRound',()=>{q('sheet').close();focused=fromFocus;begin(missed)})
  on('backDeck',()=>q('sheet').close())
 }
 document.addEventListener('keydown',e=>{
@@ -359,10 +393,11 @@ library()
 if(initialId){
  const found=deck.find(c=>c.id===initialId)
  let prior
- try{prior=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
+ try{prior=JSON.parse(sessionStorage.getItem(sessionKey()))}catch{}
  const sample=lessons.find(x=>x.id===initialId)
  let data
  try{data=JSON.parse(sessionStorage.getItem('tempo.lab.duel'))}catch{}
+ if(!found||found.k!==initial)focused=false
  if(sample)scenario(sample,data?.id===initialId?data:null)
  else if(found&&prior?.id===initialId&&Array.isArray(prior.queue)&&prior.round){
   const map=new Map(deck.map(c=>[c.id,c]))

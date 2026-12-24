@@ -194,7 +194,7 @@ async function importFile(file){
   library();$('importMsg').textContent='已校验 '+valid.length+' 盘，相同记录已合并。'
  }catch(e){msg.textContent='导入失败，原棋局未改变。'+(e instanceof SyntaxError?'请检查 JSON 格式。':e.message)}
 }
-function loadGame(x,action='load'){
+function loadGame(x,action='load',turn=null){
  $('modal').close()
  const inspect=action!=='load'
  if(!returnGame&&x.id===activeId&&!matches(x,snapshotGame()))activeId=recordID()
@@ -205,7 +205,7 @@ function loadGame(x,action='load'){
  newGame(x.mode,{...x,paused:true,inspect,skip:inspect})
  if(inspect){
   $('autosave').textContent='正在查看存档 · 当前局已保留'
-  review(action==='replay'?0:1,action==='replay',action==='sheet')
+  review(action==='replay'?0:turn||1,action==='replay',action==='sheet')
  }
 }
 function library(){
@@ -262,14 +262,14 @@ function library(){
     let next=shelf.filter(x=>x!==obj)
     if(write('games',next)){
      if(activeId===obj.id)removed=true
-     import('./review-book.js?rev=zc33').then(m=>m.removeGame('chess',obj.id)).catch(()=>{})
+     import('./review-book.js?rev=zc34').then(m=>m.removeGame('chess',obj.id)).catch(()=>{})
      shelf=next;library()
     }
    }))
    item.append(badge,name,desc,bar);el.append(item)
    progress.push({game:obj,node:item,open:()=>loadGame(obj,'sheet')})
   }
-  if(progress.length)import('./review-book.js?rev=zc33').then(m=>m.decorate('chess',progress)).catch(()=>{})
+  if(progress.length)import('./review-book.js?rev=zc34').then(m=>m.decorate('chess',progress)).catch(()=>{})
   if(!el.children.length)el.textContent=shelf.length?'没有匹配的棋局':'还没有存档。走棋后点击「保存」，或导入棋谱。'
  }
  $('search').oninput=list;list()

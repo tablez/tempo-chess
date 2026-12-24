@@ -1,4 +1,4 @@
-import {cache,indexGames,removeGame} from './review-cache.js?rev=zc33'
+import {cache,indexGames,removeGame} from './review-cache.js?rev=zc34'
 export {removeGame}
 const css=document.createElement('link')
 css.rel='stylesheet';css.href=new URL('./review-book.css?rev=zc33',import.meta.url)
@@ -112,7 +112,10 @@ function showSheet({k,game,rows,n,total,progress,jump,resume}){
  const close=()=>box.close()
  const act=(i,mode)=>{close();jump(i,mode)}
  const head=el('div','studyHead')
- head.append(el('h2','','整盘报告'),button('关闭',close))
+ const focus=el('a','','跨局重练 ↗')
+ focus.href='focus.html?rev=zc34&game='+k+'&scope='+(mine===null?'both':'mine')
+ focus.style.cssText='font-size:14px;color:var(--accent);font-weight:600;text-decoration:none'
+ head.append(el('h2','','整盘报告'),focus,button('关闭',close))
  const body=el('div','studyBody')
  const hero=el('div','studyHero'),title=el('b','',game.title||({chess:'国际象棋',go:'围棋',five:'五子棋',xiang:'中国象棋'})[k])
  const state=n===total?'已分析全部 '+game.moves.length+' 步':'已分析 '+n+' / '+total+' '+words(k)

@@ -576,7 +576,7 @@ export function mount(root,k,g){
  async function loadReport(match,fromShelf){
   const active=()=>match===game&&view==='review'
   try{
-   const mod=await import('./review-book.js?rev=zc33')
+   const mod=await import('./review-book.js?rev=zc34')
    if(!active())return
    workbook=mod.attach({game:match,k,host:()=>q('reviewMeter'),active,count:()=>Object.keys(analyses).length,
     busy:()=>scanning,run:()=>scan(),pause:pauseStudy,rows:reportRows,
@@ -777,13 +777,13 @@ export function mount(root,k,g){
      const updated=book.filter(x=>x.id!==r.id)
      if(!put('book',updated)){q('dialogTitle').textContent='删除失败';return}
      book=updated
-     if(notebooks)import('./review-book.js?rev=zc33').then(m=>m.removeGame(k,r.id)).catch(()=>{})
+     if(notebooks)import('./review-book.js?rev=zc34').then(m=>m.removeGame(k,r.id)).catch(()=>{})
      if(active?.id===r.id){active=make(preferred());put('active',active)}
      if(game.id===r.id)restore()
      library()
     })
    })
-   if(progress.length)import('./review-book.js?rev=zc33').then(m=>m.decorate(k,progress)).catch(()=>{})
+   if(progress.length)import('./review-book.js?rev=zc34').then(m=>m.decorate(k,progress)).catch(()=>{})
   }
   q('findGame').oninput=list;q('filter').onchange=list;list()
  }
@@ -819,7 +819,7 @@ export function mount(root,k,g){
   try{
    if(!record?.moves?.length)throw Error('记录已失效')
    const verified=check(record)
-   open(verified[0],entry.action,-1,false,verified)
+   open(verified[0],entry.action,-1,false,verified,entry.turn??null)
   }catch{toast('这份棋谱无法打开，当前局已保留。')}
  }
 }
