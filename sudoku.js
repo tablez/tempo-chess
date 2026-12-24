@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=zc37'
+import {puzzle,shuffle} from './puzzles.js?rev=zc38'
 const digits=[1,2,3,4,5,6,7,8,9],cells=Array.from({length:81},(_,i)=>i)
 const peers=cells.map(i=>cells.filter(j=>i!==j&&(i%9===j%9||(i/9|0)===(j/9|0)||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))))
 function choices(b,i){return digits.filter(n=>!peers[i].some(j=>b[j]===n))}

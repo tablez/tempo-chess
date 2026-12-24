@@ -137,7 +137,7 @@ export function puzzle(spec){
     save()
     const recent=get('scores',null)
     const safe=Array.isArray(recent)||Tempo.raw(k+'.scores')===null
-    const row={...(k==='slide'&&s.walk?{guided:true}:{}),...(k==='slide'&&s.retry?{retry:true}:{}),...(mine?{...(s.logic?{logic:true}:{}),...(s.retry?{retry:true}:{}),...(Number.isInteger(s.first)?{first:s.first}:{})}:{}),date:s.finishedAt,level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints}
+    const row={...(k==='sudoku'&&s.lesson?{lesson:true}:{}),...(k==='slide'&&s.walk?{guided:true}:{}),...(k==='slide'&&s.retry?{retry:true}:{}),...(mine?{...(s.logic?{logic:true}:{}),...(s.retry?{retry:true}:{}),...(Number.isInteger(s.first)?{first:s.first}:{})}:{}),date:s.finishedAt,level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints}
     const next=[row,...(Array.isArray(recent)?recent:[])].slice(0,500)
     scoreSaved=!unsaved&&safe&&put('scores',next)
     if(scoreSaved){
@@ -162,6 +162,14 @@ export function puzzle(spec){
    if(k==='slide'&&s.retry)level='同题自测 · '+level
    if(mine)level=(s.retry?'重练 · ':'')+(s.logic?'纯推理':'经典')+' · '+level
    q('north').innerHTML='<b class="puzzleName">'+(s.title?esc(s.title)+' · ':'')+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
+   if(k==='sudoku'){
+    q('time').insertAdjacentHTML('beforebegin',btn('sdkLessons','技巧课 ↗','primary'))
+    action('sdkLessons',()=>{
+     interrupt();save(true)
+     if(unsaved){toast('进度尚未保存，请先到进度中心导出备份。');return}
+     location.href='sudoku-study.html?rev=zc38'
+    })
+   }
    q('south').innerHTML='<b>'+(k==='slide'?(s.pushes??s.moves)+' 推 · ':'')+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
    if(mine&&!paused&&!s.result){
     const safe=s.open.filter(Boolean).length,total=s.n*s.n-s.count
@@ -265,7 +273,7 @@ export function puzzle(spec){
      const practice=x.logic&&film.includes('filmLinks')?btn('practice'+j,'重练本题','practiceMine'):''
      return '<div class="record mineRecord"><b>'+(x.logic?'纯推理':'经典')+(x.retry?' 重练':'')+' · '+status+'</b><small>'+date+'</small><span>'+stamp(x.elapsed)+' · '+x.moves+' 步 · 提示 '+x.hints+' 次</span><div class="mineLinks">'+film+practice+'</div></div>'
     }
-    return '<div class="record">'+date+' · '+status+(x.retry?' · 自测':'')+(x.guided?' · 带练':'')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次'+film+'</div>'
+    return '<div class="record">'+date+' · '+status+(x.lesson?' · 技巧课':'')+(x.retry?' · 自测':'')+(x.guided?' · 带练':'')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次'+film+'</div>'
    }
    modal(name+' · 本地战绩','<p>最近 '+history.length+' 局 · 完成 '+won.length+' 局'+(mine?'<br><small>最佳用时只统计无提示首玩</small>':'')+'</p>'+spec.levels.map((v,i)=>{
     const records=won.filter(x=>x.level===i&&!x.hints&&!x.retry).sort((a,b)=>a.elapsed-b.elapsed)

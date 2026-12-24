@@ -1,5 +1,5 @@
 import {adj,uncover} from './mine-turn.js?rev=zc24'
-import {puzzle,shuffle} from './puzzles.js?rev=zc37'
+import {puzzle,shuffle} from './puzzles.js?rev=zc38'
 import {pickBoard,practice} from './mine-challenge.js?rev=zc36'
 function make(level){
  const n=[9,12,16][level]

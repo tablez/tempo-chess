@@ -1,4 +1,4 @@
-import {puzzle} from './puzzles.js?rev=zc37'
+import {puzzle} from './puzzles.js?rev=zc38'
 import {trainer} from './slide-guide.js?rev=zc37'
 function dist(n,i,j){return Math.abs(i%n-j%n)+Math.abs((i/n|0)-(j/n|0))}
 function neighbors(n,i){return [i-1,i+1,i-n,i+n].filter(j=>j>=0&&j<n*n&&dist(n,i,j)===1)}

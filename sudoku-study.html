@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数独技巧课 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc38">
+<link rel="stylesheet" href="sudoku-study.css?rev=zc38">
+</head>
+<body>
+<header class="studyHead">
+ <a href="./?play=sudoku" id="returnGame">‹ 返回数独</a>
+ <strong>技巧课</strong>
+ <span class="headingCount" id="headingCount"></span>
+ <button id="weak">重练</button>
+ <button id="browse">全部题目</button>
+</header>
+<p id="warning" hidden role="alert"></p>
+<main id="work" class="sudokuRoom" hidden>
+ <section class="studyPanel">
+  <div class="studyTop">
+   <select id="topic" aria-label="练习技巧"></select>
+   <button id="previous" aria-label="上一题">‹</button><b id="position"></b><button id="skip" aria-label="下一题">›</button>
+  </div>
+  <div id="bar"></div>
+  <div id="question" aria-live="polite"></div>
+  <div id="digits"></div>
+  <div id="actions"></div>
+  <div id="feedback" role="status"></div>
+  <div id="subactions"></div>
+  <p id="guide"></p>
+ </section>
+ <section class="studyField">
+  <div class="numberFrame">
+   <div class="numberAxis" id="columns"></div><div class="numberAxis vertical" id="rows"></div>
+   <div class="sudokuBoard puzzleBoard" id="grid" style="--n:9" aria-label="技巧练习棋盘"></div>
+  </div>
+  <div class="legend"><button id="magnify" hidden>放大</button><span>本步范围</span><span>依据</span><span>已选</span><span>已确认</span></div>
+ </section>
+</main>
+<p id="loading">正在打开技巧课…</p>
+<dialog id="atlas" aria-labelledby="mapTitle"><div class="studyTop"><strong id="mapTitle">练习册</strong><button id="closeMap" aria-label="关闭练习册">✕</button></div>
+<p id="summary"></p><div id="tiles"></div>
+<p class="small">绿色为最近一次独立完成，橙色为需要重练。已求助或答错后，重新独立通过便会移出重练。技巧进度保存在当前浏览器。</p>
+</dialog>
+<script type="module">
+import('./sudoku-study.js?rev=zc38').catch(()=>{
+ document.getElementById('loading').hidden=false
+ document.getElementById('loading').textContent='无法打开题库，请刷新或更新离线包。原有数独进度已保留。'
+})
+</script>
+</body>
+</html>

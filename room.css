@@ -395,3 +395,10 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
  background:var(--divider) 33.3333% 0/var(--bar) 100%,var(--divider) 66.6667% 0/var(--bar) 100%,var(--divider) 0 33.3333%/100% var(--bar),var(--divider) 0 66.6667%/100% var(--bar);
  background-repeat:no-repeat
 }
+
+.sudokuRoom #sdkLessons{font-size:13px;padding:4px 12px;border-radius:20px}
+.sudokuRoom #north:has(#sdkLessons){gap:5px}
+.sudokuRoom #north:has(#sdkLessons) .puzzleName{min-width:0}
+@media(max-width:790px),(max-height:570px){.sudokuRoom #sdkLessons{font-size:12px;padding:3px 8px}}
+.sudokuRoom .stage .numberFrame{max-width:calc(100% - var(--axis))}
+.sudokuRoom .sudokuBoard button:not(.painted):not(.selected):not(.fixed):not(.same):not(.error){color:color-mix(in srgb,var(--text) 58%,#2875dc)}

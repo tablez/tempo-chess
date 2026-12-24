@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "a43a0cda588f",
+ "version": "3effd0de07da",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -239,7 +239,7 @@
    9703
   ],
   "index.html": [
-   "b2fb933468aa2850c3b2274a8a4d1319ae395a32fb27c9b1f0b0a666ecb208e0",
+   "b94ed15d0426ff10b95613c16d6156273f9bea6eedd060f373dd82afabfa683e",
    627
   ],
   "interaction.js": [
@@ -323,12 +323,12 @@
    1896
   ],
   "lobby.js": [
-   "c0c90bcd9d0cd081c303474f77bccfea8c146de2da8ce4fef7b6ec07f76e6ef6",
+   "93b24458a9779071d8efd94ff7b93e6cfdd3cb166cd74b55bf8f183a4986d0a0",
    6785
   ],
   "logic-hints.js": [
-   "5faed8348d8c6d13d687ce4b93b5fa7ef9c51924fb6afb2271331d473c026e2d",
-   10119
+   "31482afafbf78d7e5ee8cee2bd507296243aca026dc4e48a77f8c4c80df9de64",
+   10212
   ],
   "look.js": [
    "695952ba73ce5fca6a3f1efdbf43e6d3b321da297f2c339b40feb285ec6f1511",
@@ -351,7 +351,7 @@
    754
   ],
   "mines.js": [
-   "1b76467c1ec9af5d1f87c1f19def632b9f0aea953287e421662edd57ef669114",
+   "3c4f6984e565c5f02c54fab85a1d3f24877718d694c9262393810eece3860d87",
    5823
   ],
   "offline.js": [
@@ -423,7 +423,7 @@
    12741
   ],
   "progress-center.js": [
-   "f76660baf38e2dccb26e4f119cb1abf5fbbbc8a68886c9f15739d974d3f5eb8b",
+   "ba27baf2c22b0c81f417ed2b1bf1d9f3f05d0d2adccdee0b5c08eac2ede35946",
    11381
   ],
   "progress-store.js": [
@@ -431,15 +431,15 @@
    5926
   ],
   "progress-transfer.js": [
-   "87ad16dd16dd8a90ea0de6a6d1dcc5211eac1b6507376a1ca819d125d28d366a",
-   7923
+   "95a53ce36222fa936af3aaaa6fef9baf1da55fb7f18c9845e1a3fa2760de948b",
+   8088
   ],
   "progress.css": [
    "961e9bdba4e80f2b823d2bf294ace016b195d480080f2586361069636535d74c",
    5930
   ],
   "progress.html": [
-   "04b7bd572235900db583e5bc7339b5786fd37e0963b069cb8ff8eb4b14a3d441",
+   "e56de2996410afe60be1769e4e7173237639d7647d086b0d285de23b16db35c3",
    1996
   ],
   "progress.js": [
@@ -455,8 +455,8 @@
    6682
   ],
   "puzzles.js": [
-   "52a10640a634f22aee1e6f892e42761bfc6c4ba37ae4391d6d05dd39a15e4592",
-   17507
+   "1567362376ec94b09fdfe0ec0457d7c5b6022f29e4539f18241fad64b15d7718",
+   17905
   ],
   "rated-lines.js": [
    "0c3bc8bbcf33e5f8c0e21720be813be9b1d2d7e5e9ce33e09d2b3790dba450da",
@@ -475,12 +475,12 @@
    4696
   ],
   "replay.html": [
-   "9b9a763ea86334ebecf0eb8c8262aeb1ac2e6abe23de6d3842ad6c9433a1a581",
+   "a16dc4b1706deecb556cd6e19ffa3b7443b9d67574bb3f3fd71fce84a6ae9c35",
    3028
   ],
   "replay.js": [
-   "d6d65d4f5b39bce31b79fc440c0895b18daa6cc0ced83c33b4cf8c9b73589f89",
-   12809
+   "2b8db1893c4dc4a4f059d366ef9d9e775d5876de8e01e6e0bf4ee3ee7cd3f347",
+   12838
   ],
   "replies.js": [
    "7849d0661ed6d1af25cf186709e9cd0fd559d02ecbf6a880797f2cdb32e44c85",
@@ -515,8 +515,8 @@
    13593
   ],
   "room.css": [
-   "444a58618f2aab11e9cb6bb051b8adbe7021deb08954c062c7d0a07418e46116",
-   29481
+   "84a572063ffb95052e658b7c18bb9769f79f379b12224dc483226e54a5fe98ad",
+   29978
   ],
   "room.js": [
    "20b3e7e811ef74e5859b25a48dbeafbca3320fe29cefefab22b2c7a8e15e0b5e",
@@ -563,7 +563,7 @@
    2795
   ],
   "slide.js": [
-   "b4558140c9b752fff95a290e1c81df84e52cea9a91bb263ce7b426f0cdeda789",
+   "0a2fb4da1d425f349d76bad1c07fb0eb8b39a35476b3c6ded9b2958f6caadcd6",
    9267
   ],
   "spar-ai.js": [
@@ -650,8 +650,28 @@
    "29a61819ef3ef938d76d80c89d42ea63650171e96c4838ffb8669d7eb3a1f8d5",
    15275
   ],
+  "sudoku-deck.js": [
+   "5b8a0cb340e7857678c4419a0ca798f9351f96b5661d8e59bc7f405f15dfa461",
+   5594
+  ],
+  "sudoku-drill.js": [
+   "8ea71803e56483eeaf5194d62341305abebb390f44f35bd804202744bdbcecf2",
+   5693
+  ],
+  "sudoku-study.css": [
+   "6b2e5c510fecc732394ff2c88d8a23d5f4b685d5b94bab8a2dd826c28a7c324d",
+   7477
+  ],
+  "sudoku-study.html": [
+   "95745c8df14358aee9878a46059b35ae4a8e8f54bfab25f518cea1e3167bbad4",
+   2395
+  ],
+  "sudoku-study.js": [
+   "93e715777ccf07b2801a4556f6656a85397607707f69ce2c88027553cf29441d",
+   13310
+  ],
   "sudoku.js": [
-   "76eb381d6fe1d62e8be5b3ca16e75ba5886b515e3a6d9fe49e5e7ed3d952ce92",
+   "54cd5d8c50da4a13ac45f28dc3ca7d8c762fc67120a67c8d2227adf88387ce42",
    7202
   ],
   "tactic-model.js": [

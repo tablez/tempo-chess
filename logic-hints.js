@@ -102,18 +102,18 @@ function single(options){
 }
 // Work on a private candidate grid. Each deduction names its premise and excluded cells.
 function reduce(options){
- function remove(cells,values,title,why,source){
+ function remove(cells,values,title,why,source,unit,other=unit){
   const hits=cells.filter(i=>values.some(v=>options[i].includes(v)))
   if(!hits.length)return
   for(const i of hits)options[i]=options[i].filter(v=>!values.includes(v))
-  return page(title,why+' 金色格可排除 '+values.join('、')+'。',source,hits)
+  return {...page(title,why+' 金色格可排除 '+values.join('、')+'。',source,hits),unit,other,values}
  }
  for(const [j,cells] of units.entries()){
   for(const i of cells)if(options[i].length===2){
    const values=options[i]
    const pair=cells.filter(a=>options[a].length===2&&values.every(v=>options[a].includes(v)))
    if(pair.length!==2)continue
-   const step=remove(cells.filter(a=>!pair.includes(a)),values,'裸数对',zoneName(j)+' 的 '+pair.map(coord).join('、')+' 只能填 '+values.join(' 或 ')+'，占满这两个数。',pair)
+   const step=remove(cells.filter(a=>!pair.includes(a)),values,'裸数对',zoneName(j)+' 的 '+pair.map(coord).join('、')+' 只能填 '+values.join(' 或 ')+'，占满这两个数。',pair,j)
    if(step)return step
   }
   for(const v of digits){
@@ -121,11 +121,12 @@ function reduce(options){
    if(source.length<2||source.length>3)continue
    const other=units.findIndex((u,x)=>x!==j&&source.every(i=>u.includes(i)))
    if(other<0)continue
-   const step=remove(units[other].filter(i=>!cells.includes(i)),[v],'区块排除',zoneName(j)+' 的 '+v+' 只可能在蓝框内，它们都落在'+zoneName(other)+'。',source)
+   const step=remove(units[other].filter(i=>!cells.includes(i)),[v],'区块排除',zoneName(j)+' 的 '+v+' 只可能在蓝框内，它们都落在'+zoneName(other)+'。',source,j,other)
    if(step)return step
   }
  }
 }
+export {choices,units,zoneName,peers,coord}
 export function deduction(b){
  const options=b.map((_,i)=>choices(b,i)),steps=[]
  for(let round=0;round<=12;round++){
