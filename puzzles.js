@@ -62,9 +62,14 @@ export function puzzle(spec){
    }
    save();draw()
   }
-  let touchPress=false,holdTimer
+  let touchPress=false,holdTimer,cancelGesture
+  function interrupt(){
+   clearTimeout(holdTimer)
+   cancelGesture?.()
+  }
   function draw(){
    clearTimeout(holdTimer)
+   cancelGesture=null
    let level=spec.levels[s.level],board=q('board')
    q('north').innerHTML='<b>'+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
    q('south').innerHTML='<b>'+(k==='slide'?(s.pushes??s.moves)+' 推 · ':'')+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
@@ -124,8 +129,13 @@ export function puzzle(spec){
        board.dataset.held=tile.dataset.i
       },430)
      }
-     board.onpointermove=e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>10)clearTimeout(holdTimer)}
-     board.onpointercancel=board.onpointerup=()=>{origin=null;clearTimeout(holdTimer)}
+     cancelGesture=()=>{
+      if(origin)board.dataset.held='cancelled'
+      origin=null;clearTimeout(holdTimer)
+     }
+     board.onpointermove=e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>10)cancelGesture()}
+     board.onpointercancel=cancelGesture
+     board.onpointerup=()=>{origin=null;clearTimeout(holdTimer)}
     }
     board.onclick=e=>{
      const el=e.target.closest('[data-i]')
@@ -134,7 +144,7 @@ export function puzzle(spec){
      spec.tap(s,+el.dataset.i,extra,change,false)
     }
     board.oncontextmenu=e=>{e.preventDefault();let el=e.target.closest('[data-i]');if(el&&k==='mines'&&!touchPress)spec.tap(s,+el.dataset.i,extra,change,true)}
-    spec.bind?.(s,extra,change,ctx)
+    cancelGesture=spec.bind?.(s,extra,change,ctx)??cancelGesture
    }else board.onclick=board.oncontextmenu=board.onpointerdown=board.onpointerup=board.onpointerover=board.onpointerleave=board.onpointermove=board.onpointercancel=board.onlostpointercapture=null
   }
   action('library',()=>{
@@ -147,6 +157,7 @@ export function puzzle(spec){
   })
   const eventIsForm=e=>e.ctrlKey||e.metaKey||e.altKey||['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName)
   document.addEventListener('keydown',e=>{
+   if(e.key==='Escape')interrupt()
    if(paused||s.result||q('modal').open||eventIsForm(e))return
    spec.key?.(s,e,extra,change)
   })
@@ -155,7 +166,9 @@ export function puzzle(spec){
     s.elapsed++;q('time').textContent=stamp(s.elapsed);if(!(s.elapsed%5))save(true)
    }
   },1000)
-  window.addEventListener('pagehide',()=>save(true))
+  window.addEventListener('blur',interrupt)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){interrupt();save(true)}})
+  window.addEventListener('pagehide',()=>{interrupt();save(true)})
   window.addEventListener('pageshow',e=>{if(e.persisted)syncPuzzle()})
   window.addEventListener('storage',e=>{
    if(e.key==='tempo.'+k+'.active')syncPuzzle()

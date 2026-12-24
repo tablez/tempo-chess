@@ -1,4 +1,4 @@
-import {puzzle} from './puzzles.js?rev=zc6'
+import {puzzle} from './puzzles.js?rev=zc7'
 function dist(n,i,j){return Math.abs(i%n-j%n)+Math.abs((i/n|0)-(j/n|0))}
 function neighbors(n,i){return [i-1,i+1,i-n,i+n].filter(j=>j>=0&&j<n*n&&dist(n,i,j)===1)}
 function cost(b,n){return b.reduce((sum,x,i)=>sum+(x?dist(n,i,x-1):0),0)}
@@ -127,6 +127,12 @@ function gestures(board,s,e,change){
  }
  board.onpointermove=motion
  board.onpointercancel=board.onlostpointercapture=board.onpointerup=end
+ return ()=>{
+  if(!drag)return
+  // A click can still follow pointerup after focus returns.
+  board.dataset.held='cancelled'
+  end({type:'pointercancel',pointerId:drag.id})
+ }
 }
 const hues=[157,211,33,275,346,186,70,238,9,119,315,195,48,255,140]
 const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+3)+'　·　'+((i+3)**2-1)+' 块'),make,cost,tap,train,afterDraw:animateShift,undo:true,
@@ -175,10 +181,10 @@ const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+
   return {render,tools,detail}
  },
  bind(s,e,change,{action,put,q}){
-  gestures(q('board'),s,e,change)
   q('lineMove').onchange=ev=>change(()=>{e.line=ev.target.checked;put('lineMove',e.line)},false)
   action('axis',()=>change(()=>{e.col=!e.col;put('byColumn',e.col)},false))
   action('goal',()=>change(()=>{e.goal=!e.goal},false))
+  return gestures(q('board'),s,e,change)
  },
  key(s,event,e,change){
   if(e.goal)return
