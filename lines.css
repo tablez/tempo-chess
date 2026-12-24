@@ -3,7 +3,8 @@ body{background:radial-gradient(ellipse at 68% 0,#e4eef4,transparent 62%),#f7f9f
 .school{grid-template-columns:minmax(378px,438px) minmax(0,1fr);gap:12px clamp(22px,4vw,60px)}
 .unit{background:linear-gradient(116deg,#143448,#1b6172);padding:14px 17px;margin-top:10px}
 .unit h1{font-size:24px;margin:0 0 12px}
-#phases{grid-template-columns:repeat(3,1fr)}
+#phases{grid-template-columns:repeat(4,minmax(0,1fr))}
+#phases #spar{background:#ffe29c;color:#253c46;font-weight:700;padding-inline:0}
 #personal{font-size:14px;font-weight:650;background:var(--tile);padding:6px 10px;border-radius:10px;white-space:nowrap}
 @media(max-width:875px){
  header.pathHead strong{display:none}

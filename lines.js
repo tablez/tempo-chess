@@ -175,8 +175,14 @@ function header(){
  for(const b of q('subjects').children)b.onclick=()=>{if(game!==b.dataset.subject)open(b.dataset.subject)}
  q('number').textContent=t.group.name
  q('title').textContent=mode==='mix'&&!done()?'随机应变':r.title
- const items=[['read','看分支'],['fixed','指定线'],['mix','随机应变']]
+ const items=[['read','看分支'],['fixed','指定线'],['mix','随机应变'],['spar','AI 变招']]
  q('phases').innerHTML=items.map(([id,text])=>'<button id="'+id+'" aria-pressed="'+(mode===id)+'">'+text+'</button>').join('')
+ on('spar',async()=>{
+  autoplay=false;clearTimeout(timer)
+  const seed={k:game,n:t.n,line:r.nodes.slice(1).map(f=>f.move),at:ply,title:r.title,source:'lines',side:practice()?side:1-ply%2}
+  try{const {launch}=await import('./spar-entry.js?rev=zc35');launch(seed)}
+  catch{q('memory').textContent='请允许标签页存储，或更新离线包后再试。';schedule()}
+ })
  on('read',()=>{if(practice())read(r.id,ply)})
  on('fixed',()=>choose('fixed'));on('mix',()=>choose('mix'))
  q('goal').textContent=preview?'从这里试走双方，返回后原进度不变。':!practice()?t.group.focus:done()?helped?'完成跟练，再独立走一次。':'整条线路已独立完成。':mode==='mix'?'任选本组收录的走法。对手会从相容的线路中应变。':'独立走完这条线路。对方会按谱应手。'

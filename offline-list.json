@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "57171c57ed45",
+ "version": "532af9afe2c4",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -63,12 +63,12 @@
    7616
   ],
   "branches.html": [
-   "b542989134a94153a595b2df5fa04da42706e6b567fa7d3570e9f579f1ce0d9d",
+   "9c0bcede4c11d5f9f6f69592de4aac4d9e96993648b908104cbb3f46f0084a3e",
    2393
   ],
   "branches.js": [
-   "f9919d3a3f18e985572cfb750a9cde67db49256215b4b0393b914fa11753416a",
-   24396
+   "c205729753bb82f130703eea73ed440b21359d22bbf19283102f4c80514e815a",
+   25081
   ],
   "challenges.js": [
    "0c4adcb7faef53e7aef735ab495a0bc06549656bdc69cc1baac6dd2ead2f29d1",
@@ -307,16 +307,16 @@
    2260
   ],
   "lines.css": [
-   "3fbd8b657115e2f8bc9057c6371bfd00b51e50097bd30a552eb45861b6d258f9",
-   6802
+   "3d34c6d155db3e263d8df73d064b858d81eec99e7378ac61bf2bf99b05088150",
+   6893
   ],
   "lines.html": [
-   "2bed98564852e861812a5221ba24a3efd2ea08c0e52cd729f5ef6957e9c1bfe4",
+   "ec53ed48d0ae50523014d2753ac64d2ada8957d1ad36abf42aefc7fa051da4e4",
    2310
   ],
   "lines.js": [
-   "7f181177709c9c13a4b2e244a9f615fe039d1a6cb9cc5cec66364d0aa9c1c041",
-   18284
+   "965366ff47025e9f7fdb273da54f65cdcbfed82de62c6e100b04d469246cc5c0",
+   18678
   ],
   "lobby.css": [
    "ff1e5f16eb81d22137ae5b222a44ec2fb035dbcb026b2a8be02345bf273643c9",
@@ -545,6 +545,30 @@
   "slide.js": [
    "13dc40754348db18536db999035b802bdd42b977a60f7f5bf39ebec6d21d957c",
    8384
+  ],
+  "spar-ai.js": [
+   "e21f17b9be626d45764a0b86eb0a267e30963aab2b55f42e809d58ba22e9c692",
+   2468
+  ],
+  "spar-entry.js": [
+   "58c6eb814ea225a7cafc89e188393dc7b6ae462f1c6a31ebace1fb5b7e2eda0a",
+   396
+  ],
+  "spar-model.js": [
+   "f7e467095fe8647bc1b6c42da9d5bea97b6601dd4c4f5832b1bfec71dda4902e",
+   4214
+  ],
+  "spar.css": [
+   "f280e55ca5746fd6958ab061dc2d0b179b3a51ea04f4e881281f33728867d4d1",
+   7991
+  ],
+  "spar.html": [
+   "ccbcb7266e0d6e2604affb12170b9a346176205af613249b9df84aaf1c2bf422",
+   1967
+  ],
+  "spar.js": [
+   "7331c60a4fb884de55951da2e2795789b8f1e0daf956ca2bae490181780a7d80",
+   22334
   ],
   "sprint-deck.js": [
    "c04fa32aa57914069e8b85ffd89953dbc7594bd0351035afb8befbeb6ca5f927",

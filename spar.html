@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 变招 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc14">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="spar.css?rev=zc35">
+<link rel="stylesheet" href="training-view.css?rev=zc32">
+<script defer src="piece-art.js?rev=zc32"></script>
+<script defer src="training-view.js?rev=zc32"></script>
+</head>
+<body>
+<header class="dailyHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a>
+ <a href="lines.html?rev=zc35" id="back">‹ 开局研究室</a>
+ <strong>AI 变招</strong>
+ <a id="books" href="branches.html?rev=zc35">我的开局树</a>
+</header>
+<main id="arena">
+ <div id="intro"><small id="crumb">开局训练</small><h1 id="title">AI 变招</h1><div id="track"></div></div>
+ <section class="stage" id="field"><div id="north" class="spread"><b id="turn"></b><button id="flip">翻转 ⇅</button></div>
+  <div id="board"></div><div id="south" class="spread"><span id="last"></span><b id="meter"></b></div>
+ </section>
+ <aside id="work">
+  <div id="tool"></div><div id="detail" aria-live="polite">正在还原开局…</div>
+  <div id="feedback" role="status"></div><div id="archive"></div>
+  <small id="privacy"></small>
+ </aside>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="caption"></h2><button id="close" aria-label="关闭">✕</button></div><div id="body"></div></dialog>
+<script src="lobby.js?rev=zc34"></script>
+<script src="chess.js?rev=history1"></script>
+<script type="module">
+import('./spar.js?rev=zc35').catch(e=>{
+ console.warn('practice unavailable',e)
+ document.getElementById('detail').innerHTML='无法读取本次开局，请从<a href="lines.html?rev=zc35">开局研究室</a>重新进入，或在大厅更新离线包。'
+})
+</script>
+</body></html>

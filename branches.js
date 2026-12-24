@@ -253,6 +253,15 @@ function openGames(list=node.records){
  }
  append(recent,0)
 }
+async function spar(r){
+ const moves=stages().slice(1).map(v=>v.move)
+ const source=r?.path[node.ply]===node?r:null
+ const sequence=source?source.moves.slice(0,maxPly).map(x=>x[0]):moves
+ try{
+  const {launch}=await import('./spar-entry.js?rev=zc35')
+  launch({k,n,at:moves.length,line:sequence,title:source?title(source):'我的开局树 · 当前分支',source:'tree',side:1-moves.length%2})
+ }catch{q('sheet').close();q('notice').textContent='请允许标签页存储，或更新离线包后再试。'}
+}
 function books(drill=false){
  const list=node.books.filter(r=>r.moves.length>node.ply)
  const records=node.records.filter(r=>r.moves.length>node.ply)
@@ -265,11 +274,12 @@ function books(drill=false){
    const i=j+base,book=isBook(r),left=r.moves.length-node.ply
    return '<article><span>'+(book?r.group:'实战 · '+sample(r))+'</span><h3>'+esc(title(r))+'</h3>'+
     '<p>'+(book?r.focus:'回忆原局走法，保留最近的实战记录。')+' 余 '+left+' 手</p>'+
-    '<div class="tool">'+(drill?[node.ply%2,1-node.ply%2].slice(0,Math.min(left,2)).map((c,x)=>btn('drill'+i+'s'+c,'执'+team(c),!x)).join(''):btn('compare'+i,'对照此线',true)+courseLink(r))+'</div></article>'
+    '<div class="tool">'+(drill?[node.ply%2,1-node.ply%2].slice(0,Math.min(left,2)).map((c,x)=>btn('drill'+i+'s'+c,'执'+team(c),!x)).join('')+btn('spar'+i,'AI 变招'):btn('compare'+i,'对照此线',true)+courseLink(r))+'</div></article>'
   }).join(''))
   section.forEach((r,j)=>{
    const i=j+base
    on('compare'+i,()=>focus(r,node.ply))
+   on('spar'+i,()=>spar(r))
    for(const c of [0,1])on('drill'+i+'s'+c,()=>start(r,c))
   })
   const next=base+section.length
@@ -341,7 +351,8 @@ function browse(){
  const drillable=list.length>0
  q('actions').innerHTML=btn('root','起点',false,!node.ply)+btn('prev','退一手',false,!node.ply)+
  (next?btn('follow',isBook(ref)?'跟教学':'跟原局',true):btn('matches','看实战',false,!related.length))+
- btn('train','从这里练',!next,!drillable)
+ btn('train','从这里练',!next,!drillable)+btn('spar','AI 变招',!drillable)
+ on('spar',()=>spar(ref||node.books.find(r=>r.moves.length>node.ply)||node.records[0]))
  on('root',()=>go(tree.root));on('prev',()=>go(node.parent));on('follow',()=>go(next))
  on('matches',()=>openGames());on('train',()=>books(true))
  const focusBox=q('focus')
