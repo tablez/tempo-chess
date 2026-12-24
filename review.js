@@ -1,5 +1,6 @@
 'use strict'
 function review(at=1,replay=false){
+ $('labNotice').replaceChildren()
  if(!moves.length)return library()
  stop();epoch++;branch=null;selected=null
  markVisit(replay?'replayed':'reviewed')
@@ -37,6 +38,7 @@ async function scan(){
 }
 function seek(index,keep=false){
  if(!rev)return
+ $('labNotice').replaceChildren()
  if(!keep)stop()
  branch=null;selected=null
  const n=Math.max(0,Math.min(moves.length,index)),delta=n-rev.at
@@ -62,6 +64,8 @@ function graph(){
  $('mistake').disabled=!bad
  $('notes').disabled=$('report').disabled=n!==N
  $('quiz').disabled=!quizItems().length
+ $('saveTurn').disabled=!rev.at||!rev.labels[rev.at-1]||!rev.scores[rev.at-1]?.choices.length
+ $('saveSwings').disabled=n!==N
  let root=$('plot');root.replaceChildren()
  for(let i=0;i<N;i++){
   let r=rev.scores[i],b=button('',()=>seek(i))

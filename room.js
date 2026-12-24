@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc9'
+import {paint,square} from './grid.js?rev=zc10'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -158,7 +158,7 @@ export function mount(root,k,g){
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=zc9');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=zc10');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -194,12 +194,12 @@ export function mount(root,k,g){
      toast('计算失败，可重试或悔棋');return
     }
     const real=rows.find(r=>equal(r.m,actual))
-    cb({rows:rows.slice(0,3),loss:real?Math.round(Math.max(0,rows[0].v-real.v)):null})
+    cb({rows:rows.slice(0,3),real,loss:real?Math.round(Math.max(0,rows[0].v-real.v)):null})
    },0)
   }
   if(lightMode)return fallback()
   try{
-   if(!worker)worker=new Worker('./think.js?rev=zc9')
+   if(!worker)worker=new Worker('./think.js?rev=zc10')
    worker.onmessage=e=>{
     if(token!==request||e.data.token!==token)return
     clearTimeout(watchdog)
@@ -497,6 +497,21 @@ export function mount(root,k,g){
   if(m[0]===-2)return cb(analyses[i]={rows:[],loss:0})
   ask(states[i-1],1,m,r=>{analyses[i]=r;cb(r)})
  }
+ function offerPractice(indices,batch=false){
+  if(!['xiang','go','five'].includes(k))return
+  const add=indices.filter(i=>analyses[i]?.rows?.length).slice(0,6)
+  const el=document.createElement('div')
+  el.className='row wrap labOffer'
+  el.innerHTML=(add.length?btn('saveTurn',batch?'收录 '+add.length+' 个转折':'收录这一步'):'<small>未发现明显失误，可逐步挑选。</small>')+'<a href="lab.html?game='+k+'&rev=zc10">实战训练 ↗</a>'
+  q('analysis').append(el)
+  action('saveTurn',async()=>{
+   const session=game,data=analyses
+   try{
+    const lab=await import('./lab-store.js?rev=zc10')
+    if(el.isConnected)lab.collectInto(el,add.map(i=>lab.boardCard(k,session,i,data[i])))
+   }catch{toast('无法加载实战训练，请稍后重试。')}
+  })
+ }
  function showReview(){
   if(!at){q('analysis').textContent='向前走一步查看实际走法与推荐。';return}
   q('analysis').textContent='正在分析第 '+at+' 步…'
@@ -506,6 +521,7 @@ export function mount(root,k,g){
    let msg=equal(best.m,game.moves[at-1])?'与首选一致':loss>=g.scale?'值得重练':'可选变化'
    q('analysis').innerHTML='<b>'+msg+'　·　推荐 '+esc(label(s,best.m))+'</b><p>'+esc(best.why)+'</p><small>候选差值 '+(loss??'—')+' 分 · 本机启发式评分</small><div class="row wrap">'+rows.map((r,i)=>btn('line'+i,label(s,r.m)+' ↗')).join('')+'</div><p>推演　'+esc(line(s,best.pv))+'</p>'
    rows.forEach((r,i)=>action('line'+i,()=>trial(r.pv)))
+   offerPractice([at])
   })
  }
  function line(s,path){
@@ -537,6 +553,7 @@ export function mount(root,k,g){
     q('analysis').querySelector('.bars').onclick=e=>{if(e.target.dataset.j)jump(+e.target.dataset.j)}
     indices.slice(0,4).forEach(j=>action('error'+j,()=>jump(j)))
     action('export',()=>download({...game,analysis:analyses},name+'-分析'))
+    offerPractice(misses,true)
     return
    }
    q('analysis').textContent='整盘分析　'+i+' / '+game.moves.length+'　·　切换步数可中止'

@@ -1,4 +1,4 @@
-import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc9'
+import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc10'
 export function shuffle(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a

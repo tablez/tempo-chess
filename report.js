@@ -1,4 +1,31 @@
 'use strict'
+function trainingTurn(i,topic){
+ const pre=rev.scores[i],post=rev.scores[i+1],why=explainVerdict(i,rev),loss=rev.labels[i].loss
+ const lines=pre.choices.slice(0,3).map((row,j)=>{
+  const path=variation(rev.positions[i],row.pv.slice(0,8))
+  return {path:path.map(uci),value:row.cp,why:j?idea(rev.positions[i],path[0],path,i):why.better}
+ })
+ const real={path:[uci(moves[i]),...(post.choices[0]?.pv||[]).slice(0,7)],why:why.after}
+ return {k:'chess',title:gameTitle||modes[mode],n:8,moves:moves.slice(0,i+1).map(uci),played:moves.slice(i,i+8).map(uci),lines,real,
+  loss,source:pre.source,theme:topic('chess',rev.labels[i].text+why.better,i+1)}
+}
+async function collectTurns(batch){
+ stop()
+ const session=rev,at=rev.at,output=$('labNotice')
+ const indices=batch?quizItems().filter(i=>mode==='free'||moves[i].color===color).slice(0,6):[at-1]
+ if(!indices.length){
+  output.textContent='当前评分未发现明显转折，可选中任一步单独收录。'
+  return
+ }
+ try{
+  const lab=await import('./lab-store.js?rev=zc10')
+  if(session!==rev||rev.at!==at)return
+  lab.collectInto(output,indices.map(i=>trainingTurn(i,lab.topic)))
+ }catch{output.textContent='暂时无法收录，请确认分析完成后重试。'}
+}
+$('saveTurn').onclick=()=>collectTurns(false)
+$('saveSwings').onclick=()=>collectTurns(true)
+$('visitLab').onclick=()=>{location.href='lab.html?game=chess&rev=zc10'}
 function quizItems(){
  return rev.labels.map((v,i)=>v?.loss>=40&&v.cls!=='best'?i:-1).filter(i=>i>=0).sort((a,b)=>rev.labels[b].loss-rev.labels[a].loss)
 }

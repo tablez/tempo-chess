@@ -1,4 +1,4 @@
-import {isPlayable,park,rewind,puzzles,entries} from './progress-store.js?rev=zc9'
+import {isPlayable,park,rewind,puzzles,entries} from './progress-store.js?rev=zc10'
 function check(ok){
  if(!ok)throw Error('进度文件格式或局面有误。未改动任何存档。')
 }

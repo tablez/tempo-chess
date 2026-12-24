@@ -1,11 +1,11 @@
-import {challenges} from './challenges.js?rev=zc9'
-import {square} from './grid.js?rev=zc9'
-import xiang from './xiang.js?rev=zc9'
-import go from './go.js?rev=zc9'
-import five from './five.js?rev=zc9'
+import {challenges} from './challenges.js?rev=zc10'
+import {square} from './grid.js?rev=zc10'
+import xiang from './xiang.js?rev=zc10'
+import go from './go.js?rev=zc10'
+import five from './five.js?rev=zc10'
 
 export const subjects=['chess','xiang','go','five']
-const games={xiang,go,five}
+export const games={xiang,go,five}
 const pieces=' pnbrqk',names=' 兵马象车后王'
 const xy=i=>'abcdefgh'[i%8]+(8-(i>>3))
 const index=t=>t.charCodeAt(0)-97+(8-Number(t[1]))*8
@@ -22,11 +22,11 @@ function chessLayout(){
  }
  return {points,w:8,h:8,svg:symbols.join('')}
 }
-function position(game){
+export function position(game){
  const b=game.board().flat().map(x=>x?pieces.indexOf(x.type)*(x.color==='w'?1:-1):0)
  return {b,n:8,t:game.turn()==='w'?1:-1}
 }
-const chess={
+export const chess={
  names:['白方','黑方'],layout:chessLayout,coord:(_,i)=>xy(i),
  sym(p){return '<img alt="" draggable="false" src="'+(p>0?'w':'b')+pieces[Math.abs(p)].toUpperCase()+'.svg"><span class="sr">'+names[Math.abs(p)]+'</span>'}
 }

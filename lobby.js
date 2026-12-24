@@ -22,8 +22,8 @@ window.Tempo=(()=>{
  function warm(active){
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc9','style.css?rev=zc9','chess.js?rev=history1']: [k+'.js?rev=zc9'])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc9','room.css?rev=zc9')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc10','style.css?rev=zc10','chess.js?rev=history1']: [k+'.js?rev=zc10'])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc10','room.css?rev=zc10')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -43,12 +43,12 @@ window.Tempo=(()=>{
   heading.className='hallTitle'
   headline.replaceWith(heading)
   heading.append(headline)
-  heading.insertAdjacentHTML('beforeend','<a id="progressHub" href="progress.html?rev=zc9">进度中心 ↗</a>')
+  heading.insertAdjacentHTML('beforeend','<div class="hubLinks"><a id="labHub" href="lab.html?rev=zc10">实战训练 ↗</a><a id="progressHub" href="progress.html?rev=zc10">进度中心 ↗</a></div>')
   const now=new Date()
   const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
   const results=get('training.days',{})?.[date]
   const finished=['chess','xiang','go','five'].filter(k=>results?.[k]?.won).length
-  q('.hall').insertAdjacentHTML('afterbegin','<a href="daily.html?rev=zc9" class="dailyCard"><span class="dailySeal" aria-hidden="true">四</span><span><b>每日四棋</b><small>国际象棋 · 中国象棋 · 围棋 · 五子棋</small></span><span class="dailyLink"><b>'+finished+' / 4</b>　'+(finished===4?'查看成绩':finished?'继续训练':'开始训练')+' →</span></a>')
+  q('.hall').insertAdjacentHTML('afterbegin','<a href="daily.html?rev=zc10" class="dailyCard"><span class="dailySeal" aria-hidden="true">四</span><span><b>每日四棋</b><small>国际象棋 · 中国象棋 · 围棋 · 五子棋</small></span><span class="dailyLink"><b>'+finished+' / 4</b>　'+(finished===4?'查看成绩':finished?'继续训练':'开始训练')+' →</span></a>')
   const grid=q('.cards')
   function update(){
    for(let item of grid.children){
@@ -76,14 +76,14 @@ window.Tempo=(()=>{
   }
  }
  async function launch(k){
-  if(k==='chess')return location.replace('chess.html?rev=zc9')
+  if(k==='chess')return location.replace('chess.html?rev=zc10')
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='room.css?rev=zc9'
+  link.rel='stylesheet';link.href='room.css?rev=zc10'
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc9'),import('./'+k+'.js?rev=zc9'),ready,import('./grid.js?rev=zc9'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc9')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc10'),import('./'+k+'.js?rev=zc10'),ready,import('./grid.js?rev=zc10'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc10')]:[])])
    const route=new URL(location.href)
    route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

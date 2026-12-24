@@ -371,6 +371,8 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 .slideBoard button{transition:background-color .12s}
 .slideBoard button:active{transform:none}
 .puzzleName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+.labOffer{padding-top:9px;border-top:1px solid var(--line);margin-top:8px;font-size:14px}
+.labOffer a{color:var(--accent);font-weight:600;text-decoration:none}
 .roomHead #shelf{color:var(--accent);background:var(--soft);font-weight:600}
 @media(max-width:790px){
  .roomHead:has(#shelf){padding:7px 2%;gap:4px;flex-wrap:nowrap}

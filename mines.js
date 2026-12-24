@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=zc9'
+import {puzzle,shuffle} from './puzzles.js?rev=zc10'
 function make(level){
  const n=[9,12,16][level]
  return {n,count:[10,23,45][level],open:Array(n*n).fill(false),flag:Array(n*n).fill(false),b:null}
