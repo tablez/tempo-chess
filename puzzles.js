@@ -92,7 +92,9 @@ export function puzzle(spec){
     document.querySelectorAll('.numberAxis span').forEach((el,index)=>el.classList.toggle('active',!paused&&i!==undefined&&(index===i%9||index===9+Math.floor(i/9))))
    }
    board.style.setProperty('--gap',s.n>10?'2px':s.n>6?'4px':'6px')
-   board.innerHTML=paused?'<strong>已暂停</strong>':data.html
+   if(paused)board.innerHTML='<strong>已暂停</strong>'
+   else if(data.render)data.render(board)
+   else board.innerHTML=data.html
    board.classList.toggle('paused',paused)
    if(!paused)spec.afterDraw?.(board,s,extra)
    q('level').onchange=e=>{desired=+e.target.value;q('new').textContent=desired===s.level?'新局':'开始'}
