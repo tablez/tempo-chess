@@ -9,7 +9,7 @@ window.Tempo=(()=>{
   flight:['飞行棋','起飞 · 竞速','✈','blue'],
   jungle:['斗兽棋','河流 · 陷阱','虎','clay'],
   sudoku:['数独','推理 · 填数','9','blue'],
-  mines:['扫雷','标记 · 排除','⚑','sun'],
+  mines:['扫雷','经典 · 纯推理','⚑','sun'],
   slide:['15 Puzzle','3×3 至 15×15','15','sage']
  }
  const root=document.querySelector('#lobby'),q=s=>document.querySelector(s)
@@ -23,7 +23,7 @@ window.Tempo=(()=>{
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const current=get('choices',{}),likes=new Set((Array.isArray(current.likes)?current.likes:[]).filter(valid))
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc34','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc29':k==='flight'?'zc27':'zc11')])
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc34','style.css?rev=zc11','chess.js?rev=history1']: [k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc36':k==='flight'?'zc27':'zc11')])
   if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc34','room.css?rev=zc14')
   function next(){
    if(!queue.length||document.hidden)return
@@ -73,7 +73,7 @@ window.Tempo=(()=>{
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc34'),import('./'+k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc29':k==='flight'?'zc27':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc29')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc34'),import('./'+k+'.js?rev='+(['sudoku','slide','mines'].includes(k)?'zc36':k==='flight'?'zc27':'zc11')),ready,import('./grid.js?rev=zc12'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc36')]:[])])
    const route=new URL(location.href)
    route.hash=tag;route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

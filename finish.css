@@ -84,3 +84,72 @@
  #results .afterGame{clear:both}
  #results .afterGame button,#results .afterGame a{padding-block:4px}
 }
+
+/* Minesweeper keeps the rules, progress and replay controls within thumb reach. */
+.mineModes{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:4px;margin:0 0 12px}
+.mineModes button{flex:1;min-width:0;font-weight:650;padding:9px 4px;background:none;border-radius:10px}
+.minesRoom #south{position:relative;gap:5px;padding-bottom:10px;font-size:13px}
+.minesRoom #south small{font-size:12px}
+.mineMeter{display:block;height:4px;position:absolute;inset:auto 3px 0;background:var(--line);border-radius:6px;overflow:hidden}
+.mineMeter i{display:block;height:100%;background:var(--accent)}
+#mineBuild{text-align:center;padding:18px}
+#mineAttempt{color:var(--accent);margin:12px}
+.mineBest{padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#content .practiceMine{padding:7px 12px;font-size:13px;margin-top:6px;color:var(--accent)}
+.playNext.revise{margin:0 0 6px}
+#results:has(.revise) .playNext button{font-size:14px;padding:9px 4px}
+#results:has(.revise) .numbers{margin-bottom:10px}
+@media(max-width:790px),(max-height:560px){
+ .mineModes{margin-bottom:6px}
+ .mineModes button{padding:7px 2px}
+ .mineControls button{padding:9px 4px}
+ .minesRoom #left{gap:3px}
+ .minesRoom #left>small{font-size:11px}
+ .minesRoom .puzzlePanel{padding-block:5px}
+ .minesRoom #north{font-size:14px}
+ .minesRoom .stage>#south{padding-bottom:9px}
+}
+@media(max-height:640px){
+ #results:has(.revise) .numbers{margin-bottom:5px;padding:7px 0}
+ #results:has(.revise) .playNext button{padding-block:6px}
+ #results .playNext.revise{float:none;width:100%}
+}
+
+
+.mineLinks,.mineLinks .filmLinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mineLinks .filmLinks{margin:0}
+.mineLinks .filmLinks a{min-width:0}
+.mineRecord small,.mineRecord span{display:block}
+.mineRecord span{font-size:13px;margin:3px 0 8px}
+#content .mineRecord .practiceMine{margin:0}
+.mineControls{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mineControls #lens{font-size:14px;padding-inline:1px}
+.mineControls:not(:has(.mineZoom)) #lens{order:1}
+.mineControls:has(.mineZoom){grid-template-columns:repeat(2,minmax(0,1fr))}
+.mineZoom{display:grid;grid-template-columns:105px 1fr 1fr;align-items:center;gap:5px;grid-column:1/-1}
+.mineZoom strong,.mineZoom small{grid-column:2/-1;text-align:center}
+.mineZoom strong{font-size:14px}
+.mineZoom small{font-size:11px}
+.mineZoom button{font-size:14px;padding:10px 1px}
+.minePatch{grid-row:1/4;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.minePatch>*{width:100%;aspect-ratio:1;border-radius:5px}
+.minePatch span{background:var(--soft)}
+.minePatch button{font-size:18px;background:#86ad9d;color:#172923;padding:0}
+.minePatch .opened{background:var(--soft);color:var(--text)}
+.minePatch button:nth-child(5),#board.minesBoard:not(.finished) button.selected{outline:3px solid #e38d07;outline-offset:-3px}
+.mineZoom #revealMine:enabled{background:var(--accent);color:var(--ink)}
+@media(max-width:790px) and (min-height:591px),(max-width:509px){
+ .room.minesRoom .stage>.spread,.room.minesRoom .stage .puzzleBoard{width:min(100%,max(221px,100dvh - 263px))}
+ .room.minesRoom:has(.endReview) .stage .puzzleBoard,.room.minesRoom:has(.endReview) .stage>.spread{width:min(100%,max(210px,100dvh - 335px))}
+ .room.minesRoom:has(#lessonHint,.mineZoom) .stage .puzzleBoard,.room.minesRoom:has(#lessonHint,.mineZoom) .stage>.spread{width:min(100%,max(211px,100dvh - 375px))}
+ .room.minesRoom:has(.mineZoom):has(#lessonHint) .stage .puzzleBoard,.room.minesRoom:has(.mineZoom):has(#lessonHint) .stage>.spread{width:min(100%,max(189px,100dvh - 463px))}
+ .minesRoom .endReview{padding:10px}
+ .minesRoom .endReview p{line-height:1.45;margin:5px 0}
+ .minesRoom .endReview input{margin:3px 0}
+}
+@media(max-height:420px){
+ #results:has(.revise) .numbers{padding-block:3px;margin-bottom:3px}
+ #results:has(.revise) .playNext button{padding-block:5px}
+ #modal:has(.revise){padding-block:6px}
+ #modal:has(.revise) #close{padding-block:4px}
+}

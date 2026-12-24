@@ -59,6 +59,7 @@ export function tutor(k,{draw,save,spec,modal,live}){
   epoch++;advice=null;shown=false;loading=false;stage=0;feedback='';signature=''
  }
  function moved(s,e){
+  if(k==='mines')delete e.review
   if(!shown||s.result){reset();return}
   const stamp=key(k,s)
   if(stamp===signature)return
@@ -107,10 +108,14 @@ export function tutor(k,{draw,save,spec,modal,live}){
     route.gap=s.b.indexOf(0)
     next={route,pages:slidePages(s,route,e.line)}
    }else{
-    logic??=await import('./logic-hints.js?rev=zc29')
-    next=k==='mines'?logic.mines(s.n,s.open.map((v,i)=>v?s.b[i]:null),s.flag):logic.sudoku(s)
+    logic??=await import('./logic-hints.js?rev=zc36')
+    next=k==='mines'?logic.mines(s.n,s.open.map((v,i)=>v?s.b[i]:null),s.flag,e.review):logic.sudoku(s)
    }
    if(ticket!==epoch||!live(s))return
+   if(k==='mines'&&s.logic&&next.stuck){
+    next.stuck=false
+    next.pages=[line('检查棋盘','暂时无法还原推理，请从战绩重练或开新局。')]
+   }
    advice=next
   }catch{
    if(ticket!==epoch)return
@@ -144,6 +149,7 @@ export function tutor(k,{draw,save,spec,modal,live}){
   else if(advice.stuck)actions+=button('rescue',k==='mines'?'安全格救援':'查看一格答案',true)
   else if(route?.path?.length&&!route.follow)actions+=button('previewRoute','预演')+button('followRoute','跟练路线',true)
   else if(k==='sudoku'&&action)actions+=button('hintFocus',action==='clear'?'选中错格':'选中此格',true)
+  else if(k==='mines'&&action&&e.lens)actions+=button('hintZoom','定位此格',true)
   else if(k==='mines'&&action&&!!e.flag!==(action!=='safe'))actions+=button('hintMode',e.flag?'切换翻开':'切换标旗',true)
   if(route?.follow&&last){actions='';hint.textContent='预演';hint.onclick=()=>{route.follow=false;draw();q('previewRoute')?.click()}}
   const el=document.createElement('section')
@@ -157,6 +163,7 @@ export function tutor(k,{draw,save,spec,modal,live}){
   bind('hintNext',()=>{stage++;draw()})
   bind('hintHide',()=>{shown=false;if(route)route.follow=false;draw()})
   bind('hintFocus',()=>{Object.assign(e,{i,mark:0,erase:false,digit:0,pending:true,pencil:false});draw()})
+  bind('hintZoom',()=>{e.mark=i;draw()})
   bind('hintMode',()=>{e.flag=action!=='safe';draw()})
   const follow=()=>{if(advice?.route===route&&live(s)){route.follow=true;stage=2;draw()}}
   bind('followRoute',follow)

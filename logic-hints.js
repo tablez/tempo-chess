@@ -32,7 +32,7 @@ export function infer(n,visible){
  return facts
 }
 
-export function mines(n,visible,flags){
+export function mines(n,visible,flags,review=null){
  if(visible.every(x=>x===null)){
   const center=Math.floor(n/2)*(n+1)
   const i=flags[center]?flags.findIndex(v=>!v):center
@@ -44,7 +44,12 @@ export function mines(n,visible,flags){
  }
  const facts=infer(n,visible)
  const keys=[...facts.keys()]
- const i=keys.find(i=>!facts.get(i).mine&&flags[i])??keys.find(i=>!facts.get(i).mine)??keys.find(i=>!flags[i])
+ // A failed expansion can leave a misplaced flag. Use the click, never the hidden mine map.
+ const around=review?.chord?adj(n,review.cell):[]
+ const focus=review?.chord?
+  around.find(x=>flags[x]&&facts.get(x)?.mine===false)??around.find(x=>!flags[x]&&facts.get(x)?.mine):
+  facts.get(review?.cell)?.mine?review.cell:undefined
+ const i=focus??keys.find(i=>!facts.get(i).mine&&flags[i])??keys.find(i=>!facts.get(i).mine)??keys.find(i=>!flags[i])
  if(i===undefined)return {stuck:true,pages:[
   page('还不能确定','已比较相邻数字和重叠范围。这几种方法暂时找不到确定的一步。'),
   page('保留不确定性','旗子只是你的判断。本次没有读取暗格。如果需要，可以单独请求一次安全格救援。')]}
@@ -61,6 +66,12 @@ export function mines(n,visible,flags){
  const first=trail[0]
  const labels=x=>x.b?[x.a.i,x.b.i]:[x.a.i]
  const pages=[page(first.b?'比较两个数字':'先数暗格',first.b?'观察蓝框的两个数字。哪一组相邻暗格完全包含另一组？':'看蓝框里的 '+first.a.v+'，数一数周围尚未翻开的格子。旗子也要算进去。',labels(first))]
+ if(review){
+  const text=focus===undefined?'附近证据还不够，先看其他能确定的格子。':
+   flags[i]?'旗子数量够了，位置也对吗？从蓝框数字检查这面旗。':
+   review.chord?'展开前，先看漏标的格子。试着从蓝框数字推出雷位。':'这一步本可以先标旗。试着从蓝框数字推出雷位。'
+  pages.unshift(page(focus===undefined?'换个方向':'回到触雷前',text,labels(fact),[],focus??-1))
+ }
  for(const f of trail){
   const {a,b,cells,mine}=f
   const name=b?'范围相减':'邻格计数'

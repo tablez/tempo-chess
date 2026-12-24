@@ -22,9 +22,10 @@ function explain(k,s){
 const trophy='<svg viewBox="0 0 100 88" fill="none" aria-hidden="true"><g stroke="#bb7023" stroke-width="5" stroke-linejoin="round"><path d="M29 19H10Q10 46 37 48M71 19H90Q90 46 63 48"/><path d="M49 53V72"/></g><path fill="#ffcf62" d="M23 10H77Q76 60 50 60Q24 60 23 10"/><path fill="#ed9b31" d="M69 10H77Q76 60 50 60Q65 51 69 10"/><path fill="#fff9dc" d="M50 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><path stroke="#ffe19c" stroke-width="7" stroke-linecap="round" d="M23 10H77M39 70H61"/><path stroke="#cb7a20" stroke-width="8" stroke-linecap="round" d="M33 78H67"/></svg>'
 const flag='<svg viewBox="0 0 100 88" fill="none" aria-hidden="true"><circle cx="50" cy="44" r="39" fill="#ffe5cd"/><path d="M34 67V21M26 68H58" stroke="#824727" stroke-width="5" stroke-linecap="round"/><path d="M37 19Q47 15 57 20T76 21V46Q67 50 56 46T37 45" fill="#e77647"/></svg>'
 function comparison(s,stats){
- const prior=stats.filter(x=>x&&x.date<s.finishedAt&&x.level===s.level&&x.result===1&&!x.hints&&Number.isSafeInteger(x.elapsed))
+ const prior=stats.filter(x=>x&&x.date<s.finishedAt&&!x.retry&&!!x.logic===!!s.logic&&x.level===s.level&&x.result===1&&!x.hints&&Number.isSafeInteger(x.elapsed))
  const best=prior.length?Math.min(...prior.map(x=>x.elapsed)):null
  if(s.result<0)return '已翻开 '+opened(s)+' / '+(s.b.length-s.count)+' 个安全格'
+ if(s.retry)return '重练完成 · 不计入最佳用时'
  if(!s.finishedAt)return s.hints?'借助提示完成':'无提示完成'
  if(s.hints)return '借助提示完成'+(best===null?' · 下次试试无提示挑战':' · 无提示最佳 '+stamp(best))
  if(best===null)return '首次无提示通关'
@@ -51,15 +52,20 @@ function burst(){
 export function report(ctx,s,spec,stats,start,review,fresh,saved){
  const {q,k,btn,action,modal}=ctx
  const win=s.result===1,next=win&&s.level+1<spec.levels.length
- const tools=btn('again','再来一局',next?'':'primary')+(next?btn('advance','挑战 '+mode(k,s.level+1),'primary'):'')
+ const tools=btn('again','再来一局',next||k==='mines'&&!win&&possible(k,s)?'':'primary')+(next?btn('advance','挑战 '+mode(k,s.level+1),'primary'):'')
+ const retry=k==='mines'&&Number.isInteger(s.first)&&s.b?.[s.first]===0
+ const fix=k==='mines'&&!win&&possible(k,s)&&s.moves>1
+ const practice=(retry?btn('sameMine','重练本题'):'')+(fix?btn('repairMine','从触雷前练','primary'):'')
  const recorded=!s.finishedAt||stats.some(r=>r?.date===s.finishedAt&&r.level===s.level&&r.moves===s.moves&&r.result===s.result)
  const film=saved&&s.finishedAt?movieLinks(k,{...s,date:s.finishedAt},'result'):''
  const badge=saved&&recorded?comparison(s,stats):'未找到本局成绩，请检查本机存储'
- modal(label[k]+' · '+mode(k,s.level),'<section id="results" class="'+(win?'won':'lost')+'">'+
+ modal(label[k]+' · '+(k==='mines'?(s.logic?'纯推理':'经典')+(s.retry?' 重练':'')+' · ':'')+mode(k,s.level),'<section id="results" class="'+(win?'won':'lost')+'">'+
   '<div class="resultArt">'+(fresh&&win?burst():'')+(win?trophy:flag)+'</div><h2>'+heading(k,s)+'</h2><p>'+explain(k,s)+'</p>'+
   '<strong class="personal">'+badge+'</strong><div class="numbers">'+metrics(k,s)+'</div>'+
-  '<div class="playNext">'+tools+'</div>'+(film.includes('filmLinks')?film:'')+'<div class="afterGame">'+btn('showBoard','查看终盘')+(possible(k,s)?btn('studyEnd',k==='mines'?'重看最后一步':'回看收尾'):'')+'<a href="progress.html?rev=zc24&game='+k+'&view=scores">历史成绩 ↗</a></div></section>')
+   (practice?'<div class="playNext revise">'+practice+'</div>':'')+'<div class="playNext">'+tools+'</div>'+(film.includes('filmLinks')?film:'')+'<div class="afterGame">'+btn('showBoard','查看终盘')+(possible(k,s)?btn('studyEnd',k==='mines'?'重看最后一步':'回看收尾'):'')+'<a href="progress.html?rev=zc24&game='+k+'&view=scores">历史成绩 ↗</a></div></section>')
  const close=()=>q('modal').close()
+ action('sameMine',()=>{close();start(s.level,!!s.logic,s)})
+ action('repairMine',()=>{close();start(s.level,!!s.logic,s,true)})
  action('advance',()=>{close();start(s.level+1)})
  action('again',()=>{close();start(s.level)})
  action('showBoard',()=>{close();q('report')?.focus({preventScroll:true})})
@@ -94,7 +100,7 @@ export function trace(ctx,s,spec,preferences,back){
  let previous
  function render(){
   const frame=frames[index],done=index===end
-  const e={...preferences(),candidates:0}
+  const e={...preferences(),candidates:0,lens:false}
   if(mine&&!done)e.mark=s.finalMove.cell
   if(k==='slide'&&previous!==undefined&&Math.abs(index-previous)===1){
    const from=frames[previous].b,pairs=[]

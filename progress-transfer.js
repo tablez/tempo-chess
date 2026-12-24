@@ -1,5 +1,6 @@
 import {capacity,filmFor,filmKey,readFilm,validateTape} from './puzzle-tape.js?rev=zc24'
 import {isPlayable,park,rewind,puzzles,entries} from './progress-store.js?rev=zc11'
+import {prove} from './mine-proof.js?rev=zc36'
 function check(ok){
  if(!ok)throw Error('进度文件格式或局面有误。未改动任何存档。')
 }
@@ -41,7 +42,19 @@ export function unpack(file){
   for(let i=0;i<81;i++)if([1,2,3,4].includes(x.marks?.[i]))s.marks[i]=x.marks[i]
   sudoku(s)
  }else if(k==='slide'){s.pushes=x.pushes??x.moves;slide(s)}
- else{Object.assign(s,{count:x.count,flag:x.flag,open:x.open});mines(s)}
+ else{
+  Object.assign(s,{count:x.count,flag:x.flag,open:x.open})
+  mines(s)
+  if(x.retry===true)s.retry=true
+  if(x.first!=null){
+   check(Number.isInteger(x.first)&&s.open[x.first]&&s.b[x.first]===0)
+   s.first=x.first
+  }
+  if(x.logic===true){
+   check(!s.b||prove(s.n,s.count,s.b,s.first))
+   s.logic=true
+  }
+ }
  if(k!=='mines')for(const prop of ['past','future']){
   if(x[prop]==null)continue
   check(Array.isArray(x[prop])&&x[prop].length<=80)
@@ -72,6 +85,11 @@ function cleanScore(k,x){
  const {level,date,result,moves,hints,elapsed}=x
  const row={level,date,result,moves,hints,elapsed}
  if(typeof x.title==='string'&&x.title)row.title=x.title.slice(0,32)
+ if(k==='mines'){
+  if(x.logic===true)row.logic=true
+  if(x.retry===true)row.retry=true
+  if(Number.isInteger(x.first)&&x.first>=0&&x.first<[81,144,256][x.level])row.first=x.first
+ }
  if(k==='slide')row.pushes=x.pushes??moves
  return row
 }
@@ -100,7 +118,7 @@ export function bundle(){
 }
 function signature(k,s){
  const marks=s.notes?.map((_,i)=>s.marks?.[i]||0)
- return JSON.stringify([k,s.level,s.b,s.elapsed,s.moves,s.hints,s.title||'',s.pushes??s.moves,s.fixed,s.answer,s.notes,marks,s.open,s.flag,s.past??[],s.future??[]])
+ return JSON.stringify([k,s.level,s.b,s.elapsed,s.moves,s.hints,s.title||'',s.pushes??s.moves,s.fixed,s.answer,s.notes,marks,s.open,s.flag,s.first,!!s.logic,!!s.retry,s.past??[],s.future??[]])
 }
 // Validate the entire file before writing. A pack only adds games and scores.
 export function merge(file){

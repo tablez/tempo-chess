@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "532af9afe2c4",
+ "version": "64e1520baf68",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -171,12 +171,12 @@
    317687
   ],
   "finish.css": [
-   "2c4dffd9e0dd888c19fac236db18a3b6ddf3ea7818de18c15fd838cc3caab39d",
-   5111
+   "a839838b14bf0b5a5add3d6aa8f2f9d1448b33e6e4d7567f02797cea9d7d1d4f",
+   9086
   ],
   "finish.js": [
-   "0234911079f8aac41604e7117d48d13d30c37f5cfded533d2ccd7b73b054f069",
-   9585
+   "6dd94d31b29d30d9c4b917a9d037b1c086a850d63211eb7c3d3b454c60665d66",
+   10234
   ],
   "five.js": [
    "b98ec6a9f351f90be66a89d34734a0f53a00f13a7fbfbea918463fad333d8c62",
@@ -235,11 +235,11 @@
    4167
   ],
   "hint-panel.js": [
-   "c7f2acbd64501928fcce577bf8701592bedd7404b655e792e97d9f0759e2c0d8",
-   9365
+   "e105165265f6a8c0cb1ee57c1a3ca65009eaeb7cf8671ceea81b4f2837e14d6b",
+   9702
   ],
   "index.html": [
-   "bbf3c8317ecfe10fd0a45a34e6b9bdf4f8ef150d21c2345f57cc8c9e50801c90",
+   "dbe43041bc5497e58c039bf334ff625d472b7e4b8581a945617bc8c9c7fdb8fd",
    627
   ],
   "interaction.js": [
@@ -323,12 +323,12 @@
    1896
   ],
   "lobby.js": [
-   "d30ff0bef57e5e7cdd38f19b956e307dca3610dc5e0c91076ab0da44a80a9d9e",
-   6782
+   "fa45b581419c6a69814c82f2ac163deab11a477858c80c32b6d059f80c34eccc",
+   6785
   ],
   "logic-hints.js": [
-   "0ab1259a30e3cb662130ab73ee88f4e5e519d762b4d639af5a6bce0b6d3b8f3a",
-   9311
+   "5faed8348d8c6d13d687ce4b93b5fa7ef9c51924fb6afb2271331d473c026e2d",
+   10119
   ],
   "look.js": [
    "695952ba73ce5fca6a3f1efdbf43e6d3b321da297f2c339b40feb285ec6f1511",
@@ -338,13 +338,21 @@
    "123438014c6dfcc60c9c645e1ea4d7e9fd5ad79055abb7689f2dca19c6057f3f",
    3764
   ],
+  "mine-challenge.js": [
+   "e0ca807915700a1bb134ca3ee2342b7874c97cf5e2b5d005dd6e47b399fece27",
+   2119
+  ],
+  "mine-proof.js": [
+   "8ef8a201ee02051e8c5d26d630c7c1d56ad609cb919d6cde68fc0cbcd0de7ba6",
+   1718
+  ],
   "mine-turn.js": [
    "04d254aa3ae4eb9537f38f96f2905203be91e6b35d2d61c1fd5e8c43e1cc4df8",
    754
   ],
   "mines.js": [
-   "51a90b09d4161310f50f5e75fbf7ed4db32cf4cf708de5d1488923da4db6fca0",
-   2434
+   "6c6ae9912e45901a5a03821666c536d877802b1b5fc6d688ef7f4d28688ca296",
+   5823
   ],
   "offline.js": [
    "92b3578a2986b004043e2c01227114dc6ab488fdd32fc1f7969cd3f632778b32",
@@ -415,23 +423,23 @@
    12741
   ],
   "progress-center.js": [
-   "edeb10e6b49ad940cbdda43b4fdbda118a5faf3c357560a1ad45b63878b80184",
-   10839
+   "efaa0b492b37782477cf00868db80b3adbde725b612f7ccc1d59d2d9a76f2875",
+   11201
   ],
   "progress-store.js": [
    "66beda704e34d1c758c431bff446964cc2d45e0e90d8a2b4a4bd499fd41c5586",
    5926
   ],
   "progress-transfer.js": [
-   "cda4aef05cae65302d3a230596ea37a2fc681600d6244ac38949645e9f4a8598",
-   6781
+   "612a23d72695eed7bb72cf59c5354f40c08bbb57e3b6817eb403042d92ca6a6a",
+   7283
   ],
   "progress.css": [
    "961e9bdba4e80f2b823d2bf294ace016b195d480080f2586361069636535d74c",
    5930
   ],
   "progress.html": [
-   "10a9f0d809aa3f9196d081d714f6e705c795ae7fdc5c087f66d0030bc802f7fd",
+   "942d9aa43defa3fdf7b7358ae363e758583692219a848017ec249a325615b5d0",
    1996
   ],
   "progress.js": [
@@ -447,8 +455,8 @@
    6682
   ],
   "puzzles.js": [
-   "ea4fb0840e6e4a99fd8175922e91b3ced1fd309e3ac857d3ad2e229bf14bbc49",
-   14110
+   "c9660eb3f5daf628fdaeeb9ed3feacec217f914c6f6bd634bc535d76fe19c491",
+   16861
   ],
   "rated-lines.js": [
    "0c3bc8bbcf33e5f8c0e21720be813be9b1d2d7e5e9ce33e09d2b3790dba450da",
@@ -467,12 +475,12 @@
    4696
   ],
   "replay.html": [
-   "085f91d2de403e68ccdb5020aac3ac66684e310e5639e751afdd3d70ff110fd2",
+   "2cf53a722c5d7953c61556614bee67287549caaddffcec552005e3d17233b2b8",
    3028
   ],
   "replay.js": [
-   "8767cf6a2225312e1f7d4260e3ea96ec16dfc33a6821a7c97ba03ce80fa4b22d",
-   12668
+   "e4acac56111af44308337a8212640fe404e15d78cbe68ec7c08c7c24e58fc44a",
+   12745
   ],
   "replies.js": [
    "7849d0661ed6d1af25cf186709e9cd0fd559d02ecbf6a880797f2cdb32e44c85",
@@ -543,7 +551,7 @@
    2795
   ],
   "slide.js": [
-   "13dc40754348db18536db999035b802bdd42b977a60f7f5bf39ebec6d21d957c",
+   "f22e2c60569a797ad7195533d44f168f89c5e37e4908ae3b263471abb01e75df",
    8384
   ],
   "spar-ai.js": [
@@ -631,7 +639,7 @@
    15275
   ],
   "sudoku.js": [
-   "082ceb4ef48dc0242bc2e6d4cda8ab3682ffb7335f5fe06d8678aa1d88673814",
+   "fd78bf4474fe064c7273a278159f371edf1d4292ad413930af7c789296f51514",
    7202
   ],
   "tactic-model.js": [
