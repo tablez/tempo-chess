@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>益智回放与复盘 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc14">
+<link rel="stylesheet" href="finish.css?rev=zc24">
+<link rel="stylesheet" href="replay.css?rev=zc24">
+</head>
+<body>
+<header class="filmHead"><a class="logo" href="./?hall=1"><i></i>Z·Chess</a>
+ <a id="leave" href="progress.html?rev=zc24&view=scores">‹ 历史成绩</a>
+ <b id="subject">益智回放</b>
+ <a id="game" href="./?hall=1">回到游戏</a>
+</header>
+<p id="alert" role="status">正在还原操作记录…</p>
+<main class="room logicRoom cinema" id="player" hidden>
+ <aside id="left">
+  <section class="panel controls">
+   <nav id="tabs"><button id="watch">回放</button><button id="study">复盘</button></nav>
+   <div id="normal">
+    <div class="counter"><b id="position"></b><select id="rate" aria-label="播放速度"><option value="0.5">0.5 ×</option><option value="1" selected>1 ×</option><option value="2">2 ×</option><option value="4">4 ×</option></select></div>
+    <input id="clock" type="range" min="0" value="0" step="1" aria-label="操作进度">
+    <div class="buttons"><button id="home" aria-label="回到起点">起点</button><button id="prev">上一步</button><button class="primary" id="play">播放</button><button id="next">下一步</button><button id="end" aria-label="查看终盘">终盘</button></div>
+    <div id="compare"><button id="before">操作前</button><button id="after">操作后</button><button id="try" class="primary">从这步试练</button></div>
+   </div>
+   <div id="training" hidden>
+    <div class="counter"><b>试练 · 不计入成绩</b><button id="quit">返回复盘</button></div>
+    <div id="tools"></div>
+    <div class="buttons"><button id="undo">退一步</button><button id="reset">重试这步</button><button id="restart">从头试练</button></div>
+   </div>
+   <div id="insight" aria-live="polite"><h2 id="headline"></h2><p id="detail"></p></div>
+   <div id="turns"><h3>重点步骤</h3><div id="moments"></div></div>
+  </section>
+  <section class="panel report"><div id="numbers"></div>
+   <div class="trendHead"><b id="metric"></b><small>点图定位</small></div>
+   <div id="trend"><input id="plot" type="range" min="0" step="1" value="0" aria-label="按实战进度定位"></div><p id="record"></p><small id="scope"></small><button id="saveFilm">导出本局 JSON</button><small id="privacy">含原题和答案或雷位，可在进度中心导入。</small></section>
+ </aside>
+ <section class="stage">
+  <div id="north" class="spread"><b id="state"></b><span id="date"></span></div>
+  <div id="board"></div>
+  <div id="south" class="spread"><b id="move"></b><small id="stats"></small></div>
+ </section>
+</main>
+<script src="lobby.js?rev=zc24"></script>
+<script type="module" src="replay.js?rev=zc24"></script>
+</body></html>

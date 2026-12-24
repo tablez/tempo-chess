@@ -1,5 +1,6 @@
+import {movieLinks} from './puzzle-tape.js?rev=zc24'
 import {puzzles,label,entries,rename,remove,resume,info,stamp,mode} from './progress-store.js?rev=zc11'
-import {importSlot,validScore,bundle,merge} from './progress-transfer.js?rev=zc11'
+import {importSlot,validScore,bundle,merge} from './progress-transfer.js?rev=zc24'
 const q=id=>document.getElementById(id)
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt=t=>Number.isFinite(t)&&Math.abs(t)<8e15?new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'原有记录'
@@ -113,7 +114,7 @@ function results(items){
  }))
  area.innerHTML='<div class="resultsHead"><b>完成 '+won.length+' / '+items.length+' 局</b><button id="exportScores">导出筛选成绩</button></div>'+
   (best.length?'<details open><summary>各难度无提示最佳用时</summary><div class="best">'+best.join('')+'</div></details>':'')+
-  items.slice(0,limit).map(x=>'<div class="resultRow"><span><b>'+esc(x.title||label[x.k])+'</b>　'+mode(x.k,x.level)+'<small>'+fmt(x.date)+'　·　提示 '+x.hints+' 次</small></span><span>'+stamp(x.elapsed)+'<small>'+(x.k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步</small></span><strong>'+(x.result===1?'完成':'未过关')+'</strong></div>').join('')
+  items.slice(0,limit).map(x=>'<div class="resultRow"><span><b>'+esc(x.title||label[x.k])+'</b>　'+mode(x.k,x.level)+'<small>'+fmt(x.date)+'　·　提示 '+x.hints+' 次</small></span><span>'+stamp(x.elapsed)+'<small>'+(x.k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步</small></span><strong>'+(x.result===1?'完成':'未过关')+'</strong>'+movieLinks(x.k,x,'center')+'</div>').join('')
  area.querySelector('#exportScores').onclick=()=>download(JSON.stringify(items,null,2),'益智成绩')
  return area
 }
@@ -174,7 +175,7 @@ q('allBackup').onclick=()=>{
   const data=bundle()
   if(!data.slots.length&&!data.scores.length)return status('还没有可备份的进度或成绩。')
   download(JSON.stringify(data),'ZChess-益智备份-'+Date.now())
-  status('已生成备份，含 '+data.slots.length+' 局进度、'+data.scores.length+' 条成绩。')
+  status('已生成备份，含 '+data.slots.length+' 局进度、'+data.scores.length+' 条成绩、'+data.films.length+' 份回放。')
  }catch(err){status(err.message,true)}
 }
 q('upload').onchange=async e=>{
@@ -187,7 +188,7 @@ q('upload').onchange=async e=>{
   if(data?.format==='ZChess.PuzzlePack.1'){
    const result=merge(data)
    switchView(result.slots?'pending':'scores','all');refresh()
-   status('新增 '+result.slots+' 局进度、'+result.scores+' 条成绩，跳过 '+result.skipped+' 条重复记录。')
+   status('新增 '+result.slots+' 局进度、'+result.scores+' 条成绩、'+result.films+' 份回放，跳过 '+result.skipped+' 条重复记录。')
    return
   }
   if(file.size>512*1024)throw Error('请选择 512 KB 以内的单局进度文件。')

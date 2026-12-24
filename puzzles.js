@@ -1,5 +1,6 @@
+import {beginTurn,addTurn,storeFilm,movieLinks} from './puzzle-tape.js?rev=zc24'
 import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc11'
-import {panel,report,trace,celebrate,freeze} from './finish.js?rev=zc16'
+import {panel,report,trace,celebrate,freeze} from './finish.js?rev=zc24'
 export function shuffle(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
@@ -11,7 +12,7 @@ export function puzzle(spec){
   const raw=()=>{try{return localStorage.getItem(activeKey(k))}catch{return null}}
   let snapshot=raw(),unsaved=false,scoreSaved=true,showTimer,stopTrace
   const skin=document.createElement('link')
-  skin.rel='stylesheet';skin.href='finish.css?rev=zc16';document.head.append(skin)
+  skin.rel='stylesheet';skin.href='finish.css?rev=zc24';document.head.append(skin)
   function cancelReport(){clearTimeout(showTimer)}
   function review(){
    cancelReport()
@@ -50,7 +51,7 @@ export function puzzle(spec){
   q('modes').innerHTML=btn('shelf','进度中心')+btn('rules','规则')
   action('shelf',()=>{
    interrupt();save(true)
-   if(!unsaved){location.href='progress.html?game='+k;return}
+   if(!unsaved){location.href='progress.html?rev=zc24&game='+k;return}
    modal('当前进度尚未保存','<p>本机空间不足或已关闭存储。离开前可导出备份，之后在进度中心导入。</p>'+btn('emergency','导出当前进度')+' <a href="progress.html">离开并打开进度中心</a>')
    action('emergency',()=>download({format:'ZChess.Puzzle.1',game:k,state:s},name+'-进度'))
   })
@@ -62,6 +63,13 @@ export function puzzle(spec){
    }
    s.paused=paused
    unsaved=!put('active',s)
+   if(unsaved&&s.tape){
+    const old=s.tape
+    delete s.tape
+    unsaved=!put('active',s)
+    if(unsaved)s.tape=old
+    else toast('空间不足，优先保存当前棋盘。此前操作将无法回放。')
+   }
    if(!unsaved)snapshot=JSON.stringify(s)
    else if(!passive)toast('无法写入本机，可点进度中心导出备份。')
   }
@@ -90,15 +98,17 @@ export function puzzle(spec){
    extra=preferences();paused=false;hint='';save();draw()
    if(retained)toast('上一局已保留，随时可在进度中心继续。')
   }
-  function change(fn,record=true){
+  function change(fn,record=true,cell){
    if(s.result||paused)return
    if(snapshot!==raw()){syncPuzzle();toast('其他页面已更新进度，请重新确认。');return}
    const prev=record&&spec.undo?checkpoint(s):null
+   const tape=record?beginTurn(k,s):null
    let result=fn()
    if(result===false)return
    if(record){
     s.started=true;s.moves+=Number.isInteger(result)&&result>0?result:1;hint=''
     if(prev)remember(s,prev)
+    addTurn(k,s,tape,cell)
    }
    if(record||extra.mark)s.updated=Date.now()
    if(s.result){
@@ -109,7 +119,10 @@ export function puzzle(spec){
     const row={date:s.finishedAt,level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints}
     const next=[row,...(Array.isArray(recent)?recent:[])].slice(0,500)
     scoreSaved=!unsaved&&safe&&put('scores',next)
-    if(scoreSaved)stats=next
+    if(scoreSaved){
+     stats=next
+     if(!storeFilm(k,s,row))toast('已记录成绩，回放未能保存。')
+    }
     else toast('成绩未写入，请检查本机存储。')
    }else save()
    draw()
@@ -165,7 +178,10 @@ export function puzzle(spec){
    action('new',()=>start(+q('level').value))
    action('pause',()=>{paused=!paused;s.updated=Date.now();save();draw()})
    for(const id of ['undo','redo'])action(id,()=>{
+    if(snapshot!==raw()){syncPuzzle();return}
+    const tape=beginTurn(k,s)
     if(!rewind(s,id==='redo'))return toast('这一步无法恢复，当前进度已保留。')
+    addTurn(k,s,tape,null,id==='undo')
     s.updated=Date.now();extra=preferences();hint='';save();draw()
    })
    action('hint',()=>{s.updated=Date.now();s.hints++;hint=spec.hint(s,extra);save();draw()})
@@ -210,7 +226,7 @@ export function puzzle(spec){
    modal(name+' · 本地战绩','<p>最近 '+history.length+' 局 · 完成 '+won.length+' 局</p>'+spec.levels.map((v,i)=>{
     const best=won.filter(x=>x.level===i&&!x.hints).sort((a,b)=>a.elapsed-b.elapsed)[0]
     return '<div class="spread"><b>'+v+'</b><small>无提示最佳　'+(best?stamp(best.elapsed):'—')+'</small></div>'
-   }).join('')+btn('export','导出成绩 JSON')+history.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次</div>').join(''))
+   }).join('')+'<p class="filmCaption">本机保留最近 30 局操作记录。蓝色表示未查看，灰色表示已打开。旧局仅保留成绩。</p>'+btn('export','导出成绩 JSON')+history.slice(0,60).map(x=>'<div class="record">'+new Date(x.date).toLocaleString('zh-CN')+' · '+spec.levels[x.level]+' · '+(x.result===1?'成功':'失败')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次'+movieLinks(k,x)+'</div>').join(''))
    action('export',()=>download(stats,name+'-成绩'))
   })
   const eventIsForm=e=>e.ctrlKey||e.metaKey||e.altKey||['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName)
@@ -232,12 +248,18 @@ export function puzzle(spec){
   window.addEventListener('blur',interrupt)
   document.addEventListener('visibilitychange',()=>{if(document.hidden){interrupt();save(true)}})
   window.addEventListener('pagehide',()=>{interrupt();save(true)})
-  window.addEventListener('pageshow',e=>{if(e.persisted)syncPuzzle()})
+  window.addEventListener('pageshow',e=>{if(e.persisted){syncPuzzle();if(q('modal').open&&q('export'))q('library').click();else if(q('results')&&q('modal').open)report(ctx,s,spec,stats,start,review,false,scoreSaved)}})
   window.addEventListener('storage',e=>{
    if(e.key==='tempo.'+k+'.active')syncPuzzle()
    if(e.key==='tempo.'+k+'.scores'){const latest=get('scores',[]);if(Array.isArray(latest))stats=latest}
   })
   if(s)draw()
   else start(spec.defaultLevel??0)
+  if(new URLSearchParams(location.search).get('history')==='1'){
+   const path=new URL(location.href)
+   path.searchParams.delete('history')
+   history.replaceState(null,'',path)
+   q('library').click()
+  }
  }
 }

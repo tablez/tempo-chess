@@ -68,3 +68,19 @@
 
 #board.finished button{pointer-events:none}
 #results .playNext button.primary{padding-inline:6px}
+.filmLinks{display:flex;align-items:center;gap:6px;margin-top:8px}
+.filmLinks a{font-size:13px;font-weight:650;min-width:64px;text-decoration:none;text-align:center;color:white;background:#2160bf;border-radius:8px;padding:7px 12px}
+.filmLinks a.visited{background:#616c77}
+.filmLinks a:hover{filter:brightness(1.13)}
+.noFilm,.filmCaption{font-size:12px;color:var(--mute)}
+#results .filmLinks{justify-content:center}
+#results .filmLinks a{flex:1}
+#content .record:has(.filmLinks){position:relative;padding:12px 15px}
+@media(max-height:640px){#results .filmLinks{margin:3px auto}#results .filmLinks a{padding:5px}}
+
+@media(min-width:490px) and (max-height:490px){
+ #results:has(.filmLinks) .playNext{float:left;width:58%}
+ #results .filmLinks{padding-left:7px}
+ #results .afterGame{clear:both}
+ #results .afterGame button,#results .afterGame a{padding-block:4px}
+}

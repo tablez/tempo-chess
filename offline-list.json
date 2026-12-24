@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "7578de68e143",
+ "version": "f4b4108a7fda",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -123,12 +123,12 @@
    317687
   ],
   "finish.css": [
-   "28a60093fbf1e8c47f37200427ba8ddf4946e554b9b6501308d90418a136d79c",
-   4248
+   "2c4dffd9e0dd888c19fac236db18a3b6ddf3ea7818de18c15fd838cc3caab39d",
+   5111
   ],
   "finish.js": [
-   "5c07dc295e072ccdfe740a6475c8417aec503d3038c097cfd03eea0383511337",
-   9400
+   "0234911079f8aac41604e7117d48d13d30c37f5cfded533d2ccd7b73b054f069",
+   9585
   ],
   "five.js": [
    "b98ec6a9f351f90be66a89d34734a0f53a00f13a7fbfbea918463fad333d8c62",
@@ -163,11 +163,11 @@
    18661
   ],
   "hall.js": [
-   "9ff97b01886e050eec42569f1b2b7e8aa0fd09a57894ce57e564770777b69e6d",
+   "3bf84f32e7f99a7db4bd1658b1881db791c650fbcd343d6ad8b68cb0eaad16d3",
    10818
   ],
   "index.html": [
-   "543d8ce213b48660d76dd39f4ed41679668fc60bd815427ee1c6d22d80d35199",
+   "0fa719137bcd186121e1cc5c4468ee90884a4e2590d3c7ca9f2eda22101f28f9",
    627
   ],
   "interaction.js": [
@@ -243,7 +243,7 @@
    1896
   ],
   "lobby.js": [
-   "5ec9e1110099c336b670e3951936766290b4b14e00e1c2bfc94a9b09e05f3af5",
+   "88d9cdaaef4650a6e1546d870e8200928cb18fafa7d1e60c3df99967d3f0d03d",
    6664
   ],
   "look.js": [
@@ -254,9 +254,13 @@
    "31db69a95d39598152c5387fa5ab103d5400fc51b275e2563c8c591a72118b2d",
    3753
   ],
+  "mine-turn.js": [
+   "04d254aa3ae4eb9537f38f96f2905203be91e6b35d2d61c1fd5e8c43e1cc4df8",
+   754
+  ],
   "mines.js": [
-   "c577a5264b7c4e3e6adf16327af1057c3a158fb118461fde835b7a7cd9fd6315",
-   3783
+   "7c152bbb38375a57fb57c137d53578aa00bbd800470da0dab8d80a35cc700269",
+   3195
   ],
   "offline.js": [
    "92b3578a2986b004043e2c01227114dc6ab488fdd32fc1f7969cd3f632778b32",
@@ -319,32 +323,40 @@
    12158
   ],
   "progress-center.js": [
-   "30155898b4fdc1cfbbdd6b1f591e7b474c414bf34f164802264824f43a6c607a",
-   10693
+   "edeb10e6b49ad940cbdda43b4fdbda118a5faf3c357560a1ad45b63878b80184",
+   10839
   ],
   "progress-store.js": [
    "66beda704e34d1c758c431bff446964cc2d45e0e90d8a2b4a4bd499fd41c5586",
    5926
   ],
   "progress-transfer.js": [
-   "93775db71a118fdc581115f95bf45cb1cb3254ce1e737f347ccf710ce8a51566",
-   5665
+   "cda4aef05cae65302d3a230596ea37a2fc681600d6244ac38949645e9f4a8598",
+   6781
   ],
   "progress.css": [
-   "306bced8904469fd3a23ad75e1e2dba32a82b70067f4efee321d543d3223df6f",
-   5312
+   "961e9bdba4e80f2b823d2bf294ace016b195d480080f2586361069636535d74c",
+   5930
   ],
   "progress.html": [
-   "2d2b7e48fb2f0afaa9ce2153513c785b9fc9ad913b883e2a6fcc5da76500a4a5",
+   "10a9f0d809aa3f9196d081d714f6e705c795ae7fdc5c087f66d0030bc802f7fd",
    1996
   ],
   "progress.js": [
    "91aef7d94f0e18bf8630223597e67805b35e84006b6235d1cf48b20895332b6b",
    4524
   ],
+  "puzzle-coach.js": [
+   "dad3a38d0b2fb1fc5c47b7d41386a6dc2907b85685bb45c9269d7c88929a24bd",
+   6618
+  ],
+  "puzzle-tape.js": [
+   "5e156e5ab823128388a7e9160d76562e4e31402b2440a497c007924b694313e1",
+   6682
+  ],
   "puzzles.js": [
-   "645c0946066f5d8f4bb4afc6d586367aa7178b2f75f7a04529a7fdfa71e0ba9b",
-   12880
+   "46b597ce2b45e4939f4425fde91dac63cefe57703134efd9f20a002912f8fdc2",
+   13978
   ],
   "rated-lines.js": [
    "0c3bc8bbcf33e5f8c0e21720be813be9b1d2d7e5e9ce33e09d2b3790dba450da",
@@ -357,6 +369,18 @@
   "records.js": [
    "83783841464c4250b47a8c9e2bd6dacb4ff55c1cfb9e5b337140d7f7a7aac3dc",
    2164
+  ],
+  "replay.css": [
+   "759f3601ad6ab497d26ab92a9a53ff23faa9b890a7e31ce68c6c39c3e8f4b960",
+   4696
+  ],
+  "replay.html": [
+   "085f91d2de403e68ccdb5020aac3ac66684e310e5639e751afdd3d70ff110fd2",
+   3028
+  ],
+  "replay.js": [
+   "8767cf6a2225312e1f7d4260e3ea96ec16dfc33a6821a7c97ba03ce80fa4b22d",
+   12668
   ],
   "replies.js": [
    "7849d0661ed6d1af25cf186709e9cd0fd559d02ecbf6a880797f2cdb32e44c85",
@@ -399,7 +423,7 @@
    21350
   ],
   "slide.js": [
-   "a7af8c1b1a8cfd98d65c4661727cd0f98cbeb0b9626982412a2cebdfdaa8f209",
+   "6cc0984d7843bdd3b356258633aa859c466c79ed129d3f4dfd344973bc414fd6",
    8927
   ],
   "star.js": [
@@ -423,7 +447,7 @@
    15275
   ],
   "sudoku.js": [
-   "16ddd61a8f30bc6677fa18075ad99dfe98bb0d572d80599ef0137ecddd566a0d",
+   "13dda16a3969a525143abe651d2adf545bc42251b73507371b7a5de7075c3f38",
    7715
   ],
   "theory.js": [

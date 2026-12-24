@@ -1,3 +1,4 @@
+import {capacity,filmFor,filmKey,readFilm,validateTape} from './puzzle-tape.js?rev=zc24'
 import {isPlayable,park,rewind,puzzles,entries} from './progress-store.js?rev=zc11'
 function check(ok){
  if(!ok)throw Error('进度文件格式或局面有误。未改动任何存档。')
@@ -52,6 +53,7 @@ export function unpack(file){
   }
   s[prop]=x[prop]
  }
+ if(x.tape)s.tape=validateTape(k,{...s,tape:x.tape})
  return {k,s}
 }
 export function importSlot(file){
@@ -86,7 +88,15 @@ export function bundle(){
   return {game:k,state:s}
  })
  const scores=puzzles.flatMap(k=>readScores(k).map(x=>({...cleanScore(k,x),k})))
- return {format:'ZChess.PuzzlePack.1',slots,scores}
+ const films=[]
+ for(const row of scores){
+  const f=filmFor(row.k,row)
+  if(f){
+   readFilm(row.k,row,f,false)
+   films.push({game:row.k,data:f})
+  }
+ }
+ return {format:'ZChess.PuzzlePack.1',slots,scores,films}
 }
 function signature(k,s){
  const marks=s.notes?.map((_,i)=>s.marks?.[i]||0)
@@ -123,6 +133,24 @@ export function merge(file){
   added+=rows.length-before
   changes.push([scoreKey(k),JSON.stringify(rows.sort((a,b)=>b.date-a.date))])
  }
+ const films=file.films??[]
+ check(Array.isArray(films)&&films.length<=capacity*3)
+ const unique=new Set()
+ for(const {game:k,data:f} of films){
+  const row=incoming.find(r=>r.k===k&&r.row.date===f?.date)?.row
+  check(row&&puzzles.includes(k))
+  readFilm(k,row,f,false)
+  const key=filmKey(k,row)
+  check(!unique.has(key))
+  unique.add(key)
+  if(localStorage.getItem(key)===null)changes.push([key,JSON.stringify(f)])
+ }
+ const newFilms=changes.filter(([key])=>key.startsWith('tempo.film.'))
+ for(const k of puzzles){
+  const prefix='tempo.film.'+k+'.'
+  if(Object.keys(localStorage).filter(x=>x.startsWith(prefix)).length+newFilms.filter(([key])=>key.startsWith(prefix)).length>capacity)
+   throw Error('合并后单款游戏超过 30 份回放。为保留旧记录，已取消导入。')
+ }
  const rollback=[]
  try{
   for(const {k,s} of pending)rollback.push([park(k,s),null])
@@ -138,5 +166,5 @@ export function merge(file){
   }
   throw Error('本机存储空间不足或不可用，已撤回本次导入。')
  }
- return {slots:pending.length,scores:added,skipped:file.slots.length+file.scores.length-pending.length-added}
+ return {slots:pending.length,scores:added,films:newFilms.length,skipped:file.slots.length+file.scores.length-pending.length-added}
 }

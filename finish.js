@@ -1,3 +1,4 @@
+import {movieLinks} from './puzzle-tape.js?rev=zc24'
 import {rewind,stamp,mode,label} from './progress-store.js?rev=zc11'
 const point=(s,i)=>'第 '+(Math.floor(i/s.n)+1)+' 行 '+(i%s.n+1)+' 列'
 const opened=s=>s.open.filter((v,i)=>v&&s.b[i]!==-1).length
@@ -52,11 +53,12 @@ export function report(ctx,s,spec,stats,start,review,fresh,saved){
  const win=s.result===1,next=win&&s.level+1<spec.levels.length
  const tools=btn('again','再来一局',next?'':'primary')+(next?btn('advance','挑战 '+mode(k,s.level+1),'primary'):'')
  const recorded=!s.finishedAt||stats.some(r=>r?.date===s.finishedAt&&r.level===s.level&&r.moves===s.moves&&r.result===s.result)
+ const film=saved&&s.finishedAt?movieLinks(k,{...s,date:s.finishedAt},'result'):''
  const badge=saved&&recorded?comparison(s,stats):'未找到本局成绩，请检查本机存储'
  modal(label[k]+' · '+mode(k,s.level),'<section id="results" class="'+(win?'won':'lost')+'">'+
   '<div class="resultArt">'+(fresh&&win?burst():'')+(win?trophy:flag)+'</div><h2>'+heading(k,s)+'</h2><p>'+explain(k,s)+'</p>'+
   '<strong class="personal">'+badge+'</strong><div class="numbers">'+metrics(k,s)+'</div>'+
-  '<div class="playNext">'+tools+'</div><div class="afterGame">'+btn('showBoard','查看终盘')+(possible(k,s)?btn('studyEnd',k==='mines'?'重看最后一步':'回看收尾'):'')+'<a href="progress.html?game='+k+'&view=scores">历史成绩 ↗</a></div></section>')
+  '<div class="playNext">'+tools+'</div>'+(film.includes('filmLinks')?film:'')+'<div class="afterGame">'+btn('showBoard','查看终盘')+(possible(k,s)?btn('studyEnd',k==='mines'?'重看最后一步':'回看收尾'):'')+'<a href="progress.html?rev=zc24&game='+k+'&view=scores">历史成绩 ↗</a></div></section>')
  const close=()=>q('modal').close()
  action('advance',()=>{close();start(s.level+1)})
  action('again',()=>{close();start(s.level)})

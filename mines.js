@@ -1,13 +1,8 @@
-import {puzzle,shuffle} from './puzzles.js?rev=zc16'
+import {adj,uncover} from './mine-turn.js?rev=zc24'
+import {puzzle,shuffle} from './puzzles.js?rev=zc24'
 function make(level){
  const n=[9,12,16][level]
  return {n,count:[10,23,45][level],open:Array(n*n).fill(false),flag:Array(n*n).fill(false),b:null}
-}
-function adj(n,i){
- let out=[]
- for(let y=Math.max(0,(i/n|0)-1);y<=Math.min(n-1,(i/n|0)+1);y++)
-  for(let x=Math.max(0,i%n-1);x<=Math.min(n-1,i%n+1);x++)if(y*n+x!==i)out.push(y*n+x)
- return out
 }
 function plant(s,i){
  const safe=new Set([i,...adj(s.n,i)])
@@ -17,18 +12,7 @@ function plant(s,i){
 function reveal(s,i){
  if(s.flag[i])return false
  if(!s.b)plant(s,i)
- const cells=adj(s.n,i)
- if(s.open[i]&&cells.filter(j=>s.flag[j]).length!==s.b[i])return false
- const chord=s.open[i],opened=[]
- const queue=chord?cells:[i]
- for(let j of queue){
-  if(s.flag[j]||s.open[j])continue
-  s.open[j]=true;opened.push(j)
-  if(s.b[j]===-1){s.result=-1;s.finalMove={cell:i,opened,chord};return}
-  if(!s.b[j])queue.push(...adj(s.n,j))
- }
- if(!opened.length)return false
- if(s.open.filter(Boolean).length===s.n*s.n-s.count){s.result=1;s.finalMove={cell:i,opened,chord}}
+ return uncover(s,i)
 }
 const spec={levels:['9 × 9','12 × 12','16 × 16'],make,plant,reveal,
  rules:'数字表示周围八格内的雷数。鼠标右键、触屏长按都可标旗，也可以切换标旗模式。标旗数正确时点已翻开的数字，可快速展开邻格。首击及相邻格安全。',
@@ -38,7 +22,7 @@ const spec={levels:['9 × 9','12 × 12','16 × 16'],make,plant,reveal,
    e.mark=-1
    if(right||e.flag){if(s.open[i])return false;s.flag[i]=!s.flag[i]}
    else return reveal(s,i)
-  })
+  },true,right||e.flag?-1-i:i)
  },
  bind(s,e,change,{action}){action('flag',()=>change(()=>{e.flag=!e.flag},false))},
  hint(s,e){

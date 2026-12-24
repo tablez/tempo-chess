@@ -2,6 +2,16 @@
 
 [打开训练室](https://tablez.github.io/tempo-chess/)
 
+## 从益智战绩回看和重试
+
+扫雷、数字拼图和数独结束后，点成绩单上的「回放」或「复盘」。换题以后，在游戏内的「战绩」和[进度中心的历史成绩](https://tablez.github.io/tempo-chess/progress.html?rev=zc24&view=scores)也能打开。蓝色的入口查看后各自变灰。
+
+回放按操作顺序播放，支持调速、拖动、左右方向键和点进度图定位。复盘可以对照操作前后，找出错旗与触雷、数独候选与冲突、拼图整排滑动和回到相同局面的位置。拼图的距离是各块偏离目标的横纵格数之和，不能表示最优解。扫雷提示只检查当时可见的单一数字，推断依赖已有旗子正确，另外会单独标明终盘核对的错旗。点「从这步试练」可从操作前继续，或从头练。沿用原来的雷位，试练首击也可能触雷。试练不会覆盖进行中的游戏、计时或战绩。
+
+每款最多保存最近 30 份回放和 500 条成绩。旧版成绩只有摘要。中途升级或记录过长时可能只保留末段，界面会标注。拼图最多记 4,096 次推动，另两款最多 1,200 次操作，操作数据约 32,000 字符开始滚动保留后半段。回放含撤销、重做，不记录停顿和标色。空间不足优先保存棋盘和成绩。
+
+回放页「导出本局 JSON」和进度中心「全部备份」可带走回放文件，在进度中心导入。文件可能含原题、答案、雷位和自定义名称，请妥善保存。单独导出的成绩列表只含摘要。导入后超过容量时取消整包操作，保留已有记录。
+
 ## 从一道题继续与 AI 下棋
 
 [实战训练](https://tablez.github.io/tempo-chess/lab.html?rev=zc23)提供 8 个可直接玩的续局挑战。试试[国际象棋守住王翼](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-shelter)、[中国象棋中路反击](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-horse)、[围棋两子逃生](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-liberty)或[五子棋造出双杀](https://tablez.github.io/tempo-chess/lab.html?rev=zc23&id=coach-fork)。第一步判断局部目标，使用提示也可完成。之后可以继续下到终局。完成标记单独存放在本浏览器，不进入题库、评测或备份。
