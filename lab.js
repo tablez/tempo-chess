@@ -1,6 +1,6 @@
-import {day,due,readCards,record,remove,games,guides} from './lab-store.js?rev=zc10'
-import {prepare,same} from './lab-position.js?rev=zc10'
-import {paint} from './grid.js?rev=zc10'
+import {day,due,readCards,record,remove,games,guides} from './lab-store.js?rev=zc11'
+import {prepare,same} from './lab-position.js?rev=zc11'
+import {paint} from './grid.js?rev=zc11'
 const q=id=>document.getElementById(id)
 const name=k=>Tempo.catalog[k][0]
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -83,7 +83,7 @@ function renderList(){
  q('total').textContent=list.length+' 题'
  const el=q('cards')
  if(!list.length){
-  el.innerHTML=!group.length?'<div class="emptyLab"><h2>收录第一道实战题</h2><p>从棋局或战绩进入 AI 复盘，点「收录这一步」。也可以在整盘分析后批量收录转折。</p>'+links()+'<a href="daily.html?rev=zc10">先练每日四棋 →</a></div>':'<div class="emptyLab"><p>没有符合条件的题目。</p>'+button('clear','清除筛选')+'</div>'
+  el.innerHTML=!group.length?'<div class="emptyLab"><h2>收录第一道实战题</h2><p>从棋局或战绩进入 AI 复盘，点「收录这一步」。也可以在整盘分析后批量收录转折。</p>'+links()+'<a href="daily.html?rev=zc11">先练每日四棋 →</a></div>':'<div class="emptyLab"><p>没有符合条件的题目。</p>'+button('clear','清除筛选')+'</div>'
   on('clear',()=>filter('all','','all'))
   return
  }

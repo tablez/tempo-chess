@@ -1,5 +1,5 @@
-import {puzzles,label,entries,rename,remove,resume,info,stamp,mode} from './progress-store.js?rev=zc10'
-import {importSlot,validScore,bundle,merge} from './progress-transfer.js?rev=zc10'
+import {puzzles,label,entries,rename,remove,resume,info,stamp,mode} from './progress-store.js?rev=zc11'
+import {importSlot,validScore,bundle,merge} from './progress-transfer.js?rev=zc11'
 const q=id=>document.getElementById(id)
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt=t=>Number.isFinite(t)&&Math.abs(t)<8e15?new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'原有记录'

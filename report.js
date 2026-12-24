@@ -14,18 +14,18 @@ async function collectTurns(batch){
  const session=rev,at=rev.at,output=$('labNotice')
  const indices=batch?quizItems().filter(i=>mode==='free'||moves[i].color===color).slice(0,6):[at-1]
  if(!indices.length){
-  output.textContent='当前评分未发现明显转折，可选中任一步单独收录。'
+  output.textContent=rev.scores.some(r=>!r.grade)?'还有轻量估算的局面。可先收录单步，或等引擎就绪后再提取转折。':'当前评分未发现明显转折，可选中任一步单独收录。'
   return
  }
  try{
-  const lab=await import('./lab-store.js?rev=zc10')
+  const lab=await import('./lab-store.js?rev=zc11')
   if(session!==rev||rev.at!==at)return
   lab.collectInto(output,indices.map(i=>trainingTurn(i,lab.topic)))
  }catch{output.textContent='暂时无法收录，请确认分析完成后重试。'}
 }
 $('saveTurn').onclick=()=>collectTurns(false)
 $('saveSwings').onclick=()=>collectTurns(true)
-$('visitLab').onclick=()=>{location.href='lab.html?game=chess&rev=zc10'}
+$('visitLab').onclick=()=>{location.href='lab.html?game=chess&rev=zc11'}
 function quizItems(){
  return rev.labels.map((v,i)=>v?.loss>=40&&v.cls!=='best'?i:-1).filter(i=>i>=0).sort((a,b)=>rev.labels[b].loss-rev.labels[a].loss)
 }

@@ -1,12 +1,23 @@
 'use strict'
 function startChess(){
  $('chessLoading').remove();$('app').hidden=false
- Engine.init()
+ const entry=Tempo.intent()
  const saved=read('current',null)
  let opts=null
- if(saved)try{opts=validate(saved)}catch{toast('上次的自动存档无法加载')}
+ const raw=Tempo.raw('current')
+ if(raw!==null&&raw.trim()!=='null'){
+  try{opts=validate(saved)}catch{return Tempo.unreadable('current',raw)}
+ }
+ Engine.init()
  newGame(opts?.mode||'study',{...opts,paused:true,skip:true})
- if(read('inCourse',false)){const id=drills.findIndex(d=>d.fen===read('drill',null));if(id>=0)enterDrill(id);else openCourse()}
+ if(!entry&&read('inCourse',false)){const id=drills.findIndex(d=>d.fen===read('drill',null));if(id>=0)enterDrill(id);else openCourse()}
+ if(entry?.action==='resume')write('inCourse',false)
+ if(entry?.action==='library')return library()
+ if(['replay','review'].includes(entry?.action)){
+  const x=entry.id==='active'?opts:shelf.find(r=>r.id===entry.id)
+  try{loadGame(validate(x),entry.action)}catch{toast('这份棋谱无法打开，当前局已保留。')}
+  return
+ }
  if(opts)toast('已恢复上次对局')
 }
 openings.forEach(([title],i)=>$('book').add(new Option(title,i)))
@@ -34,7 +45,8 @@ for(let k of ['auto','silent'])$(k).onchange=()=>{
  pref[k]=$(k).checked;write('settings',pref);paused=false;renderTurn()
 }
 $('engineInfo').onclick=()=>{
- if(!Engine.ready)Engine.retry()
+ if(Engine.broken)Engine.retry()
+ else if(!Engine.ready)toast((Engine.fast?'Stockfish 10 已可用。':'轻量估算已可用。')+'完整引擎正在后台加载，完成后自动切换。')
  else toast('Stockfish 17.1 Lite · 在浏览器本地计算，分数以白方为正')
 }
 window.addEventListener('enginechange',engineStatus)

@@ -23,14 +23,16 @@ const Engine=(()=>{
  const asset='stockfish-17.1-lite-single-03e3232'
  const cacheKey='tempo-engine-17.1-03e3232'
  const tell=()=>window.dispatchEvent(new Event('enginechange'))
- let fast,fastReady=false
+ let fast,fastReady=false,fastTimer,primeAttempts=0
  function prime(){
   if(fast||ready)return
+  primeAttempts++
   try{
    const f=fast=new Worker('stockfish.js')
+   fastTimer=setTimeout(()=>{if(f===fast&&!fastReady)dropFast()},16000)
    f.onmessage=e=>{
     if(f!==fast)return
-    if(e.data==='readyok'){fastReady=true;tell()}
+    if(e.data==='readyok'){clearTimeout(fastTimer);fastReady=true;tell()}
     else if(current?.old)message(e.data)
    }
    f.onerror=()=>{if(f===fast)dropFast()}
@@ -38,11 +40,13 @@ const Engine=(()=>{
   }catch{dropFast()}
  }
  function dropFast(){
+  clearTimeout(fastTimer)
   fast?.terminate();fast=null;fastReady=false
   if(current?.old){
    clearTimeout(watch)
    const job=current;current=null;job.finish(quick(job.fen))
   }
+  if(!ready&&primeAttempts<2)setTimeout(prime,1200)
   tell()
  }
  async function init(){
@@ -61,6 +65,7 @@ const Engine=(()=>{
      else cached=true
     }
    }catch{}
+   if(controller!==cancel)return
    if(!data){
     prime()
     await new Promise(ok=>setTimeout(ok,1100))
@@ -85,7 +90,7 @@ const Engine=(()=>{
   blob=null;controller?.abort();controller=null
  }
  function fail(){
-  clearTimeout(boot);clearTimeout(watch);release()
+  clearTimeout(boot);if(!current?.old)clearTimeout(watch);release()
   if(cached&&window.caches)caches.delete(cacheKey).catch(()=>{})
   worker?.terminate();worker=null;ready=false;broken=true
   if(current&&!current.old){const job=current;current=null;job.finish(quick(job.fen))}
@@ -162,7 +167,7 @@ const Engine=(()=>{
  }
  return {init,analyse,lookup,get ready(){return ready},get broken(){return broken},
   get progress(){return progress},get cached(){return cached},get fast(){return fastReady},
-  retry(){if(!ready){worker?.terminate();worker=null;clearTimeout(boot);release();init();tell()}}}
+  retry(){if(!ready){primeAttempts=0;worker?.terminate();worker=null;clearTimeout(boot);release();init();tell()}}}
 })()
 function verdict(pre,after,actual){
  const top=pre.choices[0]?.pv[0],same=top===actual.from+actual.to+(actual.promotion||'')

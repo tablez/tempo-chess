@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc10'
+import {paint,square} from './grid.js?rev=zc11'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -45,6 +45,7 @@ function themes(){
 }
 export function mount(root,k,g){
  const name=Tempo.catalog[k][0],get=(key,d)=>Tempo.get(k+'.'+key,d),put=(key,v)=>Tempo.put(k+'.'+key,v)
+ const entry=Tempo.intent()
  root.innerHTML='<header class="roomHead"><span class="roomBrand">Z·Chess</span>'+btn('home','‹　换棋')+'<strong>'+name+'</strong><nav id="modes"></nav><div class="row">'+btn('library','战绩')+btn('look','外观')+'</div></header><main class="room"><aside id="left"></aside><section class="stage"><div class="spread" id="north"></div><div id="board"></div><div class="spread" id="south"></div></section></main><dialog id="modal"><div class="spread"><h2 id="dialogTitle"></h2>'+btn('close','✕')+'</div><div id="content"></div></dialog><div id="notice" role="status" hidden></div>'
  action('close',()=>q('modal').close())
  action('home',Tempo.home)
@@ -125,10 +126,10 @@ export function mount(root,k,g){
  function reset(){
   chosen=tip=chain=marking=null;branch=null;showArea=false;roll=0
  }
- function open(r,kind='',id=-1,test=false){
+ function open(r,kind='',id=-1,test=false,verified=null){
   cancel();reset();q('modal').close()
   lesson=id;quiz=test;assisted=false;view=kind;analyses={}
-  ;[game,states]=check(r,false)
+  ;[game,states]=verified||check(r,false)
   if(id>=0)game.mode='lesson'
   if(!kind&&g.dice)roll=game.pendingDie||0
   flip=game.side<0&&!g.stones&&!g.dice
@@ -158,7 +159,7 @@ export function mount(root,k,g){
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=zc10');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=zc11');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -199,7 +200,7 @@ export function mount(root,k,g){
   }
   if(lightMode)return fallback()
   try{
-   if(!worker)worker=new Worker('./think.js?rev=zc10')
+   if(!worker)worker=new Worker('./think.js?rev=zc11')
    worker.onmessage=e=>{
     if(token!==request||e.data.token!==token)return
     clearTimeout(watchdog)
@@ -502,12 +503,12 @@ export function mount(root,k,g){
   const add=indices.filter(i=>analyses[i]?.rows?.length).slice(0,6)
   const el=document.createElement('div')
   el.className='row wrap labOffer'
-  el.innerHTML=(add.length?btn('saveTurn',batch?'收录 '+add.length+' 个转折':'收录这一步'):'<small>未发现明显失误，可逐步挑选。</small>')+'<a href="lab.html?game='+k+'&rev=zc10">实战训练 ↗</a>'
+  el.innerHTML=(add.length?btn('saveTurn',batch?'收录 '+add.length+' 个转折':'收录这一步'):'<small>未发现明显失误，可逐步挑选。</small>')+'<a href="lab.html?game='+k+'&rev=zc11">实战训练 ↗</a>'
   q('analysis').append(el)
   action('saveTurn',async()=>{
    const session=game,data=analyses
    try{
-    const lab=await import('./lab-store.js?rev=zc10')
+    const lab=await import('./lab-store.js?rev=zc11')
     if(el.isConnected)lab.collectInto(el,add.map(i=>lab.boardCard(k,session,i,data[i])))
    }catch{toast('无法加载实战训练，请稍后重试。')}
   })
@@ -656,5 +657,19 @@ export function mount(root,k,g){
  let saved=get('active',null)
  if(g.dice&&saved?.moves?.length===0&&!saved.pendingDie&&saved.quickLaunch===undefined)saved.quickLaunch=get('quickLaunch',true)
  if(k==='go'&&saved?.moves?.length===0&&!get('boardSize',0))saved.n=size
- try{open(saved||make(preferred()))}catch{open(make(size));toast('上次自动存档无法读取')}
+ const raw=Tempo.raw(k+'.active')
+ let initial
+ if(raw!==null&&raw.trim()!=='null'){
+  try{initial=check(saved)}catch{return Tempo.unreadable(k+'.active',raw)}
+ }
+ open(saved||make(preferred()),'',-1,false,initial)
+ if(entry?.action==='library')library()
+ if(['replay','review'].includes(entry?.action)){
+  const record=entry.id==='active'?active:book.find(r=>r.id===entry.id)
+  try{
+   if(!record?.moves?.length)throw Error('记录已失效')
+   const verified=check(record)
+   open(verified[0],entry.action,-1,false,verified)
+  }catch{toast('这份棋谱无法打开，当前局已保留。')}
+ }
 }

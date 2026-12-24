@@ -1,5 +1,5 @@
-import {games,chess,position} from './daily-tasks.js?rev=zc10'
-import {square} from './grid.js?rev=zc10'
+import {games,chess,position} from './daily-tasks.js?rev=zc11'
+import {square} from './grid.js?rev=zc11'
 export const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const idx=s=>s.charCodeAt(0)-97+(8-Number(s[1]))*8
 const pair=u=>[idx(u),idx(u.slice(2)),u[4]||'']

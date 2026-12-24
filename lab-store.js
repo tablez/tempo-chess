@@ -94,7 +94,7 @@ export function collectInto(el,items){
  try{
   const {created,existing}=collect(items)
   const link=document.createElement('a')
-  link.href='lab.html?rev=zc10'+(items.length===1?'&id='+(created[0]||existing[0]).id:'&game='+items[0].k)
+  link.href='lab.html?rev=zc11'+(items.length===1?'&id='+(created[0]||existing[0]).id:'&game='+items[0].k)
   link.textContent=items.length===1?'独立重练 ↗':'打开实战训练 ↗'
   link.style.color='var(--accent)'
   el.replaceChildren((created.length?'已收录 '+created.length+' 题':'已在题库')+(created.length&&existing.length?'，跳过重复 '+existing.length+' 题':'')+'　',link)
