@@ -26,15 +26,15 @@ function pos(j,d){
  if(d>=52)return (j<4?52:58)+d-52
  return (d+(j<4?1:27))%52
 }
-function build(p,t){
+function build(p,t,quickLaunch){
  let b=Array(72).fill(0)
  p.forEach((d,j)=>{if(d<57)b[pos(j,d)]+=j<4?1:-1})
- let o={b,p,n:16,t}
+ let o={b,p,n:16,t,quickLaunch}
  if(p.slice(0,4).every(x=>x===57))o.win=1
  if(p.slice(4).every(x=>x===57))o.win=-1
  return o
 }
-function make(){return build(Array(8).fill(-1),1)}
+function make(n,quickLaunch=false){return build(Array(8).fill(-1),1,quickLaunch)}
 function next(d,die){
  if(d===-1)return 0
  let x=d+die
@@ -47,19 +47,26 @@ function legal(s,die=s.roll){
  let moves=[],offset=s.t===1?0:4
  for(let j=offset;j<offset+4;j++){
   const d=s.p[j],a=pos(j,d)
-  if(d===57||d<0&&die!==6||moves.some(m=>m[0]===a))continue
+  if(d===57||d<0&&!(s.quickLaunch?die%2===0:die===6)||moves.some(m=>m[0]===a))continue
   moves.push([a,pos(j,next(d,die)),die])
  }
  return moves.length?moves:[[-1,-1,die]]
 }
 function play(s,[a,d,die]){
- let p=s.p.slice()
+ let p=s.p.slice(),route=[]
  if(a>=0){
   let i=p.findIndex((x,j)=>x<57&&pos(j,x)===a)
-  p[i]=next(p[i],die)
+  const start=p[i]
+  p[i]=next(start,die)
+  route.push(a)
+  if(start>=0)for(let step=1;step<=die;step++){
+   const x=start+step
+   route.push(pos(i,x>57?114-x:x))
+  }
+  if(route.at(-1)!==d)route.push(d)
   if(d<52)p.forEach((x,j)=>{if((j<4)!==(i<4)&&pos(j,x)===d)p[j]=-1})
  }
- return build(p,die===6?s.t:-s.t)
+ return {...build(p,die===6?s.t:-s.t,s.quickLaunch),route}
 }
 function analyze(s){
  return legal(s).map(m=>{
@@ -69,8 +76,16 @@ function analyze(s){
  }).sort((a,b)=>b.v-a.v)
 }
 const landed=s=>[s.p.slice(0,4),s.p.slice(4)].map(a=>a.filter(x=>x===57).length)
-export default {names:['红方','蓝方'],make,legal,play,analyze,layout,dice:true,scale:6,
- sym:p=>Math.abs(p)>1?'✈'+Math.abs(p):'✈',coord:(_,i)=>i>=64?'机库 '+(i-63):'航点 '+(i+1),
+function choices(s,allowed){
+ return allowed.filter(m=>m[0]>=0).map(([a,d,die])=>{
+  const j=s.p.findIndex((x,i)=>x!==57&&pos(i,x)===a),start=s.p[j]
+  const label=d===57||d===63?'到达终点':s.b[d]*s.t<0?'撞回对手':start<0?'起飞':start+die>57?'折返':next(start,die)>start+die?'跳 4 格':'前进 '+die+' 格'
+  return {a,d,label,id:j%4+1}
+ })
+}
+export default {landed,choices,names:['红方','蓝方'],make,legal,play,analyze,layout,dice:true,scale:6,
+ sym:(p,s,i)=>Math.abs(p)>1?'×'+Math.abs(p):'✈<small>'+(s.p.findIndex((x,j)=>x!==57&&pos(j,x)===i)%4+1)+'</small>',
+ coord:(_,i)=>i>=64?'机库 '+((i-64)%4+1):'航点 '+(i+1),
  label:(s,[a,d,r])=>r+'点 · '+(a<0?'跳过':a>=64?'起飞':d===57||d===63?'到达':(a+1)+'→'+(d+1)),
  status:s=>'已到达　红 '+landed(s)[0]+' · 蓝 '+landed(s)[1],
- rules:'双人简版。掷 6 起飞或移动，并多掷一次。点高亮飞机，按点数顺行，外圈前 44 步落在同色点跳 4 格。落在对方飞机上把它们送回机库，己方叠放时每次只走一架。绕一圈进入本方彩色跑道，超过终点需反弹，四架全部到达获胜。'}
+ rules:'双人简版。轻松模式掷 2、4、6 可起飞，经典模式掷 6 起飞。掷 6 可再掷一次，没有可移动的飞机会自动过回合。点亮起的飞机或左侧对应按钮，按点数顺行，外圈前 44 步落在同色点跳 4 格。落在对方飞机上把它们送回机库，己方叠放时每次只走一架。绕一圈进入本方彩色跑道，超过终点需反弹，四架全部到达获胜。'}

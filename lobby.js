@@ -10,7 +10,7 @@ window.Tempo=(()=>{
   jungle:['斗兽棋','河流 · 陷阱','虎','clay'],
   sudoku:['数独','推理 · 填数','9','blue'],
   mines:['扫雷','标记 · 排除','⚑','sun'],
-  slide:['15 Puzzle','滑动 · 排序','15','sage']
+  slide:['15 Puzzle','3×3 至 15×15','15','sage']
  }
  const root=document.querySelector('#lobby'),q=s=>document.querySelector(s)
  function get(k,d){try{return JSON.parse(localStorage.getItem('tempo.'+k))??d}catch{return d}}
@@ -22,8 +22,8 @@ window.Tempo=(()=>{
  function warm(active){
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc3','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=zc3'])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc3','room.css?rev=zc3')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc4','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=zc4'])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc4','room.css?rev=zc4')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -66,14 +66,14 @@ window.Tempo=(()=>{
   }
  }
  async function launch(k){
-  if(k==='chess')return location.replace('chess.html?rev=zc3')
+  if(k==='chess')return location.replace('chess.html?rev=zc4')
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='room.css?rev=zc3'
+  link.rel='stylesheet';link.href='room.css?rev=zc4'
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=zc3'),import('./'+k+'.js?rev=zc3'),ready,import('./grid.js?rev=zc3'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc3')]:[])])
+   const [room,game]=await Promise.all([import('./room.js?rev=zc4'),import('./'+k+'.js?rev=zc4'),ready,import('./grid.js?rev=zc4'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc4')]:[])])
    const route=new URL(location.href)
    route.searchParams.delete('hall');route.searchParams.set('play',k)
    history.replaceState(null,'',route)

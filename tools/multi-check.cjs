@@ -83,6 +83,20 @@ async function run(){
  assert.equal(star.make().b.length,121)
  s=jungle.make();s.b.fill(0);s.b[21]=6
  assert(jungle.legal(s).some(m=>m[1]===24));s.b[22]=-1;assert(!jungle.legal(s).some(m=>m[1]===24))
+ for(let quick of [false,true]){
+  const initial=flight.make(16,quick)
+  for(let roll=1;roll<=6;roll++){
+   const moves=flight.legal(initial,roll)
+   assert.equal(moves.length,(quick?roll%2===0:roll===6)?4:1)
+   assert.equal(flight.play(initial,moves[0]).t,roll===6?1:-1)
+  }
+  const near={...initial,p:[56,57,57,57,-1,-1,-1,-1]}
+  const bounce=flight.play(near,flight.legal(near,4)[0])
+  assert.equal(bounce.p[0],54);assert.deepEqual(bounce.route,[56,57,56,55,54])
+  assert.equal(flight.play(near,flight.legal(near,1)[0]).win,1)
+  const attack={...initial,p:[0,-1,-1,-1,28,28,-1,-1]}
+  assert.deepEqual(flight.play(attack,flight.legal(attack,2)[0]).p,[2,-1,-1,-1,-1,-1,-1,-1])
+ }
  s=flight.make()
  for(let i=0;i<2000&&s.win===undefined;i++){
   let roll=1+Math.floor(Math.random()*6)
@@ -93,7 +107,15 @@ async function run(){
   for(let i=0;i<4;i++){
    s=sudoku.make(level);assert.equal(sudoku.solutions(s.b),1)
    s=mines.make(level);mines.reveal(s,0);assert.equal(s.b[0],0);assert.equal(s.b.filter(x=>x===-1).length,s.count)
+  }
+ }
+ for(let level=0;level<13;level++){
+  for(let i=0;i<4;i++){
    s=slide.make(level)
+   assert.equal(s.n,level+3);assert.equal(new Set(s.b).size,s.n*s.n)
+   const ui={};slide.hint(s,ui)
+   const a=s.b.indexOf(0),j=ui.mark
+   assert.equal(Math.abs(a%s.n-j%s.n)+Math.abs((a/s.n|0)-(j/s.n|0)),1)
    let inv=0
    s.b.forEach((v,i)=>{if(v)inv+=s.b.slice(i+1).filter(x=>x>0&&x<v).length})
    assert.equal((inv+(s.n%2?0:Math.floor(s.b.indexOf(0)/s.n)+1))%2,0)

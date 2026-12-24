@@ -55,10 +55,11 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
   if(opt.chain?.libs.has(i))classes.push('liberty')
   if(selected===i)classes.push('sel')
   if(targets.includes(i))classes.push('target')
+  if(opt.landings?.includes(i))classes.push('landing')
   if(last?.includes(i)&&last.slice(0,2).includes(i))classes.push('recent')
   if(tip?.slice(0,2).includes(i))classes.push('tip')
   if(s.glow?.includes(i))classes.push('won')
-  let label=(g.coord?.(s,i)||(k==='xiang'?'九八七六五四三二一'[i%9]+'路 第'+(10-(i/9|0))+'行':square(i,g.cols||s.n,g.columns)))+(p?' '+g.names[p>0?0:1]+(g.sym?.(p,s,i)||''):'')
+  let label=(g.coord?.(s,i)||(k==='xiang'?'九八七六五四三二一'[i%9]+'路 第'+(10-(i/9|0))+'行':square(i,g.cols||s.n,g.columns)))+(p?' '+g.names[p>0?0:1]+(g.sym?.(p,s,i)||'').replace(/<[^>]+>/g,''):'')
   body+='<button class="'+classes.join(' ')+'" aria-label="'+label+'" title="'+label+'" style="left:'+x+'%;top:'+y+'%" data-i="'+i+'">'
   if(p)body+='<span class="man '+(stones?'stone ':'')+(p===1||p>0?'first':'second')+'">'+(opt.labels?.[i]?'<b>'+opt.labels[i]+'</b>':(g.sym?.(p,s,i)||''))+'</span>'
   else if(area?.territory[i])body+='<i class="territory '+(area.territory[i]===1?'first':'second')+'"></i>'
@@ -91,6 +92,15 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
  }
  if(animate&&last[1]>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   let man=el.querySelector('[data-i="'+last[1]+'"] .man')
+  if(!man&&g.dice&&s.route?.length){
+   const destination=el.querySelector('[data-i="'+last[1]+'"]')
+   man=document.createElement('span')
+   man.className='man '+(last[1]===57?'first':'second')
+   man.textContent='✈'
+   destination.append(man)
+   const arriving=man
+   setTimeout(()=>arriving.remove(),1150)
+  }
   if(!man)return
   if(s.route?.length>2&&s.route.at(-1)===last[1]){
    const [u,v]=coords(last[1]);man.parentElement.style.zIndex=4

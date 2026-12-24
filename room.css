@@ -139,3 +139,214 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 @media(max-width:1250px){.roomBrand{display:none}}
 
 .record b{overflow-wrap:anywhere}
+
+/* Per-game controls. Keep the most frequent input next to the playing area. */
+.logicRoom{width:min(1140px,94%);grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:clamp(20px,3.4vw,50px);margin-top:clamp(12px,3vh,36px)}
+.logicRoom #left{gap:8px;padding-top:1px}
+.logicRoom .puzzleBoard,.logicRoom .stage>.spread{width:min(100%,max(340px,100dvh - 216px))}
+.logicRoom .puzzlePanel{padding:clamp(12px,1.5vw,22px)}
+.puzzlePanel h2{font-size:20px;margin-bottom:14px}
+.puzzlePanel .puzzleHint{font-size:13px;color:var(--accent);line-height:1.45}
+.puzzleSetup,.mineControls,.slideControls,.sudokuActions{display:grid;align-items:stretch;gap:6px;grid-template-columns:1fr auto auto}
+.puzzleSetup{padding-top:14px;border-top:1px solid var(--line);margin-top:14px}
+.puzzleSetup select{width:100%;font-variant-numeric:tabular-nums}
+.logicRoom button[aria-pressed=true],.logicRoom #flag.primary{background:var(--accent);color:var(--ink)}
+.logicRoom .stage .spread{font-variant-numeric:tabular-nums}
+#time{font:bold 18px/1.3 ui-monospace,monospace;letter-spacing:.04em}
+.sudokuRoom .digits{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sudokuRoom .digits button{height:clamp(46px,8vh,70px);padding:0;position:relative;font-size:clamp(23px,3vh,30px);font-weight:600}
+.digits button small{position:absolute;bottom:4px;right:8px;font-size:12px;font-weight:400}
+.digits button.filled{color:var(--mute);background:transparent;border-color:var(--line)}
+.digits button[aria-pressed=true],.digits button[aria-pressed=true]:hover{background:var(--accent);color:var(--ink)}
+.digits button[aria-pressed=true] small{color:inherit}
+.sudokuActions{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}
+.numberModes,.slideOptions{display:contents}
+.sudokuActions button{font-size:13px;padding:9px 0}
+.sudokuDetail{display:grid;gap:9px}
+.sudokuDetail label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}
+.sudokuDetail select{flex:1;padding:6px 9px}
+.markTools{display:flex;gap:10px;align-items:center}
+.markTools button:not(:last-child){width:24px;height:24px;border-radius:50%;background:var(--tag);box-shadow:inset 0 0 0 1px #0001;padding:0}
+.markTools button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+.markTools button:last-child{margin-left:auto;padding:6px 10px;font-size:13px}
+.sudokuBoard{border-radius:7px;border-color:var(--text)}
+.sudokuBoard button{font-size:5.9cqw;position:relative;font-weight:600;color:#236ace;border-color:color-mix(in srgb,var(--text) 21%,transparent);font-variant-numeric:tabular-nums}
+.sudokuBoard .fixed{font-weight:500;color:var(--text)}
+.sudokuBoard .shade{background:color-mix(in srgb,var(--text) 8%,var(--panel))}
+.sudokuBoard button.related:not(.selected):not(.same){box-shadow:inset 0 0 0 12cqw color-mix(in srgb,var(--accent) 7%,transparent)}
+.sudokuBoard button.painted{background:var(--tag);color:#23322f}
+.sudokuBoard button.same,.sudokuBoard button.same:hover{color:#483508;background:#ffdf64}
+.sudokuBoard button.selected,.sudokuBoard button.selected:hover{box-shadow:inset 0 0 0 max(2px,.48cqw) var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--text)}
+.sudokuBoard button.selected.same{background:#ffd549;color:#38321e}
+.sudokuBoard button.error{color:#be211a;text-decoration:underline;text-underline-offset:.12em}
+.sudokuBoard button.painted:after{content:"";position:absolute;width:19%;aspect-ratio:1;right:4%;top:4%;background:var(--tag);border-radius:100%;box-shadow:0 0 0 1px #0002}
+.sudokuBoard button.right{border-right:2px solid var(--text)}
+.sudokuBoard button.bottom{border-bottom:2px solid var(--text)}
+.sudokuBoard button span{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));font-size:2.5cqw;line-height:1.25}
+.sudokuBoard i.hit{background:#ffe15c;color:#382909;font-weight:bold;border-radius:20%}
+.slideRoom{width:min(1230px,95%)}
+.slideRoom .puzzleBoard,.slideRoom .stage>.spread{width:min(100%,max(340px,100dvh - 197px))}
+.slideControls{grid-template-columns:1.5fr 1fr 1fr 1fr}
+.slideControls button{padding:10px 3px;font-size:13px}
+.slideStats{margin:20px 0 12px}
+.slideStats progress{width:100%;accent-color:var(--accent);height:10px;margin:6px 0 14px}
+.slideStats p{font-size:13px}
+.colorsKey{display:flex;gap:3px}
+.colorsKey i{display:grid;place-items:center;font-weight:600;font-style:normal;background:hsl(var(--tileHue) 65% 86%);color:hsl(var(--tileHue) 55% 22%);height:27px;flex:1;font-size:12px;border-radius:4px}
+.slideBoard{gap:var(--gap);padding:var(--gap);border:1px solid var(--line);border-radius:12px}
+.slideBoard button,.slideBoard .solved{position:relative;background:hsl(var(--tileHue) 64% 86%);color:hsl(var(--tileHue) 52% 20%);border-radius:10%;border:none;font:650 calc(43cqw / var(--n))/1 'Segoe UI',sans-serif;letter-spacing:-.035em;box-shadow:inset 0 max(-6px,calc(-6cqw / var(--n))) 0 hsl(var(--edgeHue) 55% 48%),0 1px 1px #0002}
+.slideBoard button:disabled{opacity:1}
+.slideBoard button:not(:disabled):hover{background:hsl(var(--tileHue) 70% 78%)}
+.slideBoard .solved:before{content:"";position:absolute;top:6%;right:6%;width:10%;aspect-ratio:1;background:currentColor;border-radius:50%}
+.slideBoard button.selected,.slideBoard button.selected:hover{outline:max(2px,.38cqw) solid #d2582b;outline-offset:-2px;background:#ffedb6;color:#693b17}
+.minesRoom{width:min(1040px,94%);grid-template-columns:285px minmax(0,1fr)}
+.mineControls{grid-template-columns:1fr 1fr}
+.mineControls button{font-size:16px;font-weight:600;padding:14px 8px}
+@media(max-height:760px) and (min-width:791px){
+ .sudokuRoom .puzzlePanel{padding:12px}.sudokuRoom .digits button{height:45px}.sudokuDetail{gap:4px}
+ .puzzlePanel h2{font-size:17px;margin-bottom:9px}.puzzleSetup{padding-top:9px;margin-top:9px}
+}
+@media(max-width:790px){
+ .logicRoom{width:min(96%,590px);grid-template-columns:minmax(0,1fr);gap:1px;margin-top:2px}
+ .logicRoom .stage>.spread,.logicRoom .puzzleBoard{width:100%}
+ .logicRoom .stage>.spread{padding:4px}
+ .logicRoom .stage>#south{font-size:12px}
+ .logicRoom .puzzlePanel{padding:7px 2px;border:0}
+ .logicRoom .puzzlePanel h2{font-size:16px;margin-bottom:6px}
+ .logicRoom .puzzlePanel:has(.pad,.slideControls,.mineControls) h2{display:none}
+ .logicRoom .roomHead{padding:6px}
+ .roomHead:has(nav #rules:only-child){gap:6px;flex-wrap:nowrap;padding:8px 2%}
+ .roomHead:has(nav #rules:only-child) nav{width:auto;order:0;margin:0}
+ .roomHead:has(nav #rules:only-child) button{padding:6px 8px}
+ .sudokuRoom .digits{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+ .sudokuRoom .digits button{height:clamp(43px,12vw,58px);font-size:21px;border-radius:7px;line-height:1}
+ .digits button small{bottom:3px;right:4px;font-size:9px}
+ .sudokuActions{margin-top:6px}
+ .sudokuActions button{font-size:13px;padding:8px 0}
+ .puzzlePanel .puzzleHint:not(:empty){margin:5px 0;font-size:12px}
+ .sudokuDetail{grid-template-columns:1fr auto;align-items:center;gap:4px}
+ .sudokuDetail label{font-size:0;gap:0}
+ .sudokuDetail select{font-size:12px;padding:7px 1px}
+ .markTools{gap:6px}.markTools button:not(:last-child){height:22px;width:22px}
+ .puzzleSetup{margin-top:7px;padding-top:7px}
+ .slideStats{margin:8px 2px}.slideStats progress{margin:0 0 6px}
+ .slideStats .spread{font-size:13px}
+ .slideBoard{gap:clamp(1px,calc(20cqw / var(--n)),4px);padding:3px}
+ .slideBoard button{font-size:calc(43cqw / var(--n))}
+ .slideBoard[data-size="15"],.slideBoard[data-size="14"]{gap:1px}
+}
+
+/* Flight controls stay inside the two unused corners of the route. */
+.flightHUD{position:absolute;inset:0;pointer-events:none}
+.flightBoard .dieBox,.flightBoard .airScore{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6cqw;width:23%;height:23%;padding:0;border:0;border-radius:3cqw;font-size:clamp(11px,3cqw,22px);font-weight:700;line-height:1.3;color:#58441e}
+.flightBoard .dieBox,.reverse .airScore{top:13.5%;left:63.5%}
+.flightBoard .airScore,.reverse .dieBox{top:63.5%;left:13.5%}
+.flightBoard .airScore{color:#295440}
+.airScore b:first-child{color:#9c291c}.airScore b:last-child{color:#164a7f}
+.flightBoard button.dieBox{pointer-events:auto;cursor:pointer;color:white;background:#15664e;box-shadow:0 .6cqw 0 #104e3c}
+.flightBoard button.dieBox:hover{background:#07523d}
+.dieFace{display:grid;grid-template-columns:repeat(3,1fr);gap:8%;width:12cqw;height:12cqw;background:#fff;border-radius:2.4cqw;padding:1.7cqw;box-shadow:0 .6cqw 0 #0002;transform:rotate(8deg);margin-bottom:1cqw}
+.dieFace .pip{background:#27354e;border-radius:50%}
+.dieBox:not(.rolled) .dieFace i:nth-child(odd){background:#166447;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.rolled .dieFace{animation:dieRoll .31s ease-out}}
+@keyframes dieRoll{from{transform:scale(.78) rotate(-95deg)}}
+.flightBoard .man{position:relative;white-space:nowrap}
+.flightBoard .man small{position:absolute;top:-17%;right:-22%;width:1.28em;line-height:1.28em;text-align:center;border-radius:30%;background:white;color:#1a3342;box-shadow:0 1px 3px #0003;font:bold .78em/1.28 sans-serif}
+.flightBoard .spot.landing{outline:.42cqw dashed #174e42;outline-offset:-.25cqw}
+.flightBoard .spot.target:has(.man):after{outline:.4cqw solid #127f57;outline-offset:.25cqw;background:transparent}
+.airActions{display:flex;gap:6px;margin-top:6px}
+.airActions button{flex:1;min-height:46px;padding:7px 1px}
+.airActions .airChoice{font-size:13px;border:1px solid var(--line)}
+.airChoice b{display:block;font-size:14px;margin-bottom:2px}
+.airChoice.red b{color:light-dark(#ab3827,#ff9f89)}
+.airChoice.blue b{color:light-dark(#205a96,#90c8ff)}
+.airPanel p{margin:5px 0}
+@media(max-width:790px){
+ .room:has(.flightBoard) #left{padding-top:0;gap:8px}
+ .room .airPanel{padding:10px 12px}
+ .airPanel h2{font-size:17px;display:inline-block;margin:0}
+ .airPanel .kicker{float:right;font-size:11px;letter-spacing:0}
+ .airPanel p{font-size:12px;clear:both;margin:2px 0}
+ .airActions .airChoice{font-size:12px}
+}
+
+.sudokuRoom .numberFrame{position:relative;--axis:clamp(18px,2.8vh,25px);width:min(calc(100% - var(--axis)),max(310px,100dvh - 226px));margin-top:var(--axis);margin-left:var(--axis)}
+.numberFrame .sudokuBoard{width:100%}
+.sudokuRoom .stage>.spread{width:min(100%,max(310px,100dvh - 226px));padding-block:5px;padding-left:4px}
+.numberAxis{position:absolute;display:grid;grid-template-columns:repeat(9,1fr);inset:auto 2px 100%;height:var(--axis);text-align:center;align-items:center;font:600 13px/1 'Segoe UI',sans-serif;color:var(--mute);pointer-events:none}
+.numberAxis.vertical{grid-template-columns:1fr;grid-template-rows:repeat(9,1fr);inset:2px 100% 2px auto;width:var(--axis);height:auto}
+.numberAxis .active{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.sudokuBoard .same.selected:hover{background:#ffd549}
+.flightBoard .man small{z-index:2;pointer-events:none}
+.flightBoard .spot.airFocus{outline:.7cqw solid #167e4f;outline-offset:.1cqw;box-shadow:0 0 0 .95cqw white}
+.airPanel .row:empty{display:none}
+.room:has(.flightBoard) .tools #resign{font-size:12px;color:var(--mute)}
+.room:has(.flightBoard) .tools button{padding-inline:6px}
+@media(max-width:790px){
+ .sudokuRoom .numberFrame{--axis:14px;width:calc(100% - var(--axis));margin-top:var(--axis)}
+ .numberAxis{font-size:10px}
+ .sudokuRoom .stage>.spread{width:100%;padding-block:2px}
+ .room:has(.flightBoard) .airPanel .kicker{float:none;font-size:11px;line-height:1.2}
+ .room:has(.flightBoard) .airPanel:has(.airActions) .kicker{display:none}
+ .room:has(.flightBoard) .tools button{font-size:12px}
+ .room:has(.flightBoard) #north,.room:has(.flightBoard) #south{padding-block:5px;font-size:14px}
+ .roomHead:has(#free):not(:has(#study)){gap:5px}
+ .roomHead:has(#free):not(:has(#study)) nav{width:auto;padding:0}
+ .roomHead:has(#free):not(:has(#study)) nav button{padding:6px 5px}
+ .room .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(47px,1fr));gap:4px}
+ .tools button{min-width:0;padding:9px 2px;line-height:1.3;font-size:12px}
+ .room:has(.goBoard,.fiveBoard) .tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .room:not(.logicRoom) #left{gap:8px;padding-top:3px}
+}
+@media(prefers-reduced-motion:reduce){.flightBoard .spot.target:has(.man):after{animation:none}}
+
+/* Preserve space for the current game's most-used controls on short screens. */
+.navShort{display:none}
+@media(max-width:410px){
+ .roomHead nav:has(#tactics){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .navFull{display:none}.navShort{display:inline}
+}
+@media(max-width:790px){
+ .roomHead:has(#free){padding-block:6px;row-gap:3px}
+ .room:not(.logicRoom){--reserve:222px;margin-top:1px}
+ .room:has(.goBoard){--reserve:266px}
+ .room:has(.flightBoard){--reserve:337px}
+ .room:not(.logicRoom) .stage>.spread{padding-block:4px;font-size:14px;width:min(100%,max(260px,calc((100dvh - var(--reserve))*var(--boardRatio))))}
+ .room:not(.logicRoom) .surface{width:min(100%,max(260px,calc((100dvh - var(--reserve))*var(--ratio))))}
+ .room:not(.logicRoom) #south{margin-top:6px}
+ .room .tools #hint{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+ .room:has(.flightBoard) .airPanel{padding:7px 9px}
+ .airPanel .airActions button{min-height:43px;padding-block:4px}
+ .airPanel .airActions{margin-top:3px}
+ .room:has(.airActions) #south{display:none}
+ .room:has(.airActions) #left{padding-top:8px}
+ .room:has(.airActions) .airPanel{padding:4px 7px}
+ .airPanel .airActions .airChoice{font-size:12px;min-height:40px;padding:1px}
+ .airChoice b{margin-bottom:0}
+ .airPanel h2{font-size:15px}
+ .room .airPanel p{font-size:11px;line-height:1.25}
+ .room .airPanel #advice:empty{display:none}
+}
+@media(min-width:640px) and (max-height:590px){
+ .roomHead{padding:4px 2%;gap:5px}
+ .roomHead strong{font-size:15px}
+ .roomHead nav{order:0;width:auto;margin:auto}
+ .roomHead nav:has(#tactics){display:flex}
+ .roomHead button,.roomHead nav button{font-size:12px;padding:5px}
+ .navFull{display:none}.navShort{display:inline}
+ .room,.room.logicRoom{margin:4px auto;max-width:1100px;width:96%;gap:12px;grid-template-columns:minmax(288px,1fr) minmax(0,1.1fr)}
+ .room .stage{grid-column:2;grid-row:1;position:sticky;top:0}
+ .room:not(.logicRoom) .surface,.room:not(.logicRoom) .stage>.spread{width:min(100%,max(238px,calc((100dvh - 120px)*var(--boardRatio))))}
+ .room .stage>.spread{font-size:13px;padding:3px 0}
+ .logicRoom .stage>.spread,.logicRoom .puzzleBoard,.logicRoom .numberFrame{width:min(100%,max(238px,100dvh - 122px))}
+ .numberFrame .sudokuBoard{width:100%}
+ .sudokuRoom .digits{grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}
+ .sudokuRoom .digits button{font-size:18px;height:42px}
+ .digits button small{font-size:9px;bottom:2px;right:2px}
+ .room .puzzlePanel,.room .airPanel{padding:8px}
+ .room .puzzlePanel:has(.pad,.slideControls,.mineControls) h2{display:none}
+ .sudokuDetail{grid-template-columns:1fr auto;align-items:center}
+ .sudokuDetail label{font-size:0;gap:0}.sudokuDetail select{font-size:12px;padding:5px 1px}
+ .markTools{gap:5px}.markTools button:not(:last-child){height:20px;width:20px}
+ .slideStats{margin:6px 0}.slideStats p{margin:4px 0}
+}

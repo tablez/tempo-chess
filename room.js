@@ -1,4 +1,4 @@
-import {paint,square} from './grid.js?rev=zc3'
+import {paint,square} from './grid.js?rev=zc4'
 const q=id=>document.getElementById(id),equal=(a,b)=>String(a)===String(b)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
@@ -51,7 +51,7 @@ export function mount(root,k,g){
  themes()
  if(g.puzzle)return g.puzzle({q,get,put,btn,esc,modal,toast,action,options,download,name,k})
  const names=g.names,who=t=>names[t===1?0:1],practice=(g.courses||[]).slice(),baseCount=practice.length,levels=['入门','进阶','挑战']
- const make=(n,mode='play',side=1,level=1)=>({id:crypto.randomUUID(),game:k,date:Date.now(),n,side,level,mode,moves:[],notes:{},reviewed:false,replayed:false})
+ const make=(n,mode='play',side=1,level=1)=>({id:crypto.randomUUID(),game:k,date:Date.now(),n,side,level,mode,...(g.dice?{quickLaunch:get('quickLaunch',true)}:{}),moves:[],notes:{},reviewed:false,replayed:false})
  const label=(s,m)=>m[0]===-2?'认输':g.label?g.label(s,m):square(m[1],s.n,g.columns)
  const move=(s,m)=>m[0]===-2?{...s,win:-s.t,end:who(s.t)+'认输'}:g.play(s,m)
  const done=s=>s.win!==undefined
@@ -69,7 +69,8 @@ export function mount(root,k,g){
   clean.title=typeof obj.title==='string'?obj.title.trim().slice(0,64):''
   clean.date=Number.isFinite(obj.date)&&Math.abs(obj.date)<8e15?obj.date:Date.now()
   clean.reviewed=!!obj.reviewed;clean.replayed=!!obj.replayed
-  let stack=[g.make(obj.n)]
+  if(g.dice)clean.quickLaunch=obj.quickLaunch===true
+  let stack=[g.make(obj.n,clean.quickLaunch)]
   for(let m of obj.moves){
    let s=stack.at(-1)
    if(done(s)||!Array.isArray(m)||!m.every(Number.isInteger)||m.length!==(g.dice&&m[0]!==-2?3:2))throw Error('棋谱格式错误')
@@ -148,12 +149,16 @@ export function mount(root,k,g){
  function restore(){open(active||make(size))}
  function newDialog(mode='play'){
   modal('新对局','<p>'+esc(g.rules)+'</p><div class="settings">'+(g.sizes?'<label>棋盘<select id="size">'+options(g.sizes.map(n=>n+' × '+n),g.sizes.indexOf(preferred()))+'</select></label>':'')+
+   (g.dice?'<label>起飞规则<select id="launchRule">'+options(['轻松 · 2、4、6 起飞','经典 · 6 起飞'],get('quickLaunch',true)?0:1)+'</select></label>':'')+
    '<label>模式<select id="kind">'+options(['人机实战','双人 / 自由摆演'],mode==='free'?1:0)+'</select></label><label>执方<select id="side">'+options(names,game.side<0?1:0)+'</select></label><label>AI 难度<select id="level">'+options(levels,game.level)+'</select></label></div>'+btn('begin','开始对局','primary'))
-  action('begin',()=>start(g.sizes?g.sizes[+q('size').value]:size,+q('kind').value?'free':'play',+q('side').value?-1:1,+q('level').value))
+  action('begin',()=>{
+   if(g.dice)put('quickLaunch',q('launchRule').value==='0')
+   start(g.sizes?g.sizes[+q('size').value]:size,+q('kind').value?'free':'play',+q('side').value?-1:1,+q('level').value)
+  })
  }
  async function tactics(){
   if(practice.length===baseCount){
-   try{const {challenges}=await import('./challenges.js?rev=zc3');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
+   try{const {challenges}=await import('./challenges.js?rev=zc4');practice.push(...challenges(k))}catch{return toast('载入题库失败，请重试')}
   }
   modal('关键一步','<p>从实战形状中找出关键的一手。首次独立答对后记入进度。</p><div class="tactics">'+practice.slice(baseCount).map((c,j)=>btn('task'+j,(earned[baseCount+j]?'✓ ':'')+c.title)).join('')+'</div>')
   for(let j=0;j<16;j++)action('task'+j,()=>study(baseCount+j,true))
@@ -194,7 +199,7 @@ export function mount(root,k,g){
   }
   if(lightMode)return fallback()
   try{
-   if(!worker)worker=new Worker('./think.js?rev=zc3')
+   if(!worker)worker=new Worker('./think.js?rev=zc4')
    worker.onmessage=e=>{
     if(token!==request||e.data.token!==token)return
     clearTimeout(watchdog)
@@ -244,11 +249,16 @@ export function mount(root,k,g){
    board();return
   }
   if(chain){chain=null;board()}
+  if(g.dice&&!roll&&q('boardRoll'))return toast('请先掷骰子')
   if(!allowed.length)return
-  if(g.dice&&!roll)return toast('请先掷骰子')
   let m=g.stones?allowed.find(m=>m[1]===i):g.dice?allowed.find(m=>m[0]===i):allowed.find(m=>m[0]===chosen&&m[1]===i)
   if(m&&g.stones&&precise&&chosen!==i){chosen=i;board();q('south').lastChild.textContent=label(state(),m)+' · 再点一次确认';return}
   if(m)return commit(m)
+  if(g.dice){
+   const landings=allowed.filter(m=>m[1]===i)
+   if(landings.length===1)return commit(landings[0])
+   return toast(allowed[0][0]<0?'暂无可动飞机，即将自动跳过':'请点亮起的飞机，或选择对应的编号')
+  }
   if(g.stones)return toast(state().b[i]?'此处已有棋子':'此处禁入或全局同形')
   if(g.explain&&chosen!==null&&i!==chosen&&s.b[i]*s.t<=0){toast(g.explain(s,chosen,i));return}
   chosen=chosen===i?null:allowed.some(m=>m[0]===i)?i:null
@@ -287,7 +297,18 @@ export function mount(root,k,g){
    const path=branch?game.moves.slice(0,branch.base).concat(branch.path):game.moves.slice(0,at)
    path.forEach((m,i)=>{if(m[1]>=0&&s.b[m[1]])labels[m[1]]=i+1})
   }
-  paint(q('board'),k,g,s,{flip,labels,selected:chosen,targets:g.dice?allowed.map(m=>m[0]):allowed.filter(m=>m[0]===chosen).map(m=>m[1]),last,tip,chain,dead:marking||s.dead,area:showArea||g.area&&s.pass===2?g.area?.(s,marking||s.dead):null},pick,(a,d)=>{const m=allowed.find(m=>m[0]===a&&m[1]===d);if(m)commit(m);else if(g.explain&&a!==d&&allowed.some(x=>x[0]===a)&&s.b[d]*s.t<=0)toast(g.explain(s,a,d))})
+  paint(q('board'),k,g,s,{flip,labels,selected:chosen,landings:g.dice?allowed.map(m=>m[1]):null,targets:g.dice?allowed.map(m=>m[0]):allowed.filter(m=>m[0]===chosen).map(m=>m[1]),last,tip,chain,dead:marking||s.dead,area:showArea||g.area&&s.pass===2?g.area?.(s,marking||s.dead):null},pick,(a,d)=>{const m=allowed.find(m=>m[0]===a&&m[1]===d);if(m)commit(m);else if(g.explain&&a!==d&&allowed.some(x=>x[0]===a)&&s.b[d]*s.t<=0)toast(g.explain(s,a,d))})
+  if(g.dice){
+   const live=(!view||branch)&&!done(s),mine=live&&(branch||game.mode==='free'||s.t===game.side)
+   const die=live?roll:last?.[2],score=g.landed(s)
+   const pips=['','5','19','159','1379','13579','134679'][die||0]
+   const face='<span class="dieFace">'+Array.from({length:9},(_,i)=>'<i'+(pips.includes(String(i+1))?' class="pip"':'')+'></i>').join('')+'</span>'
+   const text=die?die+' 点':live?(mine?'掷骰子':'AI 掷骰'):done(s)?'已结束':'起点'
+   q('board').insertAdjacentHTML('beforeend','<div class="flightHUD '+(flip?'reverse':'')+'">'+
+    (mine&&!die?btn('boardRoll',face+text,'dieBox'):'<div class="dieBox rolled">'+(die?face:'')+text+'</div>')+
+    '<div class="airScore">已到达<b>红 '+score[0]+' / 4</b><b>蓝 '+score[1]+' / 4</b></div></div>')
+   action('boardRoll',rollDice)
+  }
  }
  function result(r){
   if(r.win===undefined)return '未终局'
@@ -330,24 +351,43 @@ export function mount(root,k,g){
    q('north').append(sizes)
   }
   if(g.layout)q('south').lastChild.textContent='第 '+at+' 步'
+  if(g.dice){
+   q('north').lastChild.textContent=at?'上一步　'+who(states[at-1].t)+' '+label(states[at-1],game.moves[at-1]):s.quickLaunch?'轻松 · 2、4、6 起飞':'经典 · 6 起飞'
+  }
   board()
   q('modes').innerHTML=(practice.length?btn('study','新手教程',c?'on':'')+btn('opening','开局训练')+btn('tactics','关键一步'):'')+btn('match','人机实战',!view&&game.mode==='play'?'on':'')+btn('free','双人摆演',!view&&game.mode==='free'?'on':'')+btn('rules','规则')
+  if(practice.length){
+   for(const [id,text] of Object.entries({study:'教程',opening:'开局',tactics:'战术',match:'人机',free:'双人'})){
+    const button=q(id),label=button.textContent
+    button.setAttribute('aria-label',label)
+    button.innerHTML='<span class="navFull">'+label+'</span><span class="navShort">'+text+'</span>'
+   }
+  }
   action('match',()=>newDialog());action('free',()=>newDialog('free'));action('rules',()=>modal(name+' · 规则','<p>'+esc(g.rules)+'</p>'))
   action('tactics',tactics);action('study',()=>lessons());action('opening',()=>lessons(practice.findIndex(c=>!/^0?\d+ /.test(c.title))))
   const head=finish?(s.win?who(s.win)+'获胜':'和棋'):ai?'AI 正在思考…':who(s.t)+'走棋'
   let title=c?over?'本课完成':c.title:branch?'试走 · '+branch.path.length+' 步':view?view==='replay'?'原局回放':'AI 逐步复盘':head
   let tag=c?c.task?who(over?-s.t:s.t)+'　/　关键一步':(quiz?'独立测验':'跟练')+'　'+at+' / '+c.moves.length:view?(at?who(states[at-1].t)+'　'+label(states[at-1],game.moves[at-1]):'初始局面'):game.mode==='play'?(lightMode?'轻量 AI':'本地 AI')+'　/　'+(lightMode?'入门':levels[game.level]):'同屏双人'
   let desc=c?(over?(quiz?(assisted?'再独立完成一次即可通过测验。':'测验通过，已记入学习进度。'):'试试无提示测验，看看自己能否独立走完。'):c.text):finish?s.end||'已保存本局，可以查看回放或复盘。':view&&!branch?'':ai?'计算在本机完成，可随时悔棋。':g.dice?'先掷骰子，再点高亮的飞机。':g.stones?'在交叉点落子。': '先选'+who(s.t)+'棋子，再点高亮位置。'
-  const panel='<div class="panel"><div class="kicker">'+esc(tag)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'
-  let tools=(g.stones&&can?btn('precise',precise?'✓ 二次确认':'二次确认'):'')+(g.dice&&can?btn('roll',roll?'掷出 '+roll+' 点':'掷骰子','primary')+(roll&&allowed[0]?.[0]===-1?btn('skip','无棋可走 · 跳过'):''):'')+(g.area&&can?btn('pass','停着'):'')+(g.area&&!finish?btn('area',showArea?'隐藏地域':'数子'):'')+btn('rotate','翻转')+(at&&!c?.task&&(!view||branch?.path.length)?btn('undo','悔棋'):'')+(can?btn('hint','提示'):'')
+  const playing=g.dice&&can,skip=playing&&allowed[0]?.[0]===-1
+  const planes=playing?g.choices(s,allowed):[]
+  if(g.dice&&!finish&&(!view||branch)){
+   tag+='　·　'+(s.quickLaunch?'2 / 4 / 6 起飞':'6 起飞')
+   title=who(s.t)+(ai?' · AI':game.mode==='play'&&!view?' · 我的回合':'')+(roll?'　'+roll+' 点':'')
+   desc=ai?(roll?g.legal(s,roll)[0][0]<0?'没有可用飞机，自动跳过。':'正在选择飞机…':'正在掷骰…'):!roll?'点击棋盘上的骰子，或按空格键。':skip?'没有可移动的飞机，即将自动跳过。':'点亮起的飞机或下方编号。虚线圈是落点。'+(roll===6?'走完可再掷一次。':'')
+  }
+  const flightActions=!playing?'':'<div class="airActions">'+(!roll?btn('roll','掷骰子','primary'):skip?btn('skip','立即跳过'):planes.map(({id,label})=>btn('plane'+id,'<b>'+id+' 号</b>'+label,'airChoice '+(s.t===1?'red':'blue'))).join(''))+'</div>'
+  const panel='<div class="panel'+(playing?' airPanel':'')+'"><div class="kicker">'+esc(tag)+'</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+flightActions
+  let tools=(g.stones&&can?btn('precise',precise?'✓ 二次确认':'二次确认'):'')+(g.area&&can?btn('pass','停着'):'')+(g.area&&!finish?btn('area',showArea?'隐藏地域':'数子'):'')+btn('rotate','翻转')+(at&&!c?.task&&(!view||branch?.path.length)?btn('undo','悔棋'):'')+(can&&(!g.dice||roll&&!skip)?btn('hint','提示'):'')
   let content=''
   if(c){
    content=panel+'<div class="row wrap">'+(over?btn('exam','独立测验','primary')+(practice[lesson+1]&&!!practice[lesson+1].task===!!c.task?btn('next',c.task?'下一题':'下一课'):'')+btn('continue','自由续下'):tools+btn('demo','看示范'))+'</div><div id="advice"></div></div><div class="row wrap">'+btn('retry','重练')+btn('studyList','目录')+btn('leave','返回对局')+'</div>'
   }else if(view){
    content=panel+(branch?'<div class="row wrap">'+tools+btn('return','结束试走')+btn('continue','另存并续下')+'</div><div id="advice"></div>':'<input id="range" type="range" aria-label="回放进度" min="0" max="'+game.moves.length+'" value="'+at+'"><div class="row wrap">'+btn('first','|‹')+btn('prev','上一步')+btn('film','播放')+btn('next','下一步')+btn('last','›|')+'<select id="speed">'+options(['0.5×','1×','2×','4×'],get('speed',1))+'</select></div>'+(view==='review'?'<div id="analysis"></div><div class="row wrap">'+(at?btn('try','从这步重下'):'')+btn('scan','整盘分析')+btn('errors','错题训练')+'</div>':'')+'<div class="row wrap">'+(view==='review'?btn('switch','只看回放'):btn('switch','转 AI 复盘','primary'))+btn('rotate','翻转')+btn('leave','返回当前局')+'</div>')+'</div>'
   }else{
-   content='<div class="row wrap tools">'+tools+btn('save','保存')+btn('new','新局')+'</div>'+panel+
-    (!finish?'<div id="advice"></div><div class="row wrap">'+(g.dice?'':'<label><input type="checkbox" id="auto" '+(auto?'checked':'')+'> 每步建议</label>')+(game.moves.length&&!ai?btn('resign','认输'):'')+'</div>':'')+'</div>'
+   const bar='<div class="row wrap tools">'+tools+btn('save','保存')+btn('new','新局')+(g.dice&&game.moves.length&&!finish&&!ai?btn('resign','认输'):'')+'</div>'
+   content=(g.dice?'':bar)+panel+
+    (!finish?'<div id="advice"></div><div class="row wrap">'+(g.dice?'':'<label><input type="checkbox" id="auto" '+(auto?'checked':'')+'> 每步建议</label>')+(game.moves.length&&!ai&&!g.dice?btn('resign','认输'):'')+'</div>':'')+'</div>'+(g.dice?bar:'')
   }
   q('left').innerHTML=content+'<section class="panel"><div class="row wrap"><b>棋谱 · '+game.moves.length+'</b>'+(!c&&!branch?(at?btn('memo','笔记'):'')+(!view&&at?visit('watch','回放',game.replayed)+visit('review','复盘',game.reviewed):''):'')+'</div><p id="memoText"></p><div id="steps"></div></section><small>'+(view?'查看记录不会覆盖当前局':c?'学习进度保存在本机':'在此浏览器自动保存　·　战绩中可导出 JSON')+'</small>'
   if(g.adjudicate&&s.pass===2&&!view&&!c){
@@ -364,7 +404,13 @@ export function mount(root,k,g){
   history()
   action('memo',memo);action('rotate',()=>{flip=!flip;draw()});action('hint',hint);action('undo',undo)
   action('roll',rollDice)
-  if(q('roll'))q('roll').disabled=!!roll
+  planes.forEach(({id,a,d})=>{
+   const el=q('plane'+id)
+   const highlight=on=>[a,d].forEach(i=>q('board').querySelector('[data-i="'+i+'"]')?.classList.toggle('airFocus',on))
+   el.onfocus=el.onpointerenter=()=>highlight(true)
+   el.onblur=el.onpointerleave=()=>highlight(false)
+   action('plane'+id,()=>pick(a))
+  })
   action('skip',()=>commit(allowed[0]))
   action('precise',()=>{precise=!precise;put('precise',precise);chosen=null;draw()})
   action('pass',()=>commit([-1,-1]))
@@ -383,6 +429,7 @@ export function mount(root,k,g){
   action('continue',()=>{
    if(active.moves.length)save(active)
    let r=make(game.n,'free')
+   if(g.dice)r.quickLaunch=game.quickLaunch
    r.moves=branch?game.moves.slice(0,branch.base).concat(branch.path):game.moves.slice()
    open(r);save()
   })
@@ -403,6 +450,7 @@ export function mount(root,k,g){
   else{
    if(q('auto'))q('auto').onchange=e=>{auto=e.target.checked;put('auto',auto);draw()}
    if(ai)botTimer=setTimeout(bot,roll?650:380)
+   else if(skip)botTimer=setTimeout(()=>commit(allowed[0]),1250)
    else if(auto&&can&&!g.dice){
     let previous=game.mode==='play'?at-1:at
     if(previous>0&&practice.length){
@@ -572,10 +620,12 @@ export function mount(root,k,g){
  }
  action('library',library)
  window.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!e.repeat&&!q('modal').open&&q('boardRoll')&&!e.target.closest('input,textarea,select,button')){e.preventDefault();rollDice();return}
   if(q('modal').open||!view||branch||['SELECT','INPUT'].includes(e.target.tagName))return
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(at+(e.key==='ArrowLeft'?-1:1))}
  })
  let saved=get('active',null)
+ if(g.dice&&saved?.moves?.length===0&&!saved.pendingDie&&saved.quickLaunch===undefined)saved.quickLaunch=get('quickLaunch',true)
  if(k==='go'&&saved?.moves?.length===0&&!get('boardSize',0))saved.n=size
  try{open(saved||make(preferred()))}catch{open(make(size));toast('上次自动存档无法读取')}
 }

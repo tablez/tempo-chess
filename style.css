@@ -206,3 +206,17 @@ button.visit.seen:not(:disabled):hover{background:#48515e}
  .record{padding:10px}
 }
 @media(max-width:375px){#history .split button{padding:7px 6px;font-size:12px}}
+
+@media(max-width:810px){
+ .stage{max-width:max(270px,100dvh - 264px);align-self:center}
+}
+@media(min-width:640px) and (max-height:590px){
+ header{padding:4px 0;gap:4px;margin:0 0 4px;flex-wrap:nowrap}
+ header .brand{display:none}
+ header nav{width:auto;order:0}
+ header button,header nav button{font-size:12px;padding:6px 4px}
+ .player{font-size:13px;min-height:30px}.player img{height:23px}
+ main{display:grid;grid-template-columns:minmax(296px,1fr) minmax(0,1fr);gap:12px}
+ main aside{grid-column:1;grid-row:1}
+ main .stage{position:sticky;top:0;grid-column:2;grid-row:1;width:min(100%,max(246px,100dvh - 118px));justify-self:center;align-self:start}
+}
