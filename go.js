@@ -35,7 +35,10 @@ function legal(s){
  moves.push([-1,-1])
  return moves
 }
-function area({b,n}){
+function chain(s,i){return group(s.b,i,adj(s.n))}
+function area(s,dead=s.dead||[]){
+ const n=s.n,b=s.b.slice()
+ for(let i of dead)b[i]=0
  const counts=[0,7.5],seen=new Set(),A=adj(n),territory=Array(b.length).fill(0)
  for(let i=0;i<b.length;i++){
   if(b[i]){counts[b[i]===1?0:1]++;continue}
@@ -53,14 +56,17 @@ function area({b,n}){
  }
  return {counts,territory}
 }
+function adjudicate(s,dead=[]){
+ if(s.pass!==2||!Array.isArray(dead)||dead.length>s.b.length)throw Error('数子信息不合法')
+ const marked=new Set(dead)
+ for(const i of marked){if(!Number.isInteger(i)||!s.b[i]||adj(s.n)[i].some(j=>s.b[j]===s.b[i]&&!marked.has(j)))throw Error('需要整块标记死子')}
+ const [b,w]=area(s,marked).counts
+ return {...s,dead:[...marked],win:b>w?1:-1,end:'黑 '+b+' · 白 '+w+'（含贴目） · '+(b>w?'黑':'白')+'胜 '+Math.abs(b-w)+' 目'+(marked.size?' · 已扣除 '+marked.size+' 颗死子':'')}
+}
 function play(s,[,i]){
  if(i===-1){
   let o={...s,pass:s.pass+1,t:-s.t,last:-1}
-  if(o.pass===2){
-   let {counts:[b,w]}=area(o)
-   o.win=b>w?1:-1;o.end='黑 '+b+' · 白 '+w+'（含贴目）'
-  }
-  return o
+  return o.pass===2?adjudicate(o):o
  }
  const {b,take,k}=place(s,i),taken=s.taken.slice()
  taken[s.t===1?0:1]+=take
@@ -163,6 +169,6 @@ const courses=[
  ['19 路 · 小目守角','在小目旁补一手小飞，构筑角部根据地。','D3 Q16 F4 D16 Q4',19],
  ['19 路 · 点三三','深入对方星位下方取角。沿边长出，体会角地与外势的交换。','D4 C3 C4 D3 E3 E2 E4 F2',19]
 ].map(([title,text,path,n=9])=>({title,text,n,moves:path.split(' ').map(p=>[-1,columns.indexOf(p[0])+(n-Number(p.slice(1)))*n])}))
-export default {valid:(s,[a,i])=>a===-1&&(i===-1||!!place(s,i)),names:['黑方','白方'],make,legal,play,analyze,courses,area,columns,sizes:[19,13,9],stones:true,scale:100,
+export default {valid:(s,[a,i])=>a===-1&&(i===-1||!!place(s,i)),names:['黑方','白方'],make,legal,play,analyze,courses,area,chain,adjudicate,columns,sizes:[19,13,9],stones:true,scale:100,
  status:s=>'提子　黑 '+s.taken[0]+' · 白 '+s.taken[1]+(s.pass?'　上手停着':''),
- rules:'黑先，禁自杀和全局同形。连续两次停着按盘面数子，白贴 7.5 目。请先提净死子，未提的棋子按活子计算。点「数子」可看当前盘面。'}
+ rules:'黑先，禁自杀和全局同形。连续两次停着按盘面数子，白贴 7.5 目。点棋子可查看整块棋的气。双方停着后按盘面结算，可点「标记死子」整块调整。若有争议可悔棋续弈。'}

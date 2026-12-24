@@ -17,7 +17,7 @@ function layout(){
 function make(){
  const b=Array(63).fill(0)
  for(let [i,p] of [[0,7],[6,6],[8,3],[12,2],[14,1],[16,5],[18,4],[20,8]]){b[i]=-p;b[62-i]=p}
- return {n:7,b,t:1,quiet:0}
+ return {n:7,b,t:1,quiet:0,trail:[b.join('')+'r']}
 }
 function legal({t,b}){
  const moves=[]
@@ -42,9 +42,10 @@ function legal({t,b}){
  })
  return moves
 }
-function play(s,[a,d]){
+function play(s,[a,d],remember=true){
  let b=s.b.slice(),o={b,n:7,t:-s.t,quiet:b[d]?0:s.quiet+1}
  b[d]=b[a];b[a]=0
+ if(remember)o.trail=(s.b[d]?[]:s.trail||[]).concat(b.join('')+(o.t===1?'r':'b'))
  if(den(d)||!legal(o).length)o.win=s.t
  else if(o.quiet>=100)o.win=0
  return o
@@ -64,15 +65,16 @@ function analyze(s,l){
   if(!depth||pos.win!==undefined)return [score(pos,pos.t),[]]
   let top=-Infinity,line=[]
   for(let m of legal(pos)){
-   let [v,pv]=search(play(pos,m),depth-1,-beta,-alpha)
+   let [v,pv]=search(play(pos,m,false),depth-1,-beta,-alpha)
    if(-v>top){top=-v;line=[m,...pv]}
    alpha=Math.max(alpha,top);if(alpha>=beta)break
   }
   return [top,line]
  }
  return legal(s).map(m=>{
-  const [a,d]=m,[v,pv]=search(play(s,m),l,-Infinity,Infinity)
-  return {m,v:-v,pv:[m,...pv],why:den(d)?'进入对方兽穴，直接获胜。':s.b[d]?'吃掉对方的'+sym(s.b[d])+'，留意身后的保护。':Math.abs(a-d)>7?'跳过河流，快速换到另一侧。':'调整防线，兼顾自己的兽穴和对方的入口。'}
+  const [a,d]=m,child=play(s,m),[v,pv]=search(child,l,-Infinity,Infinity)
+  const repeats=child.trail.filter(x=>x===child.trail.at(-1)).length-1
+  return {m,v:-v-Math.min(350,repeats*90),pv:[m,...pv],why:den(d)?'进入对方兽穴，直接获胜。':s.b[d]?'吃掉对方的'+sym(s.b[d])+'，留意身后的保护。':Math.abs(a-d)>7?'跳过河流，快速换到另一侧。':'调整防线，兼顾自己的兽穴和对方的入口。'}
  }).sort((a,b)=>b.v-a.v)
 }
 const coord=i=>'ABCDEFG'[i%7]+(9-(i/7|0))

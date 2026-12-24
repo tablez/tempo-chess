@@ -46,9 +46,26 @@ async function run(){
  let s=x.make()
  assert.equal(x.legal(s).length,44)
  assert.equal(x.legal(s).reduce((n,m)=>n+x.legal(x.play(s,m)).length,0),1920)
+ assert.equal(x.legal(s).flatMap(m=>{let child=x.play(s,m);return x.legal(child).map(n=>[child,n])}).reduce((count,[a,m])=>count+x.legal(x.play(a,m)).length,0),79666)
+ assert.match(x.explain(s,54,55),/过河/)
+ assert.match(x.explain(s,81,27),/挡路|攻击/)
+ let duplicate=[[88,69],[1,20],[69,88],[20,1]]
+ assert.equal(duplicate.concat(duplicate).reduce(x.play,x.make()).win,0)
  s.b=Array(90).fill(0);s.b[4]=-1;s.b[85]=1;s.b[40]=5
  assert(!x.legal(s).some(m=>String(m)==='40,41'))
  s.b[40]=0;assert(x.check(s.b,1))
+ assert.equal(go.make().b.length,361)
+ let corner=[0,80,1,79].reduce((state,i)=>go.play(state,[-1,i]),go.make(9))
+ assert.equal(go.chain(corner,0).libs.size,3)
+ const end=go.play(go.play(corner,[-1,-1]),[-1,-1])
+ assert.equal(end.win,-1);assert.equal(go.adjudicate(end,[80,79]).win,1)
+ assert.throws(()=>go.adjudicate(end,[80]))
+ assert.throws(()=>go.adjudicate(end,[15]))
+ assert.throws(()=>go.adjudicate(corner,[]))
+ assert.equal(end.b[79],-1)
+ const suicide=[1,60,9,61].reduce((state,i)=>go.play(state,[-1,i]),go.make(9))
+ assert(go.valid(suicide,[-1,0]))
+ suicide.t=-1;assert(!go.valid(suicide,[-1,0]))
  let c=go.courses.find(c=>c.title.includes('打劫'))
  s=c.moves.slice(0,7).reduce(go.play,go.make(9))
  assert(!go.legal(s).some(m=>m[1]===72))
@@ -59,6 +76,10 @@ async function run(){
   assert.equal(first.m[1],109)
   if(side===1)assert.equal(five.play(s,first.m).win,1)
  }
+ s=five.make();s.b[110]=s.b[111]=s.b[112]=1;s.steps=3
+ let forced=five.analyze(s,1)[0]
+ assert(forced.forced);assert.equal(forced.pv.reduce(five.play,s).win,1)
+ for(const c of challenges('five')){let pos=c.moves.slice(0,-1).reduce(five.play,five.make());assert.deepEqual(five.analyze(pos,0)[0].m,c.moves.at(-1))}
  assert.equal(star.make().b.length,121)
  s=jungle.make();s.b.fill(0);s.b[21]=6
  assert(jungle.legal(s).some(m=>m[1]===24));s.b[22]=-1;assert(!jungle.legal(s).some(m=>m[1]===24))

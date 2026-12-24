@@ -16,14 +16,14 @@ window.Tempo=(()=>{
  function get(k,d){try{return JSON.parse(localStorage.getItem('tempo.'+k))??d}catch{return d}}
  function put(k,v){try{localStorage.setItem('tempo.'+k,JSON.stringify(v));return true}catch{return false}}
  const valid=k=>Object.hasOwn(catalog,k)
- const saved=get('choices',{}),brand='<span class="logo"><i></i>Tempo</span>'
+ const saved=get('choices',{}),brand='<span class="logo"><i></i>Z·Chess</span>'
  let main=valid(saved.main)?saved.main:'chess',likes=new Set((saved.likes||[]).filter(valid))
  function home(){location.replace('./?hall=1')}
  function warm(active){
   if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return
   const idle=window.requestIdleCallback||((f)=>setTimeout(f,700))
-  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=board1','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=board1'])
-  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=board1','room.css?rev=board1')
+  let queue=[...likes].filter(x=>x!==active).flatMap(k=>k==='chess'?['chess.html?rev=zc1','style.css?rev=open1','chess.js?rev=history1']: [k+'.js?rev=zc1'])
+  if(active==='chess'&&[...likes].some(k=>k!=='chess'))queue.push('room.js?rev=zc1','room.css?rev=zc1')
   function next(){
    if(!queue.length||document.hidden)return
    const l=document.createElement('link');l.rel='prefetch';l.href=queue.shift()
@@ -37,7 +37,7 @@ window.Tempo=(()=>{
  }
  function lobby(){
   let pick=main
-  root.innerHTML='<header>'+brand+'<span>棋艺与益智训练室</span></header><main class="hall"><div class="kicker">TEMPO　/　01 — 10</div><h1>今天，想玩哪一款？</h1><p>点击卡片选择主玩项目。点星号收藏感兴趣的游戏，空闲时会提前加载。</p><div class="cards"></div><div class="dock"><label><input type="checkbox" id="quick"> 下次打开时直接进入主玩</label><div class="launchActions">'+(valid(saved.main)?'<button id="once">仅玩这次</button>':'')+'<button id="start" class="primary"></button></div></div><p role="status" id="info"></p></main>'
+  root.innerHTML='<header>'+brand+'<span class="subtitle">Puzzle · 10 in 1 with AI</span></header><main class="hall"><div class="kicker">棋艺与益智训练室</div><h1>今天，想玩哪一款？</h1><p>点击卡片选择主玩项目。点星号收藏感兴趣的游戏，空闲时会提前加载。</p><div class="cards"></div><div class="dock"><label><input type="checkbox" id="quick"> 下次直达主玩</label><div class="launchActions">'+(valid(saved.main)?'<button id="once">仅玩这次</button>':'')+'<button id="start" class="primary"></button></div></div><p role="status" id="info"></p></main>'
   q('#quick').checked=saved.quick??true
   const grid=q('.cards')
   function update(){
@@ -66,15 +66,15 @@ window.Tempo=(()=>{
   }
  }
  async function launch(k){
-  if(k==='chess')return location.replace('chess.html?rev=board1')
+  if(k==='chess')return location.replace('chess.html?rev=zc1')
   root.innerHTML='<main class="loading">正在布置'+catalog[k][0]+'…</main>'
   const link=document.createElement('link')
-  link.rel='stylesheet';link.href='room.css?rev=board1'
+  link.rel='stylesheet';link.href='room.css?rev=zc1'
   try{
    let ready=new Promise((ok,no)=>{link.onload=ok;link.onerror=no})
    document.head.append(link)
-   const [room,game]=await Promise.all([import('./room.js?rev=board1'),import('./'+k+'.js?rev=board1'),ready,import('./grid.js?rev=board1'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=board1')]:[])])
-   document.title=catalog[k][0]+' · Tempo'
+   const [room,game]=await Promise.all([import('./room.js?rev=zc1'),import('./'+k+'.js?rev=zc1'),ready,import('./grid.js?rev=zc1'),...(['sudoku','mines','slide'].includes(k)?[import('./puzzles.js?rev=zc1')]:[])])
+   document.title='Z·Chess · '+catalog[k][0]
    room.mount(root,k,game.default)
    warm(k)
   }catch(e){

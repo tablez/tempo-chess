@@ -62,6 +62,29 @@ function choices(s,radius=1,actual){
 }
 function analyze(s,l,actual){
  const rows=choices(s,2,actual),deadline=performance.now()+[90,340,950][l]
+ // Verify forcing fours before applying the positional evaluation. Each reply
+ // must cover the only winning point unless the defender can win immediately.
+ function forceAfter(pos,depth){
+  if(performance.now()>=deadline||pos.win!==undefined)return null
+  const defenses=choices(pos)
+  if(defenses.some(r=>r.a>=900000))return null
+  const blocks=defenses.filter(r=>r.d>=900000)
+  if(!blocks.length)return null
+  const reply=blocks[0].m
+  if(blocks.length>=2)return [reply,blocks[1].m]
+  if(!depth)return null
+  const child=play(pos,reply)
+  if(child.win!==undefined)return null
+  for(const attack of choices(child,2)){
+   if(attack.a<4400)continue
+   if(attack.a>=900000)return [reply,attack.m]
+   const path=forceAfter(play(child,attack.m),depth-1)
+   if(path)return [reply,attack.m,...path]
+   if(performance.now()>=deadline)break
+  }
+  return null
+ }
+ const danger=rows.filter(r=>r.d>=900000).length
  function read(pos,depth,alpha,beta){
   const moves=choices(pos)
   if(!depth||moves[0].a>=900000||performance.now()>deadline)return [moves[0].a>=900000?900000:moves[0].v*.6,[moves[0].m]]
@@ -81,7 +104,7 @@ function analyze(s,l,actual){
  if(real&&!shortlist.includes(real))shortlist.push(real)
  for(let row of shortlist){
   let {a,d,m}=row
-  row.why=a>=900000?'连成五子，直接获胜。':d>=900000?'封住对方唯一一步就能成五的点。':a>=85000?'形成活四，两端都能成五。':d>=85000?'占住对方形成活四的要点。':a>=19000?'制造两条进攻线，对方很难兼顾。':d>=19000?'破坏对方的双重威胁。':a>=4400?'制造冲四，迫使对手防守。':a>=1100?'形成活三，争取下一手做活四。':d>=1100?'压缩对方延伸的空间。':'靠近中心或已有棋子，保留多个方向。'
+  row.why=a>=900000?'连成五子，直接获胜。':d>=900000?(danger>1?'对方有多个成五点，单次封堵已无法全部防住。':'封住对方唯一一步就能成五的点。'):a>=85000?'形成活四，两端都能成五。':d>=85000?'占住对方形成活四的要点。':a>=19000?'制造两条进攻线，对方很难兼顾。':d>=19000?'破坏对方的双重威胁。':a>=4400?'制造冲四，迫使对手防守。':a>=1100?'形成活三，争取下一手做活四。':d>=1100?'压缩对方延伸的空间。':'靠近中心或已有棋子，保留多个方向。'
   row.pv=[m]
   if(a>=900000){row.v=1000000;continue}
   const child=play(s,m)
@@ -89,10 +112,18 @@ function analyze(s,l,actual){
   const [v,pv]=read(child,0,-Infinity,Infinity)
   row.v=row.v*.36-v*.92;row.pv.push(...pv)
  }
+ for(const row of shortlist){
+  if(row.a>=900000||row.a<4400||danger&&row.d<900000)continue
+  const path=forceAfter(play(s,row.m),[0,1,3][l])
+  if(path){
+   row.pv=[row.m,...path];row.forced=true;row.v=980000-path.length*10
+   row.why=path.length===2?'留下两个成五点，对方只能封住一个。':'连续冲四，迫使对方依次封堵，最后留下两个成五点。'
+  }
+ }
  for(let depth=1;depth<=[0,2,4][l]&&performance.now()<deadline;depth++){
   let batch=[]
   for(let r of shortlist){
-   if(r.a>=900000||s.steps+1===s.b.length)continue
+   if(r.forced||r.a>=900000||s.steps+1===s.b.length)continue
    let [v,pv]=read(play(s,r.m),depth,-Infinity,Infinity)
    if(performance.now()>deadline)break
    batch.push([r,(Math.max(r.a,r.d*.91)+Math.min(r.a,r.d)*.22)*.26-.92*v,[r.m,...pv]])

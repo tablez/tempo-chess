@@ -119,7 +119,7 @@ function download(name,data,type){
 function pgn(x){
  const c=new Chess()
  x.moves.forEach(s=>c.move(s))
- c.header('Event','Tempo','Date',x.date.slice(0,10).replaceAll('-','.'),'Result',x.result)
+ c.header('Event','Z·Chess','Date',x.date.slice(0,10).replaceAll('-','.'),'Result',x.result)
  return c.pgn()
 }
 function exportGame(x,asPGN=false){

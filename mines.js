@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=board1'
+import {puzzle,shuffle} from './puzzles.js?rev=zc1'
 function make(level){
  const n=[9,12,16][level]
  return {n,count:[10,23,45][level],open:Array(n*n).fill(false),flag:Array(n*n).fill(false),b:null}
@@ -42,10 +42,12 @@ const spec={levels:['9 × 9','12 × 12','16 × 16'],make,plant,reveal,
  hint(s,e){
   e.flag=false
   if(!s.b){e.mark=Math.floor(s.n/2)*s.n+Math.floor(s.n/2);return '第一步可以从中心开始。'}
+  const wrong=s.flag.findIndex((v,i)=>v&&s.b[i]!==-1)
+  if(wrong!==-1){e.mark=wrong;return '高亮格不是雷，请先取消这面旗子。'}
   for(let i=0;i<s.open.length;i++)if(s.open[i]){
    let near=adj(s.n,i),unknown=near.filter(j=>!s.open[j]&&!s.flag[j])
    if(unknown.length&&near.filter(j=>s.flag[j]).length===s.b[i]&&s.b[unknown[0]]!==-1){
-    e.mark=unknown[0];return '附近已标够雷数，高亮格可以翻开。'
+    e.mark=unknown[0];return '数字 '+s.b[i]+' 周围的地雷已全部标出，高亮格可以翻开。'
    }
   }
   e.mark=s.open.findIndex((v,i)=>!v&&s.b[i]>=0)

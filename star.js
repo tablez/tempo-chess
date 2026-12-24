@@ -15,6 +15,16 @@ function layout(){
  return {w:14,h:15.856,points,svg}
 }
 function make(){return {n:17,t:1,b:points.map((_,i)=>i<10?-1:i>=111?1:0),round:0}}
+function route(b,a,d){
+ if(graph[a].some(([p])=>p===d))return [a,d]
+ const paths=new Map([[a,[a]]])
+ for(const [point,path] of paths)for(const [mid,next] of graph[point]){
+  if(mid===a||!b[mid]||b[next]!==0||paths.has(next))continue
+  if(next===d)return path.concat(d)
+  paths.set(next,path.concat(next))
+ }
+ return [a,d]
+}
 function legal({b,t}){
  let moves=[]
  b.forEach((p,a)=>{
@@ -32,7 +42,7 @@ function legal({b,t}){
 function play(s,[a,d]){
  const b=s.b.slice(),t=s.t,round=s.round+1
  b[d]=t;b[a]=0
- const out={n:17,b,t:-t,round}
+ const out={n:17,b,t:-t,round,route:route(s.b,a,d)}
  if((t===1?b.slice(0,10):b.slice(-10)).every(p=>p===t))out.win=t
  else if(round>=600)out.win=0
  return out
@@ -45,7 +55,7 @@ function score(s,[a,d]){return distance(a,s.t)-distance(d,s.t)+distance(a,s.t)*.
 function analyze(s,l){
  return legal(s).map(m=>{
   let v=score(s,m),pv=[m],child=play(s,m)
-  if(child.win)v=10000
+  if(child.win===s.t)v=10000
   else if(l){
    let reply=legal(child).sort((a,b)=>score(child,b)-score(child,a))[0]
    if(reply){

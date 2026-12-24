@@ -1,4 +1,4 @@
-import {puzzle,shuffle} from './puzzles.js?rev=board1'
+import {puzzle,shuffle} from './puzzles.js?rev=zc1'
 const digits=[1,2,3,4,5,6,7,8,9],cells=Array.from({length:81},(_,i)=>i)
 const peers=cells.map(i=>cells.filter(j=>i!==j&&(i%9===j%9||(i/9|0)===(j/9|0)||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))))
 function choices(b,i){return digits.filter(n=>!peers[i].some(j=>b[j]===n))}
@@ -29,7 +29,7 @@ function make(level){
 }
 function enter(s,e,change,n){
  let i=e.i
- if(i===undefined||s.fixed[i])return
+ if(i===undefined||s.fixed[i]||s.b[i]===n&&(n||!s.notes[i].length))return
  change(()=>{
   if(e.pencil&&n&&!s.b[i]){
    if(s.notes[i].includes(n))s.notes[i]=s.notes[i].filter(d=>d!==n)
@@ -66,6 +66,13 @@ const spec={make,solutions,levels:['入门','进阶','挑战'],undo:true,
   action('pencil',()=>change(()=>{e.pencil=!e.pencil},false))
  },
  key(s,event,e,change){
+  const dir={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[event.key]
+  if(dir){
+   event.preventDefault()
+   const i=e.i??40,j=i+dir
+   if(j>=0&&j<81&&(Math.abs(dir)>1||Math.floor(i/9)===Math.floor(j/9)))change(()=>{e.i=j},false)
+   return
+  }
   if(/^[0-9]$/.test(event.key))enter(s,e,change,+event.key)
   if(['Backspace','Delete'].includes(event.key))enter(s,e,change,0)
  }

@@ -121,3 +121,21 @@ button.visit.seen,button.visit.seen:not(:disabled):hover{background:#646e7c;colo
 .minesBoard .open.n-1{background:#ffb299;color:#4d1d0d}
 .puzzleBoard.paused{display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr}
 @media(max-width:790px){.puzzleBoard{width:100%}}
+
+.spot.dead .man{opacity:.34}
+.spot.dead:after{content:'×';position:absolute;font:bold .92em Arial;color:#b62b0f;text-shadow:0 1px #fff}
+.spot.connected:after,.spot.liberty:after{content:'';position:absolute;width:84%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .075em #208b89}
+.spot.liberty:after{width:36%;background:#176b65;box-shadow:0 0 0 .04em #fff}
+
+.numbered .stone b{font:600 .65em/1 Arial;color:#fff;letter-spacing:-.055em}
+.numbered .stone.second b{color:#1e2529}
+[data-piece="2"] .numbered .stone b{color:inherit}
+.spot.numbered:has(.man).recent:before{width:89%;bottom:5%;background:none;box-shadow:0 0 0 .073em #ed7845}
+
+.slideBoard button{touch-action:none}
+.sudokuBoard button,.minesBoard button{touch-action:manipulation}
+
+.roomBrand{font-weight:750;letter-spacing:-.04em;font-size:21px;color:var(--accent)}
+@media(max-width:1250px){.roomBrand{display:none}}
+
+.record b{overflow-wrap:anywhere}

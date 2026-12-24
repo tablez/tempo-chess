@@ -49,6 +49,10 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
  points.forEach((point,i)=>{
   if(!point)return
   let p=s.b[i],[x,y]=coords(i),classes=['spot']
+  if(opt.labels?.[i])classes.push('numbered')
+  if(opt.dead?.includes(i))classes.push('dead')
+  if(opt.chain?.cells.includes(i))classes.push('connected')
+  if(opt.chain?.libs.has(i))classes.push('liberty')
   if(selected===i)classes.push('sel')
   if(targets.includes(i))classes.push('target')
   if(last?.includes(i)&&last.slice(0,2).includes(i))classes.push('recent')
@@ -56,7 +60,7 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
   if(s.glow?.includes(i))classes.push('won')
   let label=(g.coord?.(s,i)||(k==='xiang'?'九八七六五四三二一'[i%9]+'路 第'+(10-(i/9|0))+'行':square(i,g.cols||s.n,g.columns)))+(p?' '+g.names[p>0?0:1]+(g.sym?.(p,s,i)||''):'')
   body+='<button class="'+classes.join(' ')+'" aria-label="'+label+'" title="'+label+'" style="left:'+x+'%;top:'+y+'%" data-i="'+i+'">'
-  if(p)body+='<span class="man '+(stones?'stone ':'')+(p===1||p>0?'first':'second')+'">'+(g.sym?.(p,s,i)||'')+'</span>'
+  if(p)body+='<span class="man '+(stones?'stone ':'')+(p===1||p>0?'first':'second')+'">'+(opt.labels?.[i]?'<b>'+opt.labels[i]+'</b>':(g.sym?.(p,s,i)||''))+'</span>'
   else if(area?.territory[i])body+='<i class="territory '+(area.territory[i]===1?'first':'second')+'"></i>'
   body+='</button>'
  })
@@ -88,6 +92,11 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
  if(animate&&last[1]>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   let man=el.querySelector('[data-i="'+last[1]+'"] .man')
   if(!man)return
+  if(s.route?.length>2&&s.route.at(-1)===last[1]){
+   const [u,v]=coords(last[1]);man.parentElement.style.zIndex=4
+   const frames=s.route.map(i=>{const [x,y]=coords(i);return {transform:'translate('+(x-u)*el.clientWidth/100+'px,'+(y-v)*el.clientHeight/100+'px)',easing:'ease-in-out'}})
+   man.animate(frames,{duration:Math.min(1100,190*(frames.length-1))});return
+  }
   let from='scale(.4)'
   if(last[0]>=0&&points[last[0]]){
    let [x,y]=coords(last[0]),[u,v]=coords(last[1])
