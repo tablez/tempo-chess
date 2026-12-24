@@ -1,4 +1,4 @@
-import {puzzle} from './puzzles.js?rev=zc7'
+import {puzzle} from './puzzles.js?rev=zc8'
 function dist(n,i,j){return Math.abs(i%n-j%n)+Math.abs((i/n|0)-(j/n|0))}
 function neighbors(n,i){return [i-1,i+1,i-n,i+n].filter(j=>j>=0&&j<n*n&&dist(n,i,j)===1)}
 function cost(b,n){return b.reduce((sum,x,i)=>sum+(x?dist(n,i,x-1):0),0)}

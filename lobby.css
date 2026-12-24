@@ -50,5 +50,24 @@ header{gap:12px;font-size:13px}.logo{font-size:21px}.hall{margin-top:18px}
 }
 
 .subtitle{font:600 14px/1.4 'Segoe UI',sans-serif;color:var(--mute);letter-spacing:.04em;padding-left:18px;border-left:1px solid var(--line)}
+.dailyCard{display:flex;align-items:center;gap:15px;background:linear-gradient(108deg,#154f43,#23755d);color:white;text-decoration:none;padding:14px 21px;border-radius:17px;margin-bottom:20px;position:relative;isolation:isolate;overflow:hidden}
+.dailyCard:after{content:"";position:absolute;inset:-70px 17% -90px 32%;z-index:-1;transform:rotate(-18deg);background:repeating-conic-gradient(#ffffff0c 0 25%,transparent 25% 50%) 0 0/56px 56px;mask-image:linear-gradient(90deg,transparent,black,transparent)}
+.dailyCard:hover{filter:brightness(1.06)}
+.dailyCard small{display:block;color:#d5ede4}
+.dailyCard b{font-size:18px}
+.dailySeal{background:#f8dd9f;color:#403420;border-radius:50%;width:47px;text-align:center;font:700 25px/47px KaiTi,serif;outline:1px solid #996a37;outline-offset:-5px}
+.dailyLink{margin-left:auto;font-weight:600;font-size:14px}
+.dailyLink b{color:#ffe4a7;font-variant-numeric:tabular-nums}
+.hall:has(.dailyCard){margin-top:clamp(14px,3vh,40px)}
+.hall:has(.dailyCard) .cards{margin-block:18px}
+@media(max-width:680px){
+ .dailyCard{padding:10px 12px;gap:9px;margin-bottom:12px}
+ .dailyCard small{font-size:10px}
+ .dailyCard b{font-size:15px}
+ .dailyLink{font-size:12px;text-align:right}
+ .dailyLink b{display:block;line-height:1.2}
+ .dailySeal{display:none}
+ .hall .kicker{display:none}
+}
 
 @media(max-width:440px){header:not(.roomHead){gap:10px;flex-wrap:wrap}.subtitle{padding-left:10px;font-size:12px;letter-spacing:0;white-space:nowrap}}

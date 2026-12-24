@@ -1,0 +1,99 @@
+:root{--wood:#ebc590;--stroke:#684424}
+.dailyHead{padding:12px max(3%,calc((100vw - 1250px)/2));gap:16px}
+.dailyHead a{color:var(--accent);text-decoration:none}
+.dailyHead strong{font-size:18px}
+.dailyHead #mistakes{margin-left:auto}
+.dailyHead #report{margin-left:0}
+.dailyHead button{padding:8px 14px}
+.academy{width:min(1210px,94%);margin:clamp(16px,4vh,44px) auto;display:grid;grid-template-columns:minmax(355px,407px) minmax(0,1fr);gap:14px clamp(24px,5vw,70px);grid-template-rows:auto 1fr}
+.dailyTitle{display:flex;align-items:center;justify-content:space-between;color:var(--mute);margin:2px 0 12px;font-size:14px}
+.dailyTitle b{color:var(--accent);font-size:16px}
+#subjects{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#subjects button{line-height:1.6;background:var(--panel);border-color:var(--line);padding:9px 2px;font-size:14px}
+#subjects span{display:block;font:650 12px/1.7 'Segoe UI',sans-serif;opacity:.8}
+#subjects button[aria-pressed=true],.academy .current{background:var(--accent);color:var(--ink)}
+.academy .stage{grid-column:2;grid-row:1/span 2;align-self:start;--boardSize:max(300px,100dvh - 231px)}
+.academy .surface,.academy .stage>.spread{width:min(100%,calc(var(--boardSize)*var(--boardRatio)))}
+#north{padding-top:0}#north button{padding:5px 12px}
+#south b{font-size:14px}
+#desk{min-width:0}
+#lesson .kicker{letter-spacing:.08em}
+#lesson h2{font-size:24px}
+#lesson p{font-size:15px;line-height:1.72;margin:8px 0}
+#lesson .response{padding:12px 14px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:12px;border-left:3px solid var(--accent);font-size:14px}
+#lesson .retry{border-left-color:#e29346}
+#lesson .actions button{font-size:14px;padding:10px 8px;flex:1}
+#lesson .playback,#lesson .compare{gap:5px}
+.playback button,.compare button{padding:6px 8px;flex:auto;font-size:13px}
+.compare button{padding-inline:5px;min-width:0}
+#lesson .playback{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#lesson .playback .track{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+.playback .track button{padding-inline:6px;flex:1 0 auto}
+.playback .stepCount{font-size:12px;text-align:center;color:var(--mute)}
+.playback #back,.playback #forward{font-size:13px}
+.dayDone{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;color:var(--accent);font-size:14px}
+.dayDone span{font-size:12px}
+#week{margin-top:20px;padding:0 5px;font-size:14px}
+#week small{font-size:13px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);margin-top:9px;gap:5px}
+.calendar button{padding:6px 1px;font-size:12px;color:var(--mute);background:var(--panel);border-color:var(--line)}
+.calendar button:last-child{border-color:var(--accent);color:var(--accent);font-weight:700}
+.calendar span{width:23px;margin:4px auto 6px;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.calendar i{border-radius:3px;background:var(--line);aspect-ratio:1}
+.calendar .filled{background:var(--accent)}
+#local{font-size:12px;margin:14px 4px}
+.exercise{padding:13px 0;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);gap:8px}
+.exercise small{display:block;padding-top:3px}
+.exercise button{flex:none}
+#details>p{margin:10px 0 18px}
+.chessBoard{overflow:hidden;--wood:#85a795}
+.chessBoard .lines .edge{font:bold .17px 'Segoe UI',sans-serif;fill:#223e34}
+.chessBoard .man{box-shadow:none;background:none;width:88%}
+.chessBoard .man img{width:100%;height:100%;pointer-events:none}
+.chessBoard .sr{display:none}
+.lessonArrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#bd560c;stroke-width:.92;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff9)}
+.lineScore{display:block;margin:7px 0 0;color:var(--mute)}
+@media(max-width:480px){
+ #lesson .playback .track{display:grid;grid-template-columns:repeat(4,1fr)}
+ .playback .track button{padding:6px 2px;font-size:12px}
+}
+.chessBoard .spot.sel:after{background:#ffd74b40;box-shadow:0 0 0 .065em #ae7417}
+.chessBoard .spot:has(.man).recent:before{bottom:3%;background:#ffe371}
+@media(max-width:780px){
+ .dailyHead{gap:7px;padding:9px 3%;font-size:13px}
+ .dailyHead .logo{display:none}
+ .dailyHead strong{font-size:16px}
+ .dailyHead button{font-size:12px;padding:7px 9px}
+ .academy{grid-template-columns:minmax(0,1fr);max-width:555px;margin:8px auto;gap:6px}
+ .academy .stage{grid-area:auto;position:static;--boardSize:max(282px,100dvh - 342px)}
+ .dailyTitle{margin:0 2px 5px;font-size:12px}
+ .dailyTitle b{font-size:13px}
+ #subjects button{padding:6px 0;font-size:13px}
+ #subjects span{display:inline;font-size:10px;margin-right:3px}
+ #lesson .compare button{font-size:12px;padding-inline:4px}
+ .academy .stage>.spread{font-size:13px;padding-block:4px}
+ #south b{font-size:12px}
+ #north button{padding:3px 9px;font-size:12px}
+ #lesson{padding:12px 14px}
+ #lesson h2{font-size:18px}
+ #lesson .kicker{float:right;font-size:11px}
+ #lesson p{font-size:14px;margin:5px 0;clear:both}
+ #lesson .actions{margin-top:8px}
+ #lesson .actions button{padding:8px 4px;font-size:13px}
+ #lesson .response{font-size:13px;padding:7px}
+}
+@media(max-width:365px){
+ #subjects button{font-size:12px}
+ #lesson .compare button{font-size:11px;padding-inline:2px}
+ .dayDone b,.dayDone span{font-size:12px}
+}
+@media(min-width:650px) and (max-height:560px){
+ .academy{grid-template-columns:minmax(280px,1fr) 1fr;max-width:960px;gap:6px 14px;margin:6px auto}
+ .academy .stage{grid-column:2;grid-row:1/span 2;position:sticky;--boardSize:max(236px,100dvh - 135px)}
+ .dailyHead{padding-block:5px}
+ #subjects button{padding:4px 2px;font-size:12px}
+ #lesson{padding:12px}
+ .dailyTitle{margin-bottom:5px}
+ #lesson h2{font-size:18px}
+ #lesson p{font-size:13px}
+}

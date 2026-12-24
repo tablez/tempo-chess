@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日四棋 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc8">
+<link rel="stylesheet" href="room.css?rev=zc8">
+<link rel="stylesheet" href="daily.css?rev=zc8">
+</head>
+<body>
+<header class="dailyHead">
+ <a class="logo" href="./?hall=1" aria-label="回到游戏大厅"><i></i>Z·Chess</a>
+ <a href="./?hall=1">‹ 大厅</a>
+ <strong>每日四棋</strong>
+ <button id="mistakes">错题本</button><button id="report">周报</button>
+</header>
+<main class="academy">
+ <div class="lessonTools">
+  <div class="dailyTitle"><span id="date"></span><b id="score"></b></div>
+  <nav id="subjects" aria-label="切换棋种"></nav>
+ </div>
+ <section class="stage">
+  <div id="north" class="spread"></div>
+  <div id="board"></div>
+  <div id="south" class="spread"></div>
+ </section>
+ <div id="desk">
+  <section id="lesson" class="panel" aria-live="polite"><p>正在准备今天的四道题…</p></section>
+  <section id="week"></section>
+  <p id="local">进度保存在当前浏览器，练习不影响实战存档。</p>
+ </div>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<script src="lobby.js?rev=zc8"></script>
+<script src="chess.js?rev=history1"></script>
+<script src="openings.js?rev=history1"></script>
+<script src="critical.js?rev=history1"></script>
+<script type="module" src="daily.js?rev=zc8"></script>
+</body>
+</html>
