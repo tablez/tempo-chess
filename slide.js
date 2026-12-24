@@ -1,4 +1,5 @@
-import {puzzle} from './puzzles.js?rev=zc36'
+import {puzzle} from './puzzles.js?rev=zc37'
+import {trainer} from './slide-guide.js?rev=zc37'
 function dist(n,i,j){return Math.abs(i%n-j%n)+Math.abs((i/n|0)-(j/n|0))}
 function neighbors(n,i){return [i-1,i+1,i-n,i+n].filter(j=>j>=0&&j<n*n&&dist(n,i,j)===1)}
 function cost(b,n){return b.reduce((sum,x,i)=>sum+(x?dist(n,i,x-1):0),0)}
@@ -29,6 +30,7 @@ function tap(s,i,e,change,fraction=0){
  const pairs=train(s,i,e.line)
  if(!pairs.length)return
  change(()=>{
+  if(!s.moves&&!s.firstBoard)s.firstBoard=s.b.slice()
   e.shift={pairs,fraction,previousHint:e.mark};e.mark=-1
   s.pushes=(s.pushes??s.moves??0)+1
   for(const [from,to] of pairs)swap(s.b,from,to)
@@ -135,8 +137,8 @@ function gestures(board,s,e,change){
  }
 }
 const hues=[157,211,33,275,346,186,70,238,9,119,315,195,48,255,140]
-const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+3)+'　·　'+((i+3)**2-1)+' 块'),make,cost,tap,train,afterDraw:animateShift,undo:true,
- rules:'点击数字或向空格方向拖动，同行、同列的数字会一起移动一格。例：1 2 3 □，向右推 1 就变为 □ 1 2 3。按从左到右、从上到下的顺序排列，最后一格留空。方向键单步，Shift 加方向键推到行或列的边缘。每块移动一格计一步，撤销按次还原。先拼顶行和左列，逐圈缩小范围。',
+const spec={trainer,defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+3)+'　·　'+((i+3)**2-1)+' 块'),make,cost,tap,train,afterDraw:animateShift,undo:true,
+ rules:'点击数字或向空格方向拖动，同行、同列的数字会一起移动一格。例：1 2 3 □，向右推 1 就变为 □ 1 2 3。按从左到右、从上到下的顺序排列，最后一格留空。方向键单步，Shift 加方向键推到行或列的边缘。每块移动一格计一步，撤销按次还原。先拼顶行和左列，逐圈缩小范围。</p><p>「全程带练」从当前进度规划到终点，计一次提示。绿色边框标出下一推，金色块一起移动，蓝框是本段要归位的数字，虚线为目标位置。已完成的区域会变淡，仍可自由移动。点「自己试」隐藏走法，用自己的路线完成本段。点「预演」也能先看其他段落。偏离时可以撤销或重新规划，重新规划计一次提示。只有 3 × 3 收尾保证按单格步数最短。</p><p>通关后可点「同题自测」，从同样的打乱顺序独立再拼一次。自测也能使用提示，成绩单会注明，不计入无提示最佳。',
  status:s=>s.result?'数字全部归位':'距离目标至少 '+cost(s.b,s.n)+' 步',
  view(s,e){
   const {n}=s,byColumn=e.col,nums=e.goal?s.b.map((_,i)=>(i+1)%(n*n)):s.b
@@ -159,8 +161,9 @@ const spec={defaultLevel:1,levels:Array.from({length:13},(_,i)=>(i+3)+' × '+(i+
   }
   const tools='<div class="slideOptions"><button id="axis" aria-pressed="'+!!byColumn+'">按'+(byColumn?'列':'行')+'配色 ⇄</button><button id="goal" aria-pressed="'+!!e.goal+'">'+(e.goal?'回到游戏':'目标图')+'</button></div>'
   const correct=s.b.filter((v,i)=>v===i+1).length
-  const detail='<div class="slideStats"><label><input type="checkbox" id="lineMove" '+(e.line?'checked':'')+'> 整排滑动 <small>点按或推向空格</small></label><div class="spread"><b>已归位 '+correct+' / '+(n*n-1)+'</b><small>'+Math.round(correct/(n*n-1)*100)+'%</small></div><progress max="'+(n*n-1)+'" value="'+correct+'"></progress><div class="colorsKey">'+hues.slice(0,n).map((h,i)=>'<i style="--tileHue:'+h+'">'+(i+1)+'</i>').join('')+'</div><p>底色对应目标'+(byColumn?'列':'行')+'，底边对应目标'+(byColumn?'行':'列')+'。带圆点的数字已经归位。</p></div>'
-  return {render,tools,detail}
+  const mode='<div class="walkTools"><label><input type="checkbox" id="lineMove" '+(e.line?'checked':'')+'> 整排滑动</label><button id="walk" title="从当前局面分段练到通关，计一次提示">全程带练 <small>· 计提示</small></button></div>'
+  const detail='<div class="slideStats"><div class="spread"><b>已归位 '+correct+' / '+(n*n-1)+'</b><small>'+Math.round(correct/(n*n-1)*100)+'%</small></div><progress max="'+(n*n-1)+'" value="'+correct+'"></progress><div class="colorsKey">'+hues.slice(0,n).map((h,i)=>'<i style="--tileHue:'+h+'">'+(i+1)+'</i>').join('')+'</div><p>底色对应目标'+(byColumn?'列':'行')+'，底边对应目标'+(byColumn?'行':'列')+'。带圆点的数字已经归位。</p></div>'
+  return {render,tools,detail,mode}
  },
  bind(s,e,change,{action,put,q}){
   q('lineMove').onchange=ev=>change(()=>{e.line=ev.target.checked;put('lineMove',e.line)},false)

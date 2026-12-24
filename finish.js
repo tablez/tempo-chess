@@ -8,7 +8,7 @@ export function heading(k,s){
  return {mines:'排雷成功',slide:'拼图完成',sudoku:'数独解开了'}[k]
 }
 function explain(k,s){
- if(k==='slide')return (s.n*s.n-1)+' 块数字全部归位'
+ if(k==='slide')return (s.retry?'同题自测 · ':s.walk?'带练通关 · ':'')+(s.n*s.n-1)+' 块数字全部归位'
  if(k==='sudoku')return '全部 '+s.fixed.filter(x=>!x).length+' 个空格都填对了'
  if(s.result>0){
   const auto=s.count-s.flag.filter(Boolean).length
@@ -25,6 +25,10 @@ function comparison(s,stats){
  const prior=stats.filter(x=>x&&x.date<s.finishedAt&&!x.retry&&!!x.logic===!!s.logic&&x.level===s.level&&x.result===1&&!x.hints&&Number.isSafeInteger(x.elapsed))
  const best=prior.length?Math.min(...prior.map(x=>x.elapsed)):null
  if(s.result<0)return '已翻开 '+opened(s)+' / '+(s.b.length-s.count)+' 个安全格'
+ if(s.retry&&Number.isInteger(s.priorPushes)){
+  const diff=s.pushes-s.priorPushes
+  return (s.hints?'用过提示':'独立完成')+' · '+(diff?'比上次'+(diff>0?'多':'少')+' '+Math.abs(diff)+' 推':'与上次推数相同')
+ }
  if(s.retry)return '重练完成 · 不计入最佳用时'
  if(!s.finishedAt)return s.hints?'借助提示完成':'无提示完成'
  if(s.hints)return '借助提示完成'+(best===null?' · 下次试试无提示挑战':' · 无提示最佳 '+stamp(best))
@@ -55,7 +59,8 @@ export function report(ctx,s,spec,stats,start,review,fresh,saved){
  const tools=btn('again','再来一局',next||k==='mines'&&!win&&possible(k,s)?'':'primary')+(next?btn('advance','挑战 '+mode(k,s.level+1),'primary'):'')
  const retry=k==='mines'&&Number.isInteger(s.first)&&s.b?.[s.first]===0
  const fix=k==='mines'&&!win&&possible(k,s)&&s.moves>1
- const practice=(retry?btn('sameMine','重练本题'):'')+(fix?btn('repairMine','从触雷前练','primary'):'')
+ const source=k==='slide'&&(s.firstBoard||(!s.tape?.partial&&s.tape?.base?.moves===0&&s.tape.base.b))
+ const practice=(source?btn('sameSlide','同题自测 · 从头拼'):'')+(retry?btn('sameMine','重练本题'):'')+(fix?btn('repairMine','从触雷前练','primary'):'')
  const recorded=!s.finishedAt||stats.some(r=>r?.date===s.finishedAt&&r.level===s.level&&r.moves===s.moves&&r.result===s.result)
  const film=saved&&s.finishedAt?movieLinks(k,{...s,date:s.finishedAt},'result'):''
  const badge=saved&&recorded?comparison(s,stats):'未找到本局成绩，请检查本机存储'
@@ -64,6 +69,7 @@ export function report(ctx,s,spec,stats,start,review,fresh,saved){
   '<strong class="personal">'+badge+'</strong><div class="numbers">'+metrics(k,s)+'</div>'+
    (practice?'<div class="playNext revise">'+practice+'</div>':'')+'<div class="playNext">'+tools+'</div>'+(film.includes('filmLinks')?film:'')+'<div class="afterGame">'+btn('showBoard','查看终盘')+(possible(k,s)?btn('studyEnd',k==='mines'?'重看最后一步':'回看收尾'):'')+'<a href="progress.html?rev=zc24&game='+k+'&view=scores">历史成绩 ↗</a></div></section>')
  const close=()=>q('modal').close()
+ action('sameSlide',()=>{close();start(s.level,false,{b:source,priorPushes:s.pushes??s.moves})})
  action('sameMine',()=>{close();start(s.level,!!s.logic,s)})
  action('repairMine',()=>{close();start(s.level,!!s.logic,s,true)})
  action('advance',()=>{close();start(s.level+1)})

@@ -1,8 +1,8 @@
 import {readFilm,filmFor,filmKey} from './puzzle-tape.js?rev=zc24'
 import {analyze,measure} from './puzzle-coach.js?rev=zc24'
 import {label,mode,stamp,puzzles} from './progress-store.js?rev=zc11'
-import {validScore} from './progress-transfer.js?rev=zc36'
-import {freeze,celebrate,heading} from './finish.js?rev=zc36'
+import {validScore} from './progress-transfer.js?rev=zc37'
+import {freeze,celebrate,heading} from './finish.js?rev=zc37'
 const q=id=>document.getElementById(id)
 const text=(id,x)=>q(id).textContent=x
 const press=(id,pressed)=>q(id).setAttribute('aria-pressed',String(pressed))
@@ -27,7 +27,7 @@ async function start(){
  const film=row&&filmFor(k,row)
  if(!film)throw Error()
  const frames=readFilm(k,row,film),end=frames.length-1
- const spec=(await import('./'+k+'.js?rev=zc36')).default
+ const spec=(await import('./'+k+'.js?rev=zc37')).default
  const {events,moments,selected,tags}=analyze(k,frames,film.tape.steps)
  let study=args.get('view')==='1',index=study?selected:0,prior=-1,pre=false,timer=null,trial=null
  const requested=Number(args.get('step'))
@@ -43,7 +43,7 @@ async function start(){
  }
  if(k==='slide')text('privacy','含原始位置和操作，可在进度中心导入。')
  const {n}=frames[0],partial=film.tape.partial||frames[0].moves>0
- const subject=label[k]+(k==='mines'?(row.logic?' 纯推理':' 经典')+(row.retry?' 重练':''):'')+' · '+mode(k,row.level)
+ const subject=label[k]+(k==='slide'&&row.retry?' 自测':'')+(row.guided?' 带练':'')+(k==='mines'?(row.logic?' 纯推理':' 经典')+(row.retry?' 重练':''):'')+' · '+mode(k,row.level)
  text('subject',subject)
  text('date',new Date(date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))
  text('scope',(partial?'仅保留末段，前面的步骤没有记录。':'从开局还原。')+'按操作顺序播放，含撤销和重做。标色、提示时间和停顿不回放。')

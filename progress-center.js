@@ -1,6 +1,6 @@
 import {movieLinks} from './puzzle-tape.js?rev=zc24'
 import {puzzles,label,entries,rename,remove,resume,info,stamp,mode} from './progress-store.js?rev=zc11'
-import {importSlot,validScore,bundle,merge} from './progress-transfer.js?rev=zc36'
+import {importSlot,validScore,bundle,merge} from './progress-transfer.js?rev=zc37'
 const q=id=>document.getElementById(id)
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt=t=>Number.isFinite(t)&&Math.abs(t)<8e15?new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'原有记录'
@@ -84,7 +84,7 @@ function card(item){
    '<h2>'+esc(s.title||fmt(s.updated)+' 的挑战')+'</h2>'+
    '<div class="cardMain"><canvas width="360" height="360" aria-label="已公开的盘面预览"></canvas><div>'+
    '<b>'+verb+' '+a+' / '+b+'</b><progress max="'+b+'" value="'+a+'"></progress><p>'+stamp(s.elapsed)+'　·　'+s.moves+' 步</p>'+
-   '<p>'+(k==='mines'?(s.logic?'纯推理':'经典')+(s.retry?' 重练':'')+' · 标旗 '+s.flag.filter(Boolean).length+'/'+s.count:'可撤销 '+(s.past?.length||0)+' 次')+'</p><small>'+(s.title?fmt(s.updated):s.hints?'已用提示 '+s.hints+' 次':'未用提示')+'</small></div></div>'
+   '<p>'+(k==='mines'?(s.logic?'纯推理':'经典')+(s.retry?' 重练':'')+' · 标旗 '+s.flag.filter(Boolean).length+'/'+s.count:(s.retry?'自测 · ':'')+(s.walk?'带练 · ':'')+'可撤销 '+(s.past?.length||0)+' 次')+'</p><small>'+(s.title?fmt(s.updated):s.hints?'已用提示 '+s.hints+' 次':'未用提示')+'</small></div></div>'
  }else el.innerHTML='<h2>'+label[k]+' · 无法读取</h2><p>这份存档格式异常。请下载原始备份，其他对局仍可正常使用。</p>'
  const actions=document.createElement('div')
  actions.className='actions'
@@ -117,7 +117,7 @@ function results(items){
  }))
  area.innerHTML='<div class="resultsHead"><b>完成 '+won.length+' / '+items.length+' 局</b><button id="exportScores">导出筛选成绩</button></div>'+
   (best.length?'<details open><summary>各难度无提示最佳用时</summary><div class="best">'+best.join('')+'</div></details>':'')+
-  items.slice(0,limit).map(x=>'<div class="resultRow"><span><b>'+esc(x.title||label[x.k])+(x.k==='mines'?(x.logic?' 纯推理':' 经典')+(x.retry?' 重练':''):'')+'</b>　'+mode(x.k,x.level)+'<small>'+fmt(x.date)+'　·　提示 '+x.hints+' 次</small></span><span>'+stamp(x.elapsed)+'<small>'+(x.k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步</small></span><strong>'+(x.result===1?'完成':'未过关')+'</strong>'+movieLinks(x.k,x,'center')+'</div>').join('')
+  items.slice(0,limit).map(x=>'<div class="resultRow"><span><b>'+esc(x.title||label[x.k])+(x.k==='slide'&&x.retry?' 自测':'')+(x.guided?' 带练':'')+(x.k==='mines'?(x.logic?' 纯推理':' 经典')+(x.retry?' 重练':''):'')+'</b>　'+mode(x.k,x.level)+'<small>'+fmt(x.date)+'　·　提示 '+x.hints+' 次</small></span><span>'+stamp(x.elapsed)+'<small>'+(x.k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步</small></span><strong>'+(x.result===1?'完成':'未过关')+'</strong>'+movieLinks(x.k,x,'center')+'</div>').join('')
  area.querySelector('#exportScores').onclick=()=>download(JSON.stringify(items,null,2),'益智成绩')
  return area
 }
@@ -129,7 +129,7 @@ function paint(){
  const items=(pending?slots:scores).filter(x=>{
   if(filter!=='all'&&x.k!==filter)return false
   const s=pending?x.s:x
-  return !text||[label[x.k],x.k==='mines'?(s?.logic?'纯推理':'经典')+(s?.retry?'重练':''):'',s?.title,mode(x.k,s?.level)].join('').toLowerCase().replace(/\s/g,'').replaceAll('×','x').includes(text.replaceAll('×','x'))
+  return !text||[label[x.k],x.k==='slide'&&s?.retry?'自测':'',s?.walk||s?.guided?'带练':'',x.k==='mines'?(s?.logic?'纯推理':'经典')+(s?.retry?'重练':''):'',s?.title,mode(x.k,s?.level)].join('').toLowerCase().replace(/\s/g,'').replaceAll('×','x').includes(text.replaceAll('×','x'))
  })
  area.className=pending?'saves':'scores'
  area.replaceChildren()

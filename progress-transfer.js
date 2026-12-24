@@ -41,7 +41,23 @@ export function unpack(file){
   Object.assign(s,{answer:x.answer,fixed:x.fixed,notes:x.notes,marks:{}})
   for(let i=0;i<81;i++)if([1,2,3,4].includes(x.marks?.[i]))s.marks[i]=x.marks[i]
   sudoku(s)
- }else if(k==='slide'){s.pushes=x.pushes??x.moves;slide(s)}
+ }else if(k==='slide'){
+  s.pushes=x.pushes??x.moves;slide(s)
+  if(x.firstBoard){
+   check(isPlayable(k,{...s,b:x.firstBoard}));slide({...s,b:x.firstBoard})
+   s.firstBoard=x.firstBoard
+  }
+  if(x.retry===true){
+   s.retry=true
+   if(Number.isSafeInteger(x.priorPushes)&&x.priorPushes>=0&&x.priorPushes<=1e9)s.priorPushes=x.priorPushes
+  }
+  if(x.walk){
+   const {b,at,blind,part}=x.walk
+   check(x.hints>0&&Number.isSafeInteger(at)&&at>=0&&at<=1e9&&isPlayable(k,{...s,b}))
+   slide({...s,b})
+   s.walk={b,at,blind:blind===true,part:Number.isInteger(part)&&part>=0&&part<225?part:0}
+  }
+ }
  else{
   Object.assign(s,{count:x.count,flag:x.flag,open:x.open})
   mines(s)
@@ -90,7 +106,7 @@ function cleanScore(k,x){
   if(x.retry===true)row.retry=true
   if(Number.isInteger(x.first)&&x.first>=0&&x.first<[81,144,256][x.level])row.first=x.first
  }
- if(k==='slide')row.pushes=x.pushes??moves
+ if(k==='slide'){row.pushes=x.pushes??moves;if(x.guided===true)row.guided=true;if(x.retry===true)row.retry=true}
  return row
 }
 function readScores(k){
@@ -118,7 +134,7 @@ export function bundle(){
 }
 function signature(k,s){
  const marks=s.notes?.map((_,i)=>s.marks?.[i]||0)
- return JSON.stringify([k,s.level,s.b,s.elapsed,s.moves,s.hints,s.title||'',s.pushes??s.moves,s.fixed,s.answer,s.notes,marks,s.open,s.flag,s.first,!!s.logic,!!s.retry,s.past??[],s.future??[]])
+ return JSON.stringify([k,s.level,s.b,s.elapsed,s.moves,s.hints,s.title||'',s.pushes??s.moves,s.fixed,s.answer,s.notes,marks,s.open,s.flag,s.first,!!s.logic,!!s.retry,s.past??[],s.future??[],s.walk??null,s.firstBoard,s.priorPushes])
 }
 // Validate the entire file before writing. A pack only adds games and scores.
 export function merge(file){

@@ -40,7 +40,7 @@ async function slideRoute(b,n){
     }
    }
    const done=e=>{if(e.data.id===id)finish(e.data)}
-   const fail=e=>{e.preventDefault();finish()}
+   const fail=e=>{e?.preventDefault();finish()}
    const timer=setTimeout(fail,6000)
    owner.addEventListener('message',done);owner.addEventListener('error',fail)
    owner.postMessage({id,b,n})
@@ -170,7 +170,7 @@ export function tutor(k,{draw,save,spec,modal,live}){
   bind('previewRoute',async()=>{
    const current=q('previewRoute')
    try{
-    const {preview}=await import('./slide-preview.js?rev=zc29')
+    const {preview}=await import('./slide-preview.js?rev=zc37')
     if(current.isConnected&&live(s))preview(s,e,route.path,spec,modal,follow)
    }catch{if(current.isConnected)el.querySelector('p').textContent='预演暂时不可用，可以直接跟练。'}
   })

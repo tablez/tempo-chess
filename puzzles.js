@@ -1,7 +1,7 @@
 import {beginTurn,addTurn,storeFilm,movieLinks} from './puzzle-tape.js?rev=zc24'
 import {stamp,checkpoint,remember,rewind,hasWork,swap,isPlayable,activeKey} from './progress-store.js?rev=zc11'
-import {panel,report,trace,celebrate,freeze} from './finish.js?rev=zc36'
-import {tutor} from './hint-panel.js?rev=zc36'
+import {panel,report,trace,celebrate,freeze} from './finish.js?rev=zc37'
+import {tutor} from './hint-panel.js?rev=zc37'
 export function shuffle(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
@@ -16,6 +16,7 @@ export function puzzle(spec){
   const skin=document.createElement('link')
   skin.rel='stylesheet';skin.href='finish.css?rev=zc36';document.head.append(skin)
   const coach=tutor(k,{draw,save,spec,modal,live:state=>state===s&&!paused&&!s.result&&snapshot===raw()})
+  const guide=spec.trainer?.({spec,modal,draw,save,toast,resetHint:coach.reset,live:state=>state===s&&!paused&&!s.result&&snapshot===raw()})
   function cancelReport(){clearTimeout(showTimer)}
   function review(){
    cancelReport()
@@ -91,7 +92,10 @@ export function puzzle(spec){
   function start(level,logic=!!s?.logic,replay=null,fromHit=false){
    const next={...spec.make(level),level,elapsed:0,moves:0,hints:0,updated:Date.now()}
    if(mine&&logic)next.logic=true
-   if(replay){
+   if(replay&&k==='slide'){
+    if(!isPlayable(k,{...next,b:replay.b})||!spec.cost(replay.b,next.n))return toast('无法还原原题，请检查存档。')
+    Object.assign(next,{b:replay.b.slice(),priorPushes:replay.priorPushes,retry:true,started:true})
+   }else if(replay){
     Object.assign(next,spec.restart(replay,fromHit))
     if(!fromHit){
      const tape=beginTurn(k,next)
@@ -133,7 +137,7 @@ export function puzzle(spec){
     save()
     const recent=get('scores',null)
     const safe=Array.isArray(recent)||Tempo.raw(k+'.scores')===null
-    const row={...(mine?{...(s.logic?{logic:true}:{}),...(s.retry?{retry:true}:{}),...(Number.isInteger(s.first)?{first:s.first}:{})}:{}),date:s.finishedAt,level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints}
+    const row={...(k==='slide'&&s.walk?{guided:true}:{}),...(k==='slide'&&s.retry?{retry:true}:{}),...(mine?{...(s.logic?{logic:true}:{}),...(s.retry?{retry:true}:{}),...(Number.isInteger(s.first)?{first:s.first}:{})}:{}),date:s.finishedAt,level:s.level,elapsed:s.elapsed,moves:s.moves,...(s.title?{title:s.title}:{}),...(k==='slide'?{pushes:s.pushes??s.moves}:{}),result:s.result,hints:s.hints}
     const next=[row,...(Array.isArray(recent)?recent:[])].slice(0,500)
     scoreSaved=!unsaved&&safe&&put('scores',next)
     if(scoreSaved){
@@ -155,6 +159,7 @@ export function puzzle(spec){
    clearTimeout(holdTimer)
    cancelGesture=null
    let level=spec.levels[s.level],board=q('board')
+   if(k==='slide'&&s.retry)level='同题自测 · '+level
    if(mine)level=(s.retry?'重练 · ':'')+(s.logic?'纯推理':'经典')+' · '+level
    q('north').innerHTML='<b class="puzzleName">'+(s.title?esc(s.title)+' · ':'')+level+'</b><span id="time">'+stamp(s.elapsed)+'</span>'
    q('south').innerHTML='<b>'+(k==='slide'?(s.pushes??s.moves)+' 推 · ':'')+s.moves+' 步</b><small>'+spec.status(s)+'</small>'
@@ -172,7 +177,7 @@ export function puzzle(spec){
    let controls=''
    if(!s.result&&!paused){
     if(k==='sudoku')controls='<div class="pad">'+data.keypad+'<div class="sudokuActions">'+data.tools+actions+'</div>'+hintText+data.detail+'</div>'
-    else if(k==='slide')controls='<div class="slideControls">'+data.tools+actions+'</div>'+hintText
+    else if(k==='slide')controls='<div class="slideControls">'+data.tools+actions+'</div>'+hintText+data.mode
     else controls='<div class="mineControls">'+data.tools+actions+'</div>'+hintText
    }
    q('left').innerHTML='<section class="panel puzzlePanel">'+(s.result?panel(k,s,btn):'<h2>'+title+'</h2>')+variants+controls+setup+(k==='slide'&&!s.result&&!paused?data.detail:'')+'</section><small>已用提示 '+s.hints+' 次　·　'+(mine?s.moves+' 步　·　':'')+(unsaved?'未保存，请检查本机空间':s.result&&!scoreSaved?'成绩未保存':'本机自动保存')+'</small>'
@@ -212,6 +217,7 @@ export function puzzle(spec){
     s.updated=Date.now();extra=preferences();save();draw()
    })
    coach.paint(s,extra,board,paused)
+   guide?.paint(s,extra,board,paused)
    if(!paused&&!s.result){
     let origin=null
     if(k==='mines'){
@@ -259,7 +265,7 @@ export function puzzle(spec){
      const practice=x.logic&&film.includes('filmLinks')?btn('practice'+j,'重练本题','practiceMine'):''
      return '<div class="record mineRecord"><b>'+(x.logic?'纯推理':'经典')+(x.retry?' 重练':'')+' · '+status+'</b><small>'+date+'</small><span>'+stamp(x.elapsed)+' · '+x.moves+' 步 · 提示 '+x.hints+' 次</span><div class="mineLinks">'+film+practice+'</div></div>'
     }
-    return '<div class="record">'+date+' · '+status+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次'+film+'</div>'
+    return '<div class="record">'+date+' · '+status+(x.retry?' · 自测':'')+(x.guided?' · 带练':'')+'<br>'+stamp(x.elapsed)+' · '+(k==='slide'?(x.pushes??x.moves)+' 推 · ':'')+x.moves+' 步 · 提示 '+x.hints+' 次'+film+'</div>'
    }
    modal(name+' · 本地战绩','<p>最近 '+history.length+' 局 · 完成 '+won.length+' 局'+(mine?'<br><small>最佳用时只统计无提示首玩</small>':'')+'</p>'+spec.levels.map((v,i)=>{
     const records=won.filter(x=>x.level===i&&!x.hints&&!x.retry).sort((a,b)=>a.elapsed-b.elapsed)
