@@ -29,13 +29,6 @@ const missed=()=>entries().filter(({r})=>r.review)
 const button=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+text+'</button>'
 const on=(id,handler)=>{const el=q(id);if(el)el.onclick=handler}
 const first=route.searchParams.get('game')
-const local=Tempo.get('roomStyle',{}).palette
-if(Array.isArray(local)&&local.length===4&&local.every(c=>/^#[0-9a-f]{6}$/i.test(c))){
- local.forEach((c,i)=>document.documentElement.style.setProperty('--'+['bg','panel','text','accent'][i],c))
- const light=c=>c.slice(1).match(/../g).reduce((v,x,i)=>v+parseInt(x,16)*[.3,.59,.11][i],0)>148
- document.documentElement.style.colorScheme=light(local[0])?'light':'dark'
- document.documentElement.style.setProperty('--ink',light(local[3])?'#102624':'white')
-}
 function update(fn){
  const latest=load()
  const record={...read(),...latest[day]?.[k],id:task.id}

@@ -7,13 +7,6 @@ const name=k=>Tempo.catalog[k][0]
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const button=(id,text,cls='')=>'<button id="'+id+'" class="'+cls+'">'+esc(text)+'</button>'
 const on=(id,fn)=>{if(q(id))q(id).onclick=fn}
-const prefs=Tempo.get('roomStyle',{})
-if(Array.isArray(prefs.palette)&&prefs.palette.length===4&&prefs.palette.every(c=>/^#[0-9a-f]{6}$/i.test(c))){
- prefs.palette.forEach((color,i)=>document.documentElement.style.setProperty('--'+['bg','panel','text','accent'][i],color))
- const light=c=>c.slice(1).match(/../g).reduce((v,x,i)=>v+parseInt(x,16)*[.3,.59,.11][i],0)>148
- document.documentElement.style.colorScheme=light(prefs.palette[0])?'light':'dark'
- document.documentElement.style.setProperty('--ink',light(prefs.palette[3])?'#102624':'white')
-}
 const route=new URL(location.href),initial=route.searchParams.get('game')
 let game=games.includes(initial)?initial:'all',theme='',status='all',limit=20
 let deck=[],queue=[],card,task,mode,selected,flip,assist,feedback,frames,index,step,branch,guess

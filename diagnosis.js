@@ -1,7 +1,7 @@
 import {reader,reviewModel} from './rated-lines.js?rev=zc22'
 import {prepare} from './lab-position.js?rev=zc19'
 import {collect,guides} from './lab-store.js?rev=zc11'
-import {mount} from './turns.js?rev=zc22'
+import {mount} from './turns.js?rev=zc32'
 
 function tag(name,cls='',text=''){
  const el=document.createElement(name)

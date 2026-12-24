@@ -297,6 +297,7 @@ export function mount(d,report,modal){
   })
   try{
    await Promise.all(['lobby.css?rev=zc11','room.css?rev=zc14','daily.css?rev=zc11','turns.css?rev=zc22'].map(loadSheet))
+   if(graded&&Tempo.decoratePractice)Tempo.decoratePractice(root)
    if(valid())load()
   }catch{if(valid())center('样式未加载','请'+back+'后重试。')}
  }

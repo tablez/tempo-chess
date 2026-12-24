@@ -216,7 +216,7 @@ async function studyReport(){
  const valid=()=>modal.open&&review===row&&current===clinic&&token===current.token
  dialog(name(k)+' · 评测诊断','<p>正在准备本机分析…</p>')
  try{
-  const {diagnose}=await import('./diagnosis.js?rev=zc22')
+  const {diagnose}=await import('./diagnosis.js?rev=zc32')
   if(!valid())return
   diagnose({k,position:at,r:row.r,g:t.g,frames,cache:current,modal,mark:()=>markReviewed(k,row.r),
    jump:j=>{

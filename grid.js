@@ -112,7 +112,8 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
    if(hit&&el.contains(hit))onDrop(+cell.dataset.i,+hit.dataset.i)
   }
  }
- if(animate&&last[1]>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const ms=globalThis.Tempo?.motionMs
+ if(animate&&ms!==0&&last[1]>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   let man=el.querySelector('[data-i="'+last[1]+'"] .man')
   if(!man&&g.dice&&s.route?.length){
    const destination=el.querySelector('[data-i="'+last[1]+'"]')
@@ -127,7 +128,7 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
   if(s.route?.length>2&&s.route.at(-1)===last[1]){
    const [u,v]=coords(last[1]);man.parentElement.style.zIndex=4
    const frames=s.route.map(i=>{const [x,y]=coords(i);return {transform:'translate('+(x-u)*el.clientWidth/100+'px,'+(y-v)*el.clientHeight/100+'px)',easing:'ease-in-out'}})
-   man.animate(frames,{duration:Math.min(1100,190*(frames.length-1))});return
+   man.animate(frames,{duration:Math.min(1100,(ms?ms*.62:190)*(frames.length-1))});return
   }
   let from='scale(.4)'
   if(last[0]>=0&&points[last[0]]){
@@ -135,6 +136,6 @@ export function paint(el,k,g,s,opt,onPick,onDrop){
    from='translate('+(x-u)*el.clientWidth/100+'px,'+(y-v)*el.clientHeight/100+'px)'
   }
   man.parentElement.style.zIndex=4
-  man.animate([{transform:from},{transform:'none'}],{duration:stones?175:290,easing:'cubic-bezier(.23,.69,.26,1)'})
+  man.animate([{transform:from},{transform:'none'}],{duration:ms?(stones?ms*.6:ms):stones?175:290,easing:'cubic-bezier(.23,.69,.26,1)'})
  }
 }

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "97a958b8e1d7",
+ "version": "50dca400249b",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -63,8 +63,8 @@
    7616
   ],
   "branches.html": [
-   "2ef7336b9fec9bf6123d15cd3cc9618a217ffe482e5c916f514fa5bf069e6399",
-   2227
+   "b542989134a94153a595b2df5fa04da42706e6b567fa7d3570e9f579f1ce0d9d",
+   2393
   ],
   "branches.js": [
    "f9919d3a3f18e985572cfb750a9cde67db49256215b4b0393b914fa11753416a",
@@ -79,8 +79,8 @@
    3549
   ],
   "chess.html": [
-   "e3e21603b4cdd81de9ecb8f657f35bc1742875370d50743963770b5a347614ce",
-   7968
+   "286e7cb1d6a1bc324c69f217b62f0365ca9b67721ee3aa3e15e98de95d515eb6",
+   8013
   ],
   "chess.js": [
    "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc",
@@ -103,8 +103,8 @@
    8668
   ],
   "compose.html": [
-   "934a8387883721fae61088645e32fc20f1c3e84c828a514b46d2d791faad25c6",
-   1820
+   "65130e82429eae70fb3dab5e69fbf723ec07f2584eb1ec173d007ff66afbc6b6",
+   1986
   ],
   "compose.js": [
    "88e4f73955ffffe00a2a001129f29957a5528c49f7febcafbde87076efab3334",
@@ -131,15 +131,15 @@
    5746
   ],
   "daily.html": [
-   "26714fe05e57807562ea8f83f2a41255b5967c8706dcd5d94abea7c70f5e4683",
-   1633
+   "a87538821b8017fa7ef67b2142194eaf422d489eb3b87b4ec7cc007251f98802",
+   1799
   ],
   "daily.js": [
-   "f4ae82adaeb7c0ee5ebdc26cd08faca9c05c3e32fe177cedf1a861f62c6e4ae8",
-   12254
+   "be6e05dac3abaf3362d89bbd5402b698df26a41e4581159bb7d44d0062fd187d",
+   11753
   ],
   "diagnosis.js": [
-   "a9c5d50f0a3708bfc3b2174b575f6f4f8f401b32c7fa54261606b5782c61de54",
+   "61beaf1a93a884eb14a6640b70c662abcfe1ad1657a9743b65ee14166e8f8e1c",
    8704
   ],
   "download.js": [
@@ -191,8 +191,8 @@
    8480
   ],
   "grid.js": [
-   "e436ba4bbd8e119697631dee709727ec45ad55a017fb37b705ed9e8b7813f893",
-   6546
+   "17c7e1581053bed9f1f8c265056f13ff6eb4475035c27be3b3358bd6d129d2ca",
+   6624
   ],
   "hall-art.js": [
    "55b4f5b1774721adae4131244ea0a23d46c1fbcc074f2723456e031b8cf8caa3",
@@ -247,12 +247,12 @@
    11421
   ],
   "lab.html": [
-   "7c8e2e8645405bac7b9c5f49d3d77da43a129505832bf216084c3c1e174ddfb5",
-   2867
+   "9aa70d696d5c9ec2dd367cae89b4e24a0104cd10230a6ee4acab2b23a83f9379",
+   3033
   ],
   "lab.js": [
-   "efe6fe2f8b0d82dcf12c626b3de18b32a1e738bb8eb9d162910836e213e068d2",
-   23197
+   "3e4c93f15f299086b145e34d22cd6c9d526bb45cae19719d8e00251f796d1a96",
+   22648
   ],
   "learning-check.js": [
    "171e2990187d7df00529452e38ccfe2cefdb91e9222faff3f1ed25bdbd16550e",
@@ -295,8 +295,8 @@
    6802
   ],
   "lines.html": [
-   "28544404344f3e6e34d2e1811aab1d1cf2a9ff329125e2916b0ab2618df6ae03",
-   2144
+   "2bed98564852e861812a5221ba24a3efd2ea08c0e52cd729f5ef6957e9c1bfe4",
+   2310
   ],
   "lines.js": [
    "7f181177709c9c13a4b2e244a9f615fe039d1a6cb9cc5cec66364d0aa9c1c041",
@@ -315,8 +315,8 @@
    9311
   ],
   "look.js": [
-   "6120e5ddd1495e9a01a0adeea57c08b02b7598328d06af4bb500d36813438f0b",
-   9785
+   "695952ba73ce5fca6a3f1efdbf43e6d3b321da297f2c339b40feb285ec6f1511",
+   8604
   ],
   "main.js": [
    "31db69a95d39598152c5387fa5ab103d5400fc51b275e2563c8c591a72118b2d",
@@ -355,12 +355,16 @@
    9039
   ],
   "path.html": [
-   "3cfe8bb6506826cddde8ab2d333585495dfe917ac36d9786bca60118c32b6e2d",
-   2016
+   "96c0664bbab0980baa89f9f214c51cd2d4c270216cc45a07662cc41cafcad24b",
+   2182
   ],
   "path.js": [
    "782e4ccfd27e4186e53c8617b9a1fbdcd60dacec6d518a75f63300089508bf66",
    16260
+  ],
+  "piece-art.js": [
+   "b9b90dbd3a3a57a99fce4d7f81638124e028f5436ec724f42cdf534a891985ba",
+   1480
   ],
   "profile-archive.js": [
    "13037c0fabf313772b431ee78c7b005d88e166d13b46e4437c0a8f0ee46c7048",
@@ -491,11 +495,11 @@
    10205
   ],
   "skill.html": [
-   "53a1a7a36253beec84118ffed79200d13dd96468619c8d594161bcf6d25274dc",
-   1713
+   "195eeee7648467aed8d3476e85f86bab3a80b7f0baeaec207be45f25038be466",
+   1879
   ],
   "skill.js": [
-   "5e0420acf9b365f5a2a1cb0ebc0025848aa4a8bcfac78d2771a03265d4fd4aed",
+   "9dec5d1fa6d85fdf873d931f3b0eea054ed5e3fd7a9346f55da09e8868fb067b",
    21350
   ],
   "slide-preview.js": [
@@ -527,8 +531,8 @@
    4346
   ],
   "sprint.html": [
-   "dd78a12da86929fcec5f6ebb6f82d60a8bff2ab4fb3a6804ffa01afafd72c576",
-   2442
+   "75e643842017b22c99fec1f12c04c340d2c4725d089e5a45d44babc27a9f6794",
+   2608
   ],
   "sprint.js": [
    "6c858b15dc08cc290637a0c8bf55d4256de5b9c4614a41cb15268bbd649bbbd0",
@@ -547,8 +551,8 @@
    3623
   ],
   "starter.html": [
-   "a4389111cf872305d88fc317a5fdf779c5e57bc63c136473c743dacaefc79eb8",
-   1914
+   "27b7f327662743c2e13345489a6748c3657dac2e5372d0313793785580ce9232",
+   2080
   ],
   "starter.js": [
    "89e46eb7b7369e3a92ec42c22809d13e0efc87b218a8ead3ca9ea485d40e40ec",
@@ -587,8 +591,8 @@
    6315
   ],
   "tactic.html": [
-   "e7dc82702ba4b7045e33119565e08388f194db8715d386d60ab3bf926f1764ce",
-   2309
+   "06e472927ea27b4a9ec91372f81360d5501d68e14956f9bb6a057c240a35f147",
+   2475
   ],
   "tactic.js": [
    "8f038afb3f11243d72a3906c9aa83b3e255aa19add6ed62cca6f63bbaf61a89a",
@@ -602,6 +606,14 @@
    "040dea3033627a2d656d2ccd00abc92be61b7ffe18b825a3e946a6c10e09cc26",
    370
   ],
+  "training-view.css": [
+   "3b9b1033ba099a1c0e2a031c31845b919f7585d1d8d9229493db31a4221f5b1e",
+   10939
+  ],
+  "training-view.js": [
+   "6effb24813ede17ebfff2e9d5b18df06edfcb4d621f2678fc03420086c1b0c9e",
+   10232
+  ],
   "turns-model.js": [
    "d4f69edae30c51dcf8144d4ad7f2a60e8daabfb4c37b2eb2602352e311bae561",
    4402
@@ -611,8 +623,12 @@
    4508
   ],
   "turns.js": [
-   "5dc3d66c2b431db6a62a2ca3235d98ae15d7879cf2e3049924de107e317aea55",
-   15573
+   "0aeccb0854209feee39e539bd68c02e11b5391e352d2c5df5f2f07c52ee9b359",
+   15639
+  ],
+  "view-panel.js": [
+   "45fb28da9e13c42dae699305e2f8a2345a917a52a97b6128102004a5335190ae",
+   5380
   ],
   "wB.svg": [
    "b9fac479994b14ba5a0a55d131fd329d8a31ffe3281c1568ef39ea1baa35689b",
