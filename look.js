@@ -13,7 +13,7 @@ const icons={
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[el.dataset.icon]+'"/></svg>'
 const themes={
  '松林':['#101b19','#192825','#eff6ed','#d4ef90','#e5e7cf','#699789'],
- '白昼':['#f3f4ef','#ffffff','#26352e','#17674e','#f1e9d7','#88aa96'],
+ '白昼':['#ffffff','#ffffff','#26352e','#17674e','#f1e9d7','#88aa96'],
  '简约':['#f7f7f7','#ffffff','#202125','#33353a','#f2f2f2','#a4acb3'],
  '深海':['#101626','#1b263b','#edf3ff','#94cff8','#dae7f1','#6484ab'],
  '胡桃':['#231d1a','#332921','#f8eddc','#efbd83','#f0d9b5','#b58863'],
@@ -28,8 +28,9 @@ function read(key,defaultValue){
 function write(key,v){
  try{localStorage.setItem('tempo.'+key,JSON.stringify(v));return true}catch{return false}
 }
-const defaults={theme:'松林',colors:themes['松林'],kind:0,duration:310,coord:true,sound:false,auto:true,silent:false,marks:true}
+const defaults={theme:'白昼',colors:themes['白昼'],kind:0,duration:310,coord:true,sound:false,auto:true,silent:false,marks:true}
 let pref={...defaults,...read('settings',{})}
+if(pref.theme==='白昼')pref.colors=themes['白昼'].slice()
 const pieceNames={k:'王',q:'后',b:'象',n:'马',r:'车',p:'兵'}
 const shape={
  k:'M24 3v11m-6-6h12M15 35 9 22Q6 10 24 16q18-6 15 6L33 35zM24 16v11',

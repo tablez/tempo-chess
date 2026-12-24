@@ -57,7 +57,7 @@ function closeCourse(restore=true){
  $('library').hidden=false
  if(!restore)return
  autosave()
- if(rev){seek(rev.at);scan()}
+ if(rev){seek(rev.at);if(!rev.replay)scan()}
  else{paused=true;previous=null;renderTurn()}
 }
 function lessonBoard(anim){

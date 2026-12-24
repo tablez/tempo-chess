@@ -1,4 +1,4 @@
-:root{--bg:#101b19;--panel:#192825;--text:#eff6ed;--accent:#d4ef90;--ink:#19241b;--light:#e5e7cf;--dark:#699789;--line:color-mix(in srgb,var(--text) 12%,transparent);--mute:color-mix(in srgb,var(--text) 69%,var(--panel));--soft:color-mix(in srgb,var(--text) 6%,var(--panel));--warn:#fa9b76;--round:18px;--size:min(62vw,calc(100dvh - 235px),690px);color-scheme:dark}
+:root{--bg:#ffffff;--panel:#ffffff;--text:#26352e;--accent:#17674e;--ink:#ffffff;--light:#f1e9d7;--dark:#88aa96;--line:color-mix(in srgb,var(--text) 12%,transparent);--mute:color-mix(in srgb,var(--text) 69%,var(--panel));--soft:color-mix(in srgb,var(--text) 6%,var(--panel));--warn:#ae4126;--round:18px;--size:min(62vw,calc(100dvh - 235px),690px);color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--text);background:var(--bg);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;transition:background .3s,color .3s}
@@ -159,3 +159,58 @@ details .split span{flex:1}.greenText,#growth{color:var(--accent)}
 #pace{padding:4px 6px}
 #compare{margin:9px 0}#change{letter-spacing:0;text-align:right}
 #saveLine{margin-top:10px;width:100%;color:var(--accent)}
+/* Left-hand controls, right-hand playing surface on wide screens. */
+@media(min-width:811px){
+ main{grid-template-columns:minmax(355px,414px) minmax(450px,var(--size))}
+ aside{grid-column:1;grid-row:1}
+ .stage{grid-column:2;grid-row:1}
+ .tools button{padding:10px 7px}
+}
+@media(min-width:811px) and (max-width:990px){
+ main{grid-template-columns:344px minmax(0,1fr)}
+ .tools button{font-size:13px;padding:9px 5px;gap:4px}
+}
+.tools{padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;gap:2px}
+.tools button{flex:auto}
+#history .split{gap:5px}
+#count{font-size:12px;letter-spacing:0;margin-right:auto}
+#history .split button{padding:7px 9px}
+#playTools #hint,#lessonTools #showMove{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+@media(max-width:810px){
+ .tools{order:-3}
+ .tools button{padding:8px 3px}
+}
+.watching #coach,.watching #review>:is(#summary,#plot,.reviewExtras),.watching #review #quality,.watching #review #legend span,.watching #transport+.split,.watching #playTools :is(#hint,#undo){display:none}
+#film{margin:18px 0}
+#filmRange{width:100%;padding:0;margin:16px 0;cursor:pointer}
+#filmMove{margin-top:8px;font-size:22px}
+#filmTitle{overflow-wrap:anywhere}
+#modal.wide{width:min(670px,96%)}
+.results{background:var(--soft);padding:16px 5px;border-radius:14px;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:12px;color:var(--mute)}
+.results b{display:block;color:var(--text);font-size:23px;line-height:1.4;font-variant-numeric:tabular-nums}
+.results div:nth-child(2) b{color:var(--accent)}
+.results div:nth-child(3) b{color:var(--warn)}
+.filters{display:grid;grid-template-columns:1fr auto;gap:8px}
+.record{padding:16px;background:var(--panel);border:1px solid var(--line)}
+.record .badge{font-size:13px;float:right;background:var(--soft);color:var(--accent);border-radius:6px;padding:3px 9px}
+.record .badge.loss{color:var(--warn)}
+.record .badge.pending{color:var(--mute)}
+.record .note{margin:3px 0 10px;font-size:13px}
+#content .record .split{justify-content:flex-start;gap:7px}
+#content .record button{padding:8px 12px}
+#content .record button:nth-child(3){margin-right:auto}
+button.visit,#toAnalysis{background:#2264ce;color:#fff;font-weight:600}
+button.visit.seen{background:#646e7c;color:white}
+button.visit:not(:disabled):hover,#toAnalysis:hover{background:#164ca9}
+button.visit.seen:not(:disabled):hover{background:#48515e}
+@media(max-width:560px){
+ #modal.wide{padding:14px}
+ #content .record .split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #content .record button{padding:7px 2px;margin:0;width:100%}
+ #content .record .visit{grid-column:span 2}
+ #content .record button:nth-child(3){grid-column:1/-1}
+ .results b{font-size:18px}
+ .filters{font-size:13px}
+ .record{padding:10px}
+}
+@media(max-width:375px){#history .split button{padding:7px 6px;font-size:12px}}

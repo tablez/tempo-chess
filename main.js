@@ -21,7 +21,7 @@ $('tabs').onclick=e=>{
  if(!m)return
  if(m==='course')return course?courseMenu():openCourse()
  if(course)closeCourse()
- if(m==='review'){if(!rev)review(1);return}
+ if(m==='review'){if(!rev||rev.replay)review(rev?.at||1);return}
  if(m===mode){if(rev)$('leave').click();return}
  newGame(m)
 }

@@ -1,7 +1,12 @@
 'use strict'
-function review(at=1){
+function review(at=1,replay=false){
  if(!moves.length)return library()
  stop();epoch++;branch=null;selected=null
+ markVisit(replay?'replayed':'reviewed')
+ if(replay){
+  rev={at:0,game:new Chess(),labels:[],scores:[],serial:0,replay:true}
+  seek(at);togglePlayback(false);return
+ }
  let g=new Chess(),positions=[g.fen()],terminal=null
  for(let m of moves){g.move(m);positions.push(g.fen())}
  if(g.game_over())terminal={choices:[],cp:g.in_checkmate()?-100000:0,grade:3,source:reason(g)}
@@ -10,6 +15,7 @@ function review(at=1){
  seek(at);scan()
 }
 async function scan(){
+ if(!rev||rev.replay)return
  const session=rev,id=++session.serial
  const full=$('quality').selectedIndex===1
  const valid=()=>rev===session&&id===session.serial
@@ -36,7 +42,13 @@ function seek(index,keep=false){
  const n=Math.max(0,Math.min(moves.length,index)),delta=n-rev.at
  let anim=Math.abs(delta)===1?moves[Math.max(rev.at,n)-1]:null
  rev.at=n;rev.game=construct(n)
- refresh(anim,delta<0);graph();describe()
+ refresh(anim,delta<0)
+ if(rev.replay){
+  $('filmTitle').textContent=(gameTitle||modes[mode])+' · '+outcome(snapshotGame())
+  $('filmMove').textContent=n?sanAt(n-1)+'　'+pieceNames[moves[n-1].piece]+' '+moves[n-1].from+' → '+moves[n-1].to:'初始局面'
+  $('filmRange').max=moves.length;$('filmRange').value=n
+  $('filmCount').textContent=n+' / '+moves.length+' 步'+(n===moves.length?' · 已结束':'')
+ }else{graph();describe()}
  $('prev').disabled=$('start').disabled=!n
  $('forward').disabled=$('end').disabled=n===moves.length
  $('try').disabled=!n
@@ -176,7 +188,7 @@ $('saveLine').onclick=()=>{
  if(!branch?.path.length)return
  stop()
  const n=branch.base
- const alt={...snapshotGame(),title:'推演 · '+notation(n,branch.path[0].san),mode:'free',route:-1,
+ const alt={...snapshotGame(),id:recordID(),replayed:false,reviewed:false,title:'推演 · '+notation(n,branch.path[0].san),mode:'free',route:-1,
   moves:moves.slice(0,n).concat(branch.path).map(m=>m.san),result:result(branch.game),
   notes:Object.fromEntries(Object.entries(notes).filter(([k])=>+k<=n))}
  if(shelf.some(x=>x.moves.join(' ')===alt.moves.join(' ')&&x.mode==='free'&&x.color===alt.color))return toast('棋库里已有这条路线')
@@ -207,7 +219,14 @@ $('lineNext').onclick=()=>{stop();stepLine()}
 $('linePlay').onclick=()=>togglePlayback(true)
 $('lineExit').onclick=()=>seek(rev.at)
 $('quality').onchange=()=>scan()
-$('leave').onclick=()=>{stop();rev=branch=null;previous=null;paused=true;renderTurn()}
+$('leave').onclick=()=>{
+ stop();rev=branch=null;previous=null;paused=true
+ if(returnGame){const original=returnGame;newGame(original.mode,{...original,skip:true,paused:true})}
+ else renderTurn()
+}
+$('watchGame').onclick=()=>review(0,true)
+$('filmRange').oninput=e=>seek(+e.target.value)
+$('toAnalysis').onclick=()=>review(rev.at||1)
 $('reviewGame').onclick=()=>review(1)
 document.addEventListener('keydown',e=>{
  if(course||!rev||$('modal').open||e.target.tagName==='SELECT')return

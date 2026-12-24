@@ -32,6 +32,7 @@ function toast(text){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)
 }
 function modal(title){
+ $('modal').classList.remove('wide')
  $('heading').textContent=title;$('content').replaceChildren()
  if(!$('modal').open)$('modal').showModal()
 }
@@ -59,7 +60,7 @@ function getLesson(index,variationId){
 function sync(){
  $('startCourse').hidden=mode!=='study'||!!moves.length
  $('startCourse').textContent=completed.size?'新手教程 · 已完成 '+completed.size+' / '+lessons.length+' 课 →':'第一次下棋？从新手教程开始 →'
- for(let el of $('tabs').children)el.classList.toggle('active',el.dataset.mode===(rev?'review':mode))
+ for(let el of $('tabs').children)el.classList.toggle('active',el.dataset.mode===(rev?(rev.replay?'': 'review'):mode))
  $('setup').hidden=!!rev;$('review').hidden=!rev;$('reviewGame').hidden=!!rev
  $('modeName').textContent=modes[mode]
  $('side').textContent=color==='w'?'执白 ⇄':'执黑 ⇄'
@@ -81,7 +82,14 @@ function sync(){
  $('undo').disabled=!!rev||moves.length<=(mode!=='free'&&color==='b'?1:0)
  $('save').disabled=!moves.length
  $('hint').disabled=!!rev||(!isOff()&&game.game_over())||complete()||pref.silent&&mode!=='free'
- $('reviewGame').disabled=!moves.length
+ $('watchGame').hidden=!!rev
+ $('watchGame').disabled=$('reviewGame').disabled=!moves.length
+ $('app').classList.toggle('watching',!!rev?.replay)
+ $('viewerTitle').textContent=rev?.replay?'棋局回放':'整盘复盘'
+ $('film').hidden=!rev?.replay
+ $('leave').textContent=returnGame?'返回当前局':'返回对局'
+ setVisitStyle($('watchGame'),'回放',visits.replayed)
+ setVisitStyle($('reviewGame'),'复盘',visits.reviewed)
  $('tabs').lastElementChild.disabled=!moves.length
  $('history').querySelector('#count').textContent='棋谱　'+offset()+' / '+(mode==='study'&&!rev?lesson.length:moves.length)+' 步'
 }
@@ -128,7 +136,9 @@ function refresh(anim,reverse){
 function newGame(nextMode=mode,opts={}){
  if(course)closeCourse(false)
  stop();epoch++
- if(moves.length&&!opts.skip)archive(false)
+ if(moves.length&&!opts.skip&&!returnGame)archive(false)
+ if(!opts.inspect)returnGame=null
+ initRecord(opts)
  mode=nextMode;color=opts.color||color;view=color
  opening=opts.opening??opening;level=opts.level??level;route=opts.route??-1
  lesson=getLesson(opening,route)
@@ -136,9 +146,7 @@ function newGame(nextMode=mode,opts={}){
  notes={...opts.notes};gameTitle=opts.title||''
  if(opts.moves)for(let san of opts.moves)moves.push(game.move(san))
  paused=!!opts.paused
- renderTurn()
- if(moves.length)autosave()
- else autosave()
+ if(!opts.inspect){renderTurn();autosave()}
 }
 function enterMove(s){
  if(course)return teach(s)
@@ -164,14 +172,14 @@ function enterMove(s){
  }else commit('q')
 }
 function playMove(m){
- previous=current;current=null;paused=false;moves.push(m)
+ changeRecord();previous=current;current=null;paused=false;moves.push(m)
  autosave();renderTurn(m)
  if(complete())trackOpening()
  if(game.game_over()||complete())archive(false)
 }
 function undo(){
  if(rev||$('undo').disabled)return
- let anim=game.undo();moves.pop()
+ changeRecord(true);let anim=game.undo();moves.pop()
  if(!ownTurn()){game.undo();moves.pop();anim=null}
  for(let index of Object.keys(notes))if(+index>moves.length)delete notes[index]
  paused=true;previous=current=null;autosave();renderTurn(anim,true)
@@ -208,7 +216,7 @@ function renderTurn(anim,reverse=false){
   $('engine').textContent='终局';$('score').textContent=result()
   $('feedback').textContent='对局结束。查看双方的关键选择，试走更好的变化。'
   action('开始整盘复盘 →',()=>review(1))
-  if(anim&&!reverse)autoTimer=setTimeout(()=>{if(!rev&&!$('modal').open)review(moves.length)},1700)
+  $('variants').append(button('回放这盘棋',()=>review(0,true)))
   return
  }
  if(isOff()){
@@ -274,7 +282,7 @@ function engineStatus(){
  if(kind===lastEngine)return
  lastEngine=kind
  if(kind&&!course){
-  if(rev)scan()
+  if(rev){if(!rev.replay)scan()}
   else if(current?.grade===0||Engine.ready&&current?.source.startsWith('Stockfish 10 '))renderTurn()
  }
 }
