@@ -70,7 +70,7 @@ export function archivePlan(section,incoming){
 }
 function validate(plan,signal){
  return new Promise((resolve,reject)=>{
-  const worker=new Worker('./archive-check.js?rev=zc20')
+  const worker=new Worker('./archive-check.js?rev=zc20a')
   const stop=(msg,out)=>{
    clearTimeout(timer);worker.terminate();signal?.removeEventListener('abort',cancel)
    if(msg)reject(Error(msg))

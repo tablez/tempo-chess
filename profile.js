@@ -93,7 +93,7 @@ function paintQueue(){
 }
 function actions(r){
  if(r.skill)return link(recordLink(r),r.active?'继续评测':r.reviewed?'✓ 赛后分析':'赛后分析',r.active?'solid':r.reviewed?'visit seen':'visit')
- const base='./?play='+r.k+'&rev=zc20#',id=r.active?'active':r.id
+ const base='./?play='+r.k+'&rev=zc20a#',id=r.active?'active':r.id
  if(!id)return link(base+'library=none','查看战绩')
  const resume=!r.done?link(base+'resume='+id,r.active?'继续':'续下','solid'):''
  return resume+['replay','review'].map((action,i)=>{
@@ -163,7 +163,7 @@ q('games').onclick=e=>{
 }
 async function transfer(file){
  try{
-  const {show}=await import('./profile-transfer.js?rev=zc20')
+  const {show}=await import('./profile-transfer.js?rev=zc20a')
   await show(file,text=>{render();message(text)})
  }catch(e){message(e.message)}
 }

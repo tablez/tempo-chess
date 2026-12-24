@@ -42,7 +42,7 @@ export function openVault(dialog,start,activate){
  '<div class="vFilters"><select id="vGame" aria-label="按游戏筛选"><option value="">全部游戏</option>'+types.map(k=>'<option value="'+k+'">'+name(k)+'</option>').join('')+'</select>'+
  '<input id="vQuery" type="search" placeholder="搜索游戏、局名或日期" aria-label="搜索对局"></div>'+
  '<div id="vTabs">'+tabs.map(([k,t])=>'<button data-v-tab="'+k+'">'+t+'</button>').join('')+'</div>'+
- '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc20">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
+ '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc20a">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
  const list=q('vItems')
  const playable=r=>!r.done&&(r.active||r.puzzle||r.id&&boards.slice(0,4).includes(r.k)&&!r.skill)
  function draw(){

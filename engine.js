@@ -103,8 +103,15 @@ const Engine=(()=>{
   const m=s.match(/depth (\d+).*multipv (\d+) score (cp|mate) (-?\d+).* pv (.+)/)
   if(m){
    const depth=+m[1],place=+m[2]-1
+   // Stockfish 10 can append "bmc <number>" after the move sequence.
+   const pv=[]
+   for(const token of m[5].trim().split(/\s+/)){
+    if(pv.length===12||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break
+    pv.push(token)
+   }
+   if(!pv.length)return
    current.options[depth]??=[]
-   current.options[depth][place]={depth,cp:m[3]==='cp'?+m[4]:Math.sign(+m[4])*(100000-Math.abs(+m[4])),pv:m[5].trim().split(' ').slice(0,12)}
+   current.options[depth][place]={depth,cp:m[3]==='cp'?+m[4]:Math.sign(+m[4])*(100000-Math.abs(+m[4])),pv}
   }
   if(!s.startsWith('bestmove'))return
   clearTimeout(watch)

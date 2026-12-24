@@ -57,8 +57,20 @@ function card(k,x,prepare,guides){
  const valid=m=>k==='chess'?typeof m==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m):pair(m)
  check(x.moves.every(valid)&&Array.isArray(x.lines)&&x.lines.length>0&&x.lines.length<=3)
  const line=(v,scored)=>{
-  check(Array.isArray(v?.path)&&v.path.length>0&&v.path.length<=10&&v.path.every(valid))
-  const clean={path:v.path,why:text(v.why,800)}
+  check(Array.isArray(v?.path)&&v.path.length>0&&v.path.length<=10)
+  let path=v.path
+  // Older Stockfish 10 items can contain a trailing statistic. Saved PVs
+  // were cut at 8 or 10 tokens, sometimes between the label and its value.
+  if(k==='chess'){
+   const end=path.indexOf('bmc')
+   if(end>0){
+    check((end===path.length-1&&[8,10].includes(path.length))||
+     (end===path.length-2&&typeof path[end+1]==='string'&&/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(path[end+1])))
+    path=path.slice(0,end)
+   }
+  }
+  check(path.every(valid))
+  const clean={path,why:text(v.why,800)}
   if(scored){
    check(Number.isFinite(v.value)&&Math.abs(v.value)<1e9)
    clean.value=v.value

@@ -6,7 +6,7 @@
 <title>成长档案 · Z·Chess</title>
 <link rel="icon" href="wN.svg">
 <link rel="stylesheet" href="lobby.css?rev=zc11">
-<link rel="stylesheet" href="profile.css?rev=zc20">
+<link rel="stylesheet" href="profile.css?rev=zc20a">
 </head>
 <body>
 <header><div class="wrap spread"><a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a class="home" href="./?hall=1">‹ 游戏大厅</a>
@@ -32,10 +32,10 @@
   <div class="spread"><button id="selectAll">全部选择</button><button id="confirm" class="primary">下载 JSON</button></div>
  </div>
 </dialog>
-<script src="lobby.js?rev=zc20"></script>
+<script src="lobby.js?rev=zc20a"></script>
 <script src="openings.js?rev=history1"></script>
 <script type="module">
-import('./profile.js?rev=zc20').catch(e=>{
+import('./profile.js?rev=zc20a').catch(e=>{
  console.error(e)
  document.getElementById('main').innerHTML='未能加载档案，请检查网络和浏览器存储。<a href="">重新加载</a>'
 })

@@ -2,7 +2,7 @@ import {games,scoreKey} from './records.js?rev=zc17'
 import {validBook,progress} from './rating.js?rev=zc17'
 import {library} from './lines-data.js?rev=zc13'
 import {notebook} from './lines-store.js?rev=zc13'
-import {categories,archivePlan,verifyArchive,stable,output} from './profile-archive.js?rev=zc20'
+import {categories,archivePlan,verifyArchive,stable,output} from './profile-archive.js?rev=zc20a'
 
 const format='ZChess.Training.1'
 export const keys=[...games,'path','lines',...categories]

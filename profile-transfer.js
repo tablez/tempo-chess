@@ -1,4 +1,4 @@
-import {keys,inspect,validate,parse,apply,bundle} from './profile-pack.js?rev=zc20'
+import {keys,inspect,validate,parse,apply,bundle} from './profile-pack.js?rev=zc20a'
 import {name} from './hall-data.js?rev=zc18'
 const q=id=>document.getElementById(id)
 const title=k=>k.includes('-')?name(k.split('-')[1]):k==='lines'?'开局研究室':k==='path'?'四棋学堂':name(k)+'评测'
