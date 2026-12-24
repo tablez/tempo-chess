@@ -356,8 +356,11 @@ export function mount(root,k,g){
   marking=null;persist();draw(true)
  }
  function loadRecord(r){
+  let verified
+  try{verified=check(r)}catch{toast('棋谱有误，当前局已保留。');return false}
   if(active?.moves.length&&active.id!==r.id&&!save(active))return false
-  open(r)
+  if(!put('active',verified[0])){toast('无法切换，当前局已保留。');return false}
+  open(verified[0],'',-1,false,verified)
   return true
  }
  function battleReport(){
@@ -721,6 +724,13 @@ export function mount(root,k,g){
   lessons()
  }
  if(entry?.action==='library')library()
+ if(entry?.action==='resume'&&entry.id!=='active'&&['xiang','go','five'].includes(k)){
+  try{
+   const [record]=check(book.find(r=>r.id===entry.id))
+   if(!record.moves.length||record.win!==undefined&&!record.provisional)throw Error()
+   if(loadRecord(record))toast(record.provisional?'已载入存档，请核对死子。':'已载入存档，可以继续下棋。')
+  }catch{toast('这份存档无法续下，当前局已保留。')}
+ }
  if(['replay','review'].includes(entry?.action)){
   const record=entry.id==='active'?active:book.find(r=>r.id===entry.id)
   try{

@@ -17,6 +17,20 @@ function startChess(){
  }
  if(!entry&&read('inCourse',false)){const id=drills.findIndex(d=>d.fen===read('drill',null));if(id>=0)enterDrill(id);else openCourse()}
  if(entry?.action==='resume')write('inCourse',false)
+ if(entry?.action==='resume'&&entry.id!=='active'){
+  try{
+   const target=validate(shelf.find(r=>r.id===entry.id))
+   if(target.result!=='*')throw Error()
+   if(moves.length&&activeId!==target.id){
+    archive(false)
+    if(!read('games',[]).some(x=>x.id===activeId&&matches(x,snapshotGame())))return toast('存储空间不足，当前局已保留。')
+   }
+   if(!write('current',target))return toast('无法切换，当前局已保留。')
+   newGame(target.mode,{...target,paused:true,skip:true})
+   toast('已载入存档，可以继续下棋。')
+  }catch{toast('这份存档无法续下，当前局已保留。')}
+  return
+ }
  if(entry?.action==='library')return library()
  if(['replay','review'].includes(entry?.action)){
   const x=entry.id==='active'?opts:shelf.find(r=>r.id===entry.id)

@@ -42,19 +42,20 @@ export function openVault(dialog,start,activate){
  '<div class="vFilters"><select id="vGame" aria-label="按游戏筛选"><option value="">全部游戏</option>'+types.map(k=>'<option value="'+k+'">'+name(k)+'</option>').join('')+'</select>'+
  '<input id="vQuery" type="search" placeholder="搜索游戏、局名或日期" aria-label="搜索对局"></div>'+
  '<div id="vTabs">'+tabs.map(([k,t])=>'<button data-v-tab="'+k+'">'+t+'</button>').join('')+'</div>'+
- '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc18">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
+ '<div id="vTotal"></div><div id="vItems"></div><div class="vFoot"><span>回放与复盘分开记录。灰色表示已查看。</span><a href="profile.html?rev=zc20">成长档案与备份 ↗</a><a href="progress.html?view=scores&rev=zc11">益智成绩 ↗</a></div>'
  const list=q('vItems')
+ const playable=r=>!r.done&&(r.active||r.puzzle||r.id&&boards.slice(0,4).includes(r.k)&&!r.skill)
  function draw(){
   const needle=q('vQuery').value.trim().toLowerCase(),k=q('vGame').value
   const filtered=all.filter(r=>(!k||k===r.k)&&(!needle||[name(r.k),r.title,fmt(r.t),r.detail].join(' ').toLowerCase().includes(needle))&&
-   (category==='all'||category==='skill'&&r.skill||category==='active'&&(r.active||r.puzzle)&&!r.done||category==='done'&&r.done||
+   (category==='all'||category==='skill'&&r.skill||category==='active'&&playable(r)||category==='done'&&r.done||
     (r.moves>0&&!r.puzzle&&(category==='review'&&(!r.skill||r.done)&&!r.reviewed||category==='replay'&&!r.skill&&!r.replayed))))
   for(const el of dialog.querySelectorAll('[data-v-tab]'))el.setAttribute('aria-pressed',el.dataset.vTab===category)
   q('vTotal').textContent=filtered.length+' 局　·　按最近时间排列'+(invalid?'　·　跳过 '+invalid+' 份异常记录':'')
   const rows=filtered.slice(0,limit)
   list.innerHTML=rows.map((r,i)=>{
    let actions=''
-   if(!r.done&&(r.active||r.puzzle))actions+=btn('resume','继续','primary')
+   if(playable(r))actions+=btn('resume',r.active||r.puzzle?'继续':'续下','primary')
    if(r.skill&&r.done)actions+=btn('analysis',r.reviewed?'✓ 赛后分析':'赛后分析',r.reviewed?'visit seen':'visit')
    if(!r.skill&&!r.puzzle&&r.moves>0){
     if(r.active||r.id){

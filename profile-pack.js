@@ -2,9 +2,10 @@ import {games,scoreKey} from './records.js?rev=zc17'
 import {validBook,progress} from './rating.js?rev=zc17'
 import {library} from './lines-data.js?rev=zc13'
 import {notebook} from './lines-store.js?rev=zc13'
+import {categories,archivePlan,verifyArchive,stable,output} from './profile-archive.js?rev=zc20'
 
 const format='ZChess.Training.1'
-export const keys=[...games,'path','lines']
+export const keys=[...games,'path','lines',...categories]
 const exactKey=k=>k==='path'||k==='lines'?'tempo.'+k+'.v1':scoreKey(k)
 const routes=notebook(library(openings)).ids
 const paths=new Set(games.flatMap(k=>Array.from({length:16},(_,i)=>k+Math.floor(i/4)+(i%4))))
@@ -134,11 +135,12 @@ function mergeCourse(k,local,remote,plan){
 export function parse(text){
  let file
  try{file=JSON.parse(text)}catch{throw Error('文件不是有效的 JSON，未写入任何数据。')}
- check(file?.format===format&&object(file.sections)&&keys.some(k=>Object.hasOwn(file.sections,k)),'请选择成长档案导出的训练包。普通棋谱请在对应棋类的战绩中导入。')
+ check([format,'ZChess.Training.2'].includes(file?.format)&&object(file.sections)&&keys.some(k=>Object.hasOwn(file.sections,k)),'请选择成长档案导出的备份包。单独棋谱请在对应棋类的战绩中导入。')
  return file.sections
 }
 export function inspect(k,sections){
  check(keys.includes(k))
+ if(categories.includes(k))return archivePlan(k,sections)
  const key=exactKey(k),before=localStorage.getItem(key)
  const plan={k,key,before,added:0,updated:0,skipped:0,conflicts:0}
  let local,original
@@ -164,18 +166,24 @@ export function inspect(k,sections){
  return plan
 }
 export async function validate(plan,signal){
+ if(categories.includes(plan.k))return verifyArchive(plan,signal)
  await checkMoves(plan.k,plan.verify||plan.data,signal)
  plan.checked=true
 }
-export function bundle(plans){
+export function bundle(plans,privateText=false){
  check(plans.length>0&&plans.every(x=>x.checked&&x.data))
- check(plans.every(p=>localStorage.getItem(p.key)===p.before),'训练进度已变化，请重新打开备份。')
- const sections=Object.fromEntries(plans.map(x=>[x.k,x.data]))
- return JSON.stringify({format,created:Date.now(),sections})
+ check(plans.every(p=>p.inputs?stable(p):localStorage.getItem(p.key)===p.before),'本机记录已变化，请重新打开备份。')
+ const sections=Object.fromEntries(plans.map(x=>[x.k,x.inputs?output(x,privateText):x.data]))
+ const json=JSON.stringify({format:plans.some(x=>x.inputs)?'ZChess.Training.2':format,created:Date.now(),sections})
+ check(new Blob([json]).size<=16*1024*1024,'文件超过 16 MB，请减少所选项目后分批下载。')
+ return json
 }
 export function apply(plans){
- check(plans.length>0&&plans.every(x=>x.checked&&keys.includes(x.k)&&x.key===exactKey(x.k)&&typeof x.after==='string'))
- const writes=plans.filter(p=>p.added+p.updated).sort((a,b)=>(a.after.length-(a.before?.length||0))-(b.after.length-(b.before?.length||0)))
+ check(plans.length>0&&plans.every(x=>x.checked&&keys.includes(x.k)&&(categories.includes(x.k)?x.importing:x.key===exactKey(x.k)&&typeof x.after==='string')))
+ const selected=plans.filter(p=>p.added+p.updated)
+ check(selected.every(p=>!p.inputs||stable(p)),'其他页面已更新记录，请重新导入预览。')
+ const writes=selected.flatMap(p=>p.writes||[p]).sort((a,b)=>(a.after.length-(a.before?.length||0))-(b.after.length-(b.before?.length||0)))
+ check(new Set(writes.map(p=>p.key)).size===writes.length,'备份中有相互冲突的记录编号，未写入任何数据。')
  const checkVersion=p=>check(localStorage.getItem(p.key)===p.before,'其他页面已更新记录，请重新导入预览。')
  writes.forEach(checkVersion)
  const done=[]
@@ -196,5 +204,5 @@ export function apply(plans){
   if(issue)throw Error('写入时发生冲突，请核对本机记录再重试。')
   throw Error(err.name==='Error'?err.message:'本机存储空间不足或不可用，本次导入已撤回。')
  }
- return writes.reduce((n,p)=>n+p.added+p.updated,0)
+ return selected.reduce((n,p)=>n+p.added+p.updated,0)
 }

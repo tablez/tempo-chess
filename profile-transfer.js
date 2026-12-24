@@ -1,7 +1,8 @@
-import {keys,inspect,validate,parse,apply,bundle} from './profile-pack.js?rev=zc17'
-import {name} from './hall-data.js?rev=zc11'
+import {keys,inspect,validate,parse,apply,bundle} from './profile-pack.js?rev=zc20'
+import {name} from './hall-data.js?rev=zc18'
 const q=id=>document.getElementById(id)
-const title=k=>k==='lines'?'开局研究室':k==='path'?'四棋学堂':name(k)+'评测'
+const title=k=>k.includes('-')?name(k.split('-')[1]):k==='lines'?'开局研究室':k==='path'?'四棋学堂':name(k)+'评测'
+const group=k=>k.startsWith('match-')?'普通对局':k.startsWith('lab-')?'实战题库':'评测与学习进度'
 let session=0
 export async function show(file,done){
  const dialog=q('transfer'),options=q('options'),run=q('confirm'),state=q('state')
@@ -11,8 +12,10 @@ export async function show(file,done){
  dialog.addEventListener('close',()=>controller.abort(),{once:true})
  const current=()=>dialog.open&&serial===session
  const all=q('selectAll')
- q('caption').textContent=file?'导入预览':'备份训练记录'
- q('help').textContent=file?'按棋谱重新验算评测结果。同一局和当前进度冲突时保留本机记录。学习次数只保留较新的进度，不重复累加。':'包含评测棋谱与待续局、学堂和开局进度。普通棋谱、实战题库、益智游戏与设置不在包内。文件仅在本机处理。'
+ q('caption').textContent=file?'导入预览':'备份成长档案'
+ q('help').textContent=file?'文件只在本机检查。同局保留本机笔记和当前局，合并查看标记。走法分叉时另存一局，题目只更新较新的进度。':'选择想带走的记录，下载本地 JSON。默认不包含自定义标题和对局笔记。'
+ q('personal').checked=false
+ q('privacy').hidden=true
  state.textContent='正在读取…'
  q('cancel').onclick=()=>dialog.close()
  options.replaceChildren()
@@ -20,12 +23,26 @@ export async function show(file,done){
  all.disabled=run.disabled=true
  dialog.showModal()
  const list=[],selected=()=>list.filter(x=>x.box.checked&&!x.box.disabled)
+ const headings=new Map()
+ let errors=0
  function update(){
-  const n=selected().length
+  const pick=selected(),n=pick.length
   all.disabled=!list.length
   all.textContent=n&&n===list.length?'取消全选':'全部选择'
   run.disabled=!n
-  state.textContent=n?'已选择 '+n+' 项'+(file?' · 确认后才会写入':''):(list.length?'请勾选需要的项目。':file?'没有可合并的新记录。':'目前没有可备份的训练记录。')
+  const changes=pick.reduce((n,{plan:p})=>n+p.added+p.updated,0)
+  const totals=[]
+  for(const [section,header] of headings){
+   const members=list.filter(x=>group(x.plan.k)===section)
+   const checked=members.filter(x=>x.box.checked)
+   const toggle=header.querySelector('button')
+   toggle.disabled=!members.length
+   toggle.textContent=members.length===0?'无可选项':checked.length===members.length?'取消本组':'选择本组'
+   if(checked.length&&section!=='评测与学习进度')totals.push(checked.reduce((n,x)=>n+x.plan.count,0)+(section==='普通对局'?' 局':' 题'))
+  }
+  const summary=file?['将合并 '+changes+' 条记录']:totals
+  q('privacy').hidden=!!file||!pick.some(x=>x.plan.inputs)
+  state.textContent=(n?['已选择 '+n+' 项',...summary].join(' · '):(list.length?'请勾选需要的项目。':file?'没有可合并的新记录。':'目前没有可备份的训练记录。'))+(errors?' · 已跳过 '+errors+' 项':'')
  }
  all.onclick=()=>{
   const checked=selected().length!==list.length
@@ -36,29 +53,63 @@ export async function show(file,done){
   if(file?.size>16*1024*1024)throw Error('文件超过 16 MB，请分批导入。')
   const sections=file?parse(await file.text()):null
   if(!current())return
-  for(const k of keys){
+  q('transferBody').scrollTop=0
+  const order=keys.filter(x=>x.includes('-')).concat(keys.filter(x=>!x.includes('-')))
+  for(const k of order){
    if(sections&&!Object.hasOwn(sections,k))continue
    const label=document.createElement('label')
    label.innerHTML='<input type="checkbox" disabled data-section="'+k+'"><span><b>'+title(k)+'</b><small>检查中…</small></span>'
    const box=label.querySelector('input'),detail=label.querySelector('small')
-   options.append(label)
+   function display(){
+    const section=group(k)
+    if(!headings.has(section)){
+     const header=document.createElement('h3')
+     const toggle=document.createElement('button')
+     toggle.type='button';toggle.disabled=true;toggle.textContent='检查中'
+     toggle.dataset.group=k.split('-')[0]
+     toggle.onclick=()=>{
+      const members=list.filter(x=>group(x.plan.k)===section)
+      const checked=members.some(x=>!x.box.checked)
+      members.forEach(x=>x.box.checked=checked)
+      update()
+     }
+     header.append(section,toggle);headings.set(section,header);options.append(header)
+    }
+    options.append(label)
+   }
    try{
     const plan=inspect(k,sections)
-    if(!plan.count){detail.textContent='暂无记录';continue}
-    state.textContent='正在检查'+title(k)+'…'
+    if(!plan.count)continue
+    display()
+    state.textContent='正在检查'+group(k)+' · '+title(k)+'…'
     await validate(plan,controller.signal)
     if(!current())return
-    detail.textContent=plan.note+(file?' · 新增 '+plan.added+' · 更新 '+plan.updated+' · 重复 '+plan.skipped+' · 冲突 '+plan.conflicts:'')
+    detail.textContent=plan.note
+    if(file){
+     const stats=document.createElement('span')
+     stats.className='counts'
+     for(const [field,text] of [['added','新增'],['updated','更新'],['skipped','重复'],['conflicts','冲突']]){
+      if(!plan[field])continue
+      const part=document.createElement('span')
+      part.textContent=text+' '+plan[field]
+      stats.append(part)
+     }
+     detail.after(stats)
+    }
     if(plan.conflicts)label.className='warning'
     if(file&&!plan.added&&!plan.updated)continue
     box.checked=true;box.onchange=update
     list.push({box,plan})
    }catch(e){
     if(!current())return
+    if(!label.isConnected)display()
+    errors++
     label.className='warning'
     detail.textContent='已跳过 · '+e.message
    }
   }
+  if(!headings.size)options.innerHTML='<p class="nothing">'+(file?'文件中没有记录':'完成一盘对局或收录一道实战题后，就能在这里备份。')+'</p>'
+  q('transferBody').scrollTop=0
   for(const {box} of list)box.disabled=false
   update()
   run.onclick=()=>{
@@ -69,10 +120,10 @@ export async function show(file,done){
      dialog.close();done('已合并 '+n+' 条记录。重复项及冲突项均保留本机版本。')
     }else{
      const a=document.createElement('a')
-     a.href=URL.createObjectURL(new Blob([bundle(picked)],{type:'application/json'}))
-     a.download='ZChess-训练档案-'+new Date().toISOString().slice(0,10)+'.json'
+     a.href=URL.createObjectURL(new Blob([bundle(picked,q('personal').checked)],{type:'application/json'}))
+     a.download='ZChess-成长档案-'+new Date().toISOString().slice(0,10)+'.json'
      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-     dialog.close();done('已生成 '+picked.length+' 项训练备份，请妥善保存 JSON 文件。')
+     dialog.close();done('已生成 '+picked.length+' 项档案备份，请妥善保存 JSON 文件。')
     }
    }catch(e){state.textContent=e.message;run.disabled=true}
   }
