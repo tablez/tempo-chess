@@ -13,7 +13,7 @@ const filters=['全部','学堂','开局','实战']
 const liveKey=url.searchParams.get('game'),favorite=Tempo.get('choices',{})?.main
 let k=[liveKey,favorite].find(x=>games.includes(x))||'chess',tab='all',filter=0,limit=10,more=4
 let records,queue
-const skill=g=>'skill.html?rev=zc17&game='+g
+const skill=g=>'skill.html?rev=zc22&game='+g
 const path=g=>'path.html?rev=zc17&game='+g
 const study=g=>'lines.html?rev=zc17&game='+g
 const lab=g=>'lab.html?rev=zc11&game='+g

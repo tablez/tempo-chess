@@ -24,8 +24,10 @@ function markReply(board,move){
 export function mount(d,report,modal){
  const host=document.createElement('div')
  host.id='turnHost'
+ if(d.practice)host.dataset.rated='true'
  const root=host.attachShadow({mode:'open'})
- const title=modal.querySelector('#dialogTitle,#heading'),previous=title.textContent
+ const title=modal.querySelector('#dialogTitle,#heading,#sheetTitle'),previous=title.textContent
+ const graded=d.practice,back=graded?'返回诊断':'返回战报'
  title.textContent=Tempo.catalog[d.k][0]+' · 关键手重练'
  modal.setAttribute('aria-label',title.textContent)
  report.after(host)
@@ -39,11 +41,13 @@ export function mount(d,report,modal){
   modal.removeEventListener('close',leave)
   if(report.isConnected&&modal.open){
    title.textContent=previous;modal.setAttribute('aria-label',previous)
-   modal.scrollTop=0;report.querySelector('#turnStart').focus({preventScroll:true})
+   if(graded)graded.returnToReport()
+   else{modal.scrollTop=0;report.querySelector('#turnStart').focus({preventScroll:true})}
   }
  }
  modal.addEventListener('close',leave,{once:true})
  root.innerHTML='<nav><button id="back">‹ 返回战报</button><span id="indicator"></span></nav><div id="area"></div>'
+ q('back').textContent='‹ '+back
  q('back').onclick=leave
  function button(id,text,cb,cls=''){
   const b=document.createElement('button')
@@ -68,9 +72,14 @@ export function mount(d,report,modal){
    const label={hit:'首试命中',miss:'再试一次',look:'已看解答'}[first[i]]
    a.append(button('repeat'+i,'第 '+card.moves.length+' 手 · '+label,()=>start(i)))
   })
-  a.append(button('complete','返回战报',leave,'main'))
+  a.append(button('complete',back,leave,'main'))
  }
  async function load(){
+  if(graded){
+   engine=graded.engine
+   session=graded.session
+   return start(0)
+  }
   engine?.stop();engine=trainer(d)
   center('正在挑选局面','本机检查最近最多 10 个可练习回合，'+(d.vs?'只分析你的走法。':'分析双方的走法。'))
   const bar=document.createElement('progress')
@@ -148,6 +157,7 @@ export function mount(d,report,modal){
   const {task,card}=item,hit=raw&&task.accepted(raw)
   const code=raw?hit?'hit':'miss':'look'
   first[index]??=code
+  if(graded)graded.record(card.moves.length,code)
   q('buttons').replaceChildren();q('promote').replaceChildren()
   q('extra').hidden=true
   say('status','正在计算对方可能的回应…')
@@ -209,6 +219,16 @@ export function mount(d,report,modal){
   const alternative=task.played&&task.lines[0].frames.length>2&&(!task.played.frames[2]||!same(task.played.frames[2].move,task.lines[0].frames[2].move))
   if(alternative)tabs.append(button('path3','原局这手的另一种应对',()=>switchTo(3)))
   if(lines[4])tabs.append(button('path4','在棋盘看我的预判',()=>{switchTo(4);show(2)}))
+  if(graded&&card.played?.[1]&&!same(card.lines[0].path[0],card.played[0])&&!same(card.lines[0].path[1],card.played[1])){
+   const first=task.lines[1].frames[1],test=task.next(first,card.played[1])
+   if(test){
+    const path=[card.lines[0].path[0],card.played[1]]
+    const reply=task.legal(test)
+    if(reply.length&&(test.label.endsWith('+')||d.k==='xiang'&&task.g.check(test.state.b,test.state.t)))path.push(reply[0].raw)
+    lines[5]=task.variation({path})
+    tabs.append(button('path5','改走后，对手仍走 '+test.label,()=>{switchTo(5);show(2)}))
+   }
+  }
   q('buttons').append(button('again','重新尝试',()=>start(index)),button('advance',index+1===session.tasks.length?'练习总结':'下一题 →',()=>{
    if(index+1===session.tasks.length)finish();else start(index+1)
   },'main'))
@@ -227,22 +247,31 @@ export function mount(d,report,modal){
    }catch{say('collect','未能收录，请检查存储空间后重试')}
   }))
   say('source',(limited?'未能计算尝试的回应。':'')+card.source+' · 仅作练习参考')
+  if(graded)q('buttons').append(button('returnToPly','回原局第 '+card.moves.length+' 手',()=>{leave();graded.jump(card.moves.length)}))
   switchTo(raw?1:2)
   modal.scrollTop=0
  }
  function switchTo(i){
   halt();choice=i;frame=1
   const line=lines[i]
-  say('feedback',['原局怎么走',q('feedback').dataset.result,'建议走法与后续','对手还可以这样走','你的预测路线'][i])
+  say('feedback',['原局怎么走',q('feedback').dataset.result,'建议走法与后续','对手还可以这样走','你的预测路线','沿用原局应手'][i])
   for(const b of q('tabs').children)b.setAttribute('aria-pressed',b.id==='path'+i)
   const f=line.frames[1],reply=line.frames[2],other=item.task.g.names[f.state.t===1?0:1]
   let msg=line.effect||''
   if(i===2)msg=line.why+' '+(d.k==='five'||d.k==='go'?msg:'')
-  if(d.k==='chess'&&reply&&i!==0&&i!==4){
+  if(graded&&d.k==='chess'&&i!==4){
+   msg=(i===2?line.why+' ':'')+(reply?(i===0?'实战应在 ':'对手可走 ')+reply.label+'。':f.label.endsWith('#')?'直接将死。':'')
+  }else if(d.k==='chess'&&reply&&i!==0&&i!==4){
    msg=(i===2?line.why+' ':'')+refutation(f.fen,variation(f.fen,line.path.slice(1)),item.task.origin.state.t===1?'w':'b')
   }
+  const extra=graded?.notes.get(item.card.moves.length)?.counter
+  if(i===2&&extra&&!lines[5])msg=extra
+  if(i===5){
+   msg=extra||('如果改走 '+f.label+'，对手仍可以走 '+reply.label+'。这是一种合法变化。')
+   if(line.frames[3]&&!msg.includes(line.frames[3].label))msg+=' 可试 '+line.frames[3].label+' 应将。'
+  }
   if(i===4)msg='这是你预测的对手走法。切换到「尝试」可查看参考应手。'
-  if(reply&&i!==4&&!msg.includes(reply.label))msg+=' '+other+(i===0?'实战应在 ':'可应 ')+reply.label+'。'
+  if(reply&&i!==4&&i!==5&&!(i===2&&extra&&!lines[5])&&!msg.includes(reply.label))msg+=' '+other+(i===0?'实战应在 ':'可应 ')+reply.label+'。'
   if(reply?.label.endsWith('#')&&!msg.includes('将死'))msg+=' 这一步将死。'
   say('effect',msg.trim()||line.why||'切换到建议路线对比。')
   q('film').replaceChildren(...line.frames.map((f,j)=>button('frame'+j,j?f.label:'起点',()=>{halt();show(j)})))
@@ -267,9 +296,9 @@ export function mount(d,report,modal){
    s.rel='stylesheet';s.href=href;s.onload=ok;s.onerror=no;root.append(s)
   })
   try{
-   await Promise.all(['lobby.css?rev=zc11','room.css?rev=zc14','daily.css?rev=zc11','turns.css?rev=zc19'].map(loadSheet))
+   await Promise.all(['lobby.css?rev=zc11','room.css?rev=zc14','daily.css?rev=zc11','turns.css?rev=zc22'].map(loadSheet))
    if(valid())load()
-  }catch{if(valid())center('样式未加载','请返回战报后重试。')}
+  }catch{if(valid())center('样式未加载','请'+back+'后重试。')}
  }
  styles()
 }

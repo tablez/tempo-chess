@@ -1,4 +1,4 @@
-import {arena,levels,strengths,progress,expected,validBook,sizes,markReviewed} from './skill-model.js?rev=zc17'
+import {reviewed,arena,levels,strengths,progress,expected,validBook,sizes,markReviewed} from './skill-model.js?rev=zc17'
 import {opponent} from './skill-ai.js?rev=zc14'
 import {paint} from './grid.js?rev=zc12'
 
@@ -22,7 +22,9 @@ const recommended=()=>score()<38?0:score()<63?1:2
 function stopAnalysis(){
  analysis?.terminate();analysis=null;clearTimeout(timeout);variation=null
 }
+let clinic={}
 function stop(){
+ clinic={}
  bot?.stop();stopAnalysis()
  selected=null;notice='';failed=false;playing=false;review=null;started=false
 }
@@ -191,7 +193,8 @@ function replay(){
  const recap='<b>'+result+'</b><p>预期得分 '+percent(p)+'，实际 '+percent(r.result)+'，本局系数 '+factor+'。从 '+before+' 分调整到 '+value+' 分（'+sign(delta)+'）。</p>'
  const show=variation?.show||0
  const detail=variation?'<div class="compare"><p>'+variation.text+'</p>'+(variation.frames.length?'<div class="row wrap">'+btn('real','实战 '+frames[at].label,show?'':'chosen')+variation.frames.map((v,i)=>btn('try'+i,(i?'应手 ':'建议 ')+v.label,show===i+1?'chosen':'')).join('')+'</div>':'')+'</div>':''
- q('coach').innerHTML='<div class="row navMoves">'+btn('begin','开局','',first)+btn('prev','上一步','',first)+btn('next','下一步','',lastStep)+btn('end','终局','',lastStep)+'</div><input id="seek" type="range" min="0" max="'+r.moves.length+'" value="'+at+'" aria-label="棋谱步数"><div class="row wrap">'+btn('again',active()?'返回当前局':'再来一局','primary')+btn('analyze','分析这步','',first||!!analysis)+'</div>'+detail+'<div class="recapText">'+recap+'</div>'
+ q('coach').innerHTML='<div class="row navMoves">'+btn('begin','开局','',first)+btn('prev','上一步','',first)+btn('next','下一步','',lastStep)+btn('end','终局','',lastStep)+'</div><input id="seek" type="range" min="0" max="'+r.moves.length+'" value="'+at+'" aria-label="棋谱步数"><div class="row wrap">'+btn('studyReport','诊断与重练','primary')+btn('analyze','分析这步','',first||!!analysis)+btn('again',active()?'返回当前局':'再来一局')+'</div>'+detail+'<div class="recapText">'+recap+'</div>'
+ on('studyReport',studyReport)
  on('again',()=>open(k));on('begin',()=>seek(0));on('end',()=>seek(r.moves.length));on('prev',()=>seek(at-1));on('next',()=>seek(at+1));on('analyze',analyze)
  q('seek').onchange=e=>seek(+e.target.value)
  if(variation){
@@ -203,6 +206,28 @@ function replay(){
 function seek(n){
  if(n<0||n>=frames.length)return
  stopAnalysis();at=n;board();controls()
+}
+async function studyReport(){
+ if(!review||playing||issue)return
+ if(analysis){stopAnalysis();controls()}
+ const row=review,modal=q('sheet')
+ const current=clinic
+ const token=current.token=Symbol()
+ const valid=()=>modal.open&&review===row&&current===clinic&&token===current.token
+ dialog(name(k)+' · 评测诊断','<p>正在准备本机分析…</p>')
+ try{
+  const {diagnose}=await import('./diagnosis.js?rev=zc22')
+  if(!valid())return
+  diagnose({k,position:at,r:row.r,g:t.g,frames,cache:current,modal,mark:()=>markReviewed(k,row.r),
+   jump:j=>{
+    if(!valid())return
+    modal.close();seek(j);window.scrollTo(0,0)
+    if(current.current.notes.get(j)?.card)analyze()
+   }
+  })
+ }catch{
+  if(valid())q('details').innerHTML='<p>暂时无法加载诊断。请检查离线文件或联网刷新，评测记录已保留。</p>'
+ }
 }
 function analyze(){
  stopAnalysis()
@@ -218,8 +243,13 @@ function analyze(){
   }
   const match=trial[0]?.label===frames[at].label
   if(trial.length&&review)markReviewed(k,review.r)
-  variation={frames:trial,show:0,text:trial.length?data.source+'。'+(match?'本手与首选一致。':'可以比较 '+trial[0].label+'。')+'试算不影响评测分。':'本机暂时无法给出建议，可以重试。'}
+  variation={frames:trial,show:0,text:trial.length?(data.source.includes('评测诊断')?'':'快速试算 · ')+data.source+'。'+(match?'本手与首选一致。':'可以比较 '+trial[0].label+'。')+'试算不影响评测分。':'本机暂时无法给出建议，可以重试。'}
   controls()
+ }
+ const note=clinic.current?.notes.get(at)
+ if(note?.card)return answer({source:'评测诊断 · '+note.card.source,pv:note.trial})
+ if(note?.skip){
+  variation={text:note.skip,frames:[],show:0};controls();return
  }
  try{
   const w=analysis=new Worker('./lines-reply.js?rev=zc13')
@@ -288,12 +318,12 @@ function dialog(title,body){
  q('sheet').scrollTop=0
 }
 function records(){
- const recent=rows.slice().reverse()
+ const recent=rows.slice().reverse(),seen=reviewed(k)
  const group=levels.map((l,i)=>{
   const list=rows.filter(x=>x.r.level===i)
   return '<span>'+l+'<b>'+(list.length?list.filter(x=>x.r.result===1).length+' 胜 / '+list.length+' 局':'未挑战')+'</b></span>'
  }).join('')
- dialog(name(k)+' · 评测记录','<div class="totals">'+group+'</div>'+(active()?'<p>当前评测已自动保存。'+btn('restore','返回当前局')+'</p>':'')+(rows.length?recent.map(({r,score,change},i)=>'<div class="exercise"><div><b>'+outcome(r.result)+' · '+levels[r.level]+' · '+who(r.side)+'</b><small>'+format(r.date)+'　'+r.moves.length+' 手</small></div><b>'+score+' 分 '+sign(change)+'</b>'+btn('record'+i,'复盘')+'</div>').join(''):'<p>还没有评测记录。普通练习对局不参与评分。</p>'))
+ dialog(name(k)+' · 评测记录','<div class="totals">'+group+'</div>'+(active()?'<p>当前评测已自动保存。'+btn('restore','返回当前局')+'</p>':'')+(rows.length?recent.map(({r,score,change},i)=>'<div class="exercise"><div><b>'+outcome(r.result)+' · '+levels[r.level]+' · '+who(r.side)+'</b><small>'+format(r.date)+'　'+r.moves.length+' 手</small></div><b>'+score+' 分 '+sign(change)+'</b>'+btn('record'+i,seen.has(r.id)?'已复盘':'复盘',seen.has(r.id)?'readRecord':'openRecord')+'</div>').join(''):'<p>还没有评测记录。普通练习对局不参与评分。</p>'))
  on('restore',()=>open(k,true))
  recent.forEach((row,i)=>on('record'+i,()=>showRecord(row)))
 }

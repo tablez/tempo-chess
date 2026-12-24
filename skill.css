@@ -114,3 +114,68 @@
  #coach .forecast,#coach .row{margin:5px 0}
  #coach .forecast{font-size:12px}
 }
+#sheet.diagnosing{width:min(590px,96vw);max-height:94dvh;overscroll-behavior:contain}
+#sheet.diagnosing:has(#turnHost){width:min(1010px,97vw);max-width:97vw;max-height:97dvh}
+#sheet:has(#turnHost) #details{display:none}
+#sheet.diagnosing #sheetTitle{font-size:18px}
+#sheet.diagnosing #details{font-size:14px}
+.diagnosisWait{text-align:center;padding:clamp(20px,8vh,60px) 12px}
+.diagnosisWait progress{accent-color:var(--accent);width:90%;height:10px}
+.diagnosisWait small{display:block;margin:6px auto 16px}
+.diagnosisWait button{margin:5px}
+.diagnosisHead{border-radius:16px;padding:18px 20px;background:radial-gradient(ellipse farthest-side at 95% 0,#377c68,transparent),linear-gradient(120deg,#103933,#186151);color:#fff}
+.diagnosisHead>div:first-child{font-size:13px;color:#f7dfaa;font-weight:600}
+.diagnosisHead h3{font-size:21px;margin:5px 0;letter-spacing:.01em}
+#details .diagnosisHead p{color:#e1f4eb;margin:6px 0 13px}
+.diagnosisRow,.exerciseStats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#details #turnStart{background:#fce2a8;color:#183e36;font-weight:650;padding:10px 17px}
+#details .lessonLink{font-size:13px;font-weight:650;margin:4px;display:inline-block;color:var(--accent);text-decoration:none;padding:4px 0}
+#details .diagnosisHead .lessonLink{color:#f1fffa}
+#details .lessonLink:hover{text-decoration:underline}
+.overview,.exerciseStats{justify-content:space-between;margin:15px 0 8px}
+.exerciseStats{background:var(--tile);border-radius:10px;font-weight:650;padding:6px 12px;color:var(--accent)}
+.exerciseStats button{background:var(--panel);color:inherit;padding:6px 10px}
+.overview small,.precision{color:var(--mute);font-size:12px}
+.plyRail{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-height:132px;overflow:auto;position:relative;padding:2px}
+#details .plyRail button{padding:6px 0;border-radius:9px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.plyRail .keyMove{color:#854619;background:#ffe6c9}
+.plyRail .limited{border:1px dashed var(--mute);background:var(--panel);color:var(--mute)}
+#details .plyRail [aria-pressed=true]{box-shadow:0 0 0 2px var(--accent);font-weight:750}
+#details .plyRail button{transition:none}
+#details .plyRail .keyMove:hover{background:#ffdbac}
+.detailsBox{border-radius:14px;border:1px solid var(--line);padding:14px;margin:10px 0}
+.detailsBox b{font-size:15px}
+#details .detailsBox p{margin:6px 0}
+.analysisText{padding:8px 0;line-height:1.5}
+.analysisText summary{cursor:pointer;color:var(--accent);font-weight:600;width:fit-content;padding:4px 0}
+.comparison{background:var(--soft);padding:10px 12px;border-radius:10px;margin:6px 0;overflow-wrap:anywhere}
+.comparison+.comparison{background:var(--tile);color:var(--accent)}
+.comparison b{font-size:13px;margin-right:12px}
+.comparison span{font-size:14px;font-weight:600}
+#details .comparison p{font-size:13px;line-height:1.55;margin:4px 0 0}
+#details .openRecord{background:#2565b0;color:white}
+#details .readRecord{background:#e8ebef;color:#4c596b}
+.detailsBox .diagnosisRow button{flex:auto;padding:8px}
+#details #trainOne{background:var(--accent);color:var(--ink)}
+#details #addCard{color:var(--accent);margin-left:7px}
+.precision{display:block;margin-top:10px;line-height:1.65}
+#details .moreMoves{width:100%;color:var(--accent);font-weight:600}
+@media(max-width:550px){
+ #sheet.diagnosing{padding:12px}
+ #sheet.diagnosing>.spread{top:-12px;margin-top:-12px;padding:8px 0}
+ #sheet.diagnosing #sheetTitle{font-size:16px}
+ #details .diagnosisHead{padding:13px 14px}
+ .diagnosisHead h3{font-size:18px}
+ #details .diagnosisHead p,#details .detailsBox p{font-size:13px;line-height:1.55}
+ #details #turnStart{padding:9px 11px}
+ .diagnosisRow{gap:6px}
+ .detailsBox{padding:11px}
+ .plyRail{grid-template-columns:repeat(5,1fr)}
+ #details .plyRail button{padding:6px 0}
+ #coach #studyReport,#coach #again,#coach #analyze{padding-inline:3px}
+}
+.detailsBox>.diagnosisRow{margin-top:9px}
+@media(max-height:500px){
+ #sheet.diagnosing{padding:10px 14px}
+ #sheet.diagnosing>.spread{top:-10px;margin-top:-10px;padding:6px 0}
+}
