@@ -8,8 +8,8 @@ const chessMove=(g,u)=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)&&g.move({from:u.s
 function chessFrame(g,m){
  return {fen:g.fen(),state:position(g),label:m?.san||'',move:m?pair(uci(m)):null}
 }
-export function prepare(card,Engine){
- const {k,n}=card,isChess=k==='chess',g=isChess?chess:games[k]
+export function positionRules(k,n,Engine){
+ const isChess=k==='chess',g=isChess?chess:games[k]
  if(!g||!(g.sizes||[isChess?8:9]).includes(n))throw Error('棋盘尺寸有误')
  const next=(f,v)=>{
   if(isChess){
@@ -28,6 +28,11 @@ export function prepare(card,Engine){
   }
   return f.state.win===undefined?g.legal(f.state).map(m=>({move:m,raw:m})):[]
  }
+ return {g,next,legal}
+}
+export function prepare(card,Engine){
+ const {k,n}=card,isChess=k==='chess'
+ const {g,next,legal}=positionRules(k,n,Engine)
  const before=card.moves.slice(0,-1),history=[]
  if(isChess){
   const c=new Engine()

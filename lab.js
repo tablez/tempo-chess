@@ -1,6 +1,6 @@
 import {lessons,miniature,accomplished} from './duel-lessons.js?rev=zc23'
 import {day,due,readCards,record,remove,games,guides} from './lab-store.js?rev=zc11'
-import {prepare,same} from './lab-position.js?rev=zc12'
+import {prepare,same} from './lab-position.js?rev=zc28'
 import {paint} from './grid.js?rev=zc12'
 const q=id=>document.getElementById(id)
 const name=k=>Tempo.catalog[k][0]
@@ -21,6 +21,7 @@ let round={},overlay=false,fromStep=0
 const sessionKey='tempo.lab.round'
 let subject=games.includes(initial)?initial:'chess'
 function showLessons(){
+ q('setupLink').href='compose.html?rev=zc28&game='+subject
  const list=lessons.filter(x=>x.k===subject)
  q('badges').textContent=lessons.filter(accomplished).length+' / '+lessons.length+' 个目标已达成'
  q('drillTabs').innerHTML=games.map(k=>'<button id="drill-'+k+'" aria-pressed="'+(subject===k)+'">'+name(k)+'</button>').join('')
@@ -39,7 +40,7 @@ let duel=null,loading=0,trialPrefix=[]
 async function launch(resume){
  const ticket=++loading,owner=task
  try{
-  const {spar}=await import('./duel.js?rev=zc23')
+  const {spar}=await import('./duel.js?rev=zc28')
   if(ticket!==loading||owner!==task||duel||q('sheet').open)return
   const paths=[]
   const add=(name,frames)=>{
@@ -317,6 +318,13 @@ function render(){
  if(feedback)html+='<div class="response">'+esc(feedback)+'</div>'
  q('lesson').innerHTML=html
  q('trackRecord').textContent=card.rounds?'首次'+(card.first?'独立答对':'未独立答对')+'　·　独立答对 '+card.hits+' / '+card.rounds+'　·　'+dueText(card):'还未尝试。提示和看答案会计入本次记录。'
+ q('trackRecord').insertAdjacentHTML('beforeend','<div>'+button('bring','用这个局面摆棋 ↗')+'</div>')
+ on('bring',()=>{
+  try{
+   sessionStorage.setItem('tempo.compose.bring',JSON.stringify({name:'实战训练 · '+name(card.k),flip:!!flip,p:{...frame.state,k:card.k,fen:frame.fen||''}}))
+   location.assign('compose.html?rev=zc28&game='+card.k+'&bring=1')
+  }catch{notify('暂时无法传递局面，请检查浏览器存储。')}
+ })
  on('duel',()=>launch())
  on('pass',()=>answer([-1,-1]))
  on('hint',hint);if(q('hint'))q('hint').disabled=assist

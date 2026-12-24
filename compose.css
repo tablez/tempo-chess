@@ -1,0 +1,146 @@
+body{background:radial-gradient(ellipse at 62% 5%,#e6f2e8,transparent 56%),var(--bg);min-height:100dvh}
+.dailyHead #lab{margin-left:auto;font-size:14px}
+.dailyHead #shelf,.dailyHead #guide{margin-left:0}
+#studio.editing{gap:12px clamp(18px,4vw,62px);margin:clamp(12px,3vh,32px) auto}
+#studio.editing .stage{--boardSize:max(300px,100dvh - 196px);top:10px;position:sticky}
+#studio.dueling #subjects,#studio.editing #caption,body:has(.dueling) #shelf,body:has(.dueling) #guide{display:none}
+#studio.editing #lesson{padding:16px;border-radius:19px}
+#studio.editing .man{cursor:grab}
+#studio.editing .spot{cursor:crosshair}
+.editing #north{font-size:15px}
+#studio.editing .stage>.spread{width:min(100%,max(248px,calc(var(--boardSize)*var(--boardRatio))));flex-wrap:nowrap}
+#studio.editing .stage>#north{gap:4px}
+#studio.editing #north button{padding:5px 8px;white-space:nowrap}
+.editing #south{display:flex;gap:8px;font-size:14px;color:var(--accent);line-height:1.5}
+#south:before{flex:0 0 auto}
+.editing #south:before{content:"✓";font-size:14px;font-weight:800;text-align:center;background:#d7eddf;width:23px;line-height:23px;border-radius:50%}
+.editing #south span{flex:1}
+.editing #south.invalid{color:#963f1b}
+.editing #south.invalid:before{content:"!";background:#f9e3d1}
+#board .spot.problem{outline:.43cqw solid #d54717;outline-offset:-.23cqw;background:#d9441122}
+.editing .spot.brush{background:#fff7;box-shadow:inset 0 0 0 .35cqw #146040}
+#subjects button{font-weight:600}
+#north #flip{margin-left:auto}
+.brushRow .sr{display:none}
+.captureTools{margin:0 0 10px}
+.captureTools button{background:#e7f2ec;color:#185442}
+#storage{overflow-wrap:anywhere}
+#master{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+#master label{color:var(--mute);font-size:14px}
+#master select{padding:6px 11px;margin-left:auto;font-size:14px}
+#master button,#tools button,.captureTools button,#basics button,#actions button{font-size:14px;padding:9px 8px;font-weight:600}
+#master button{padding:6px 13px;background:var(--bg)}
+#master [aria-pressed=true]{background:#155843;color:white}
+#brushes{display:grid;gap:7px;padding:10px;border-radius:14px;background:#eef4ee}
+.brushRow{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:5px}
+.brushRow button{display:grid;place-items:center;font:700 23px/1.1 KaiTi,serif;background:var(--panel);padding:4px;aspect-ratio:1;min-width:0;border:1px solid #d7e2d9;border-radius:10px;position:relative}
+.brushRow img{width:100%;pointer-events:none}
+.brushRow button[aria-pressed=true],#tools button[aria-pressed=true]{background:#ffedb4;box-shadow:0 0 0 2px #ab791f;border-color:transparent;color:#483318}
+.brushRow .token{display:grid;place-items:center;width:97%;aspect-ratio:1;border-radius:50%;background:#ffdfa7;color:#a5261b;box-shadow:inset 0 0 0 1.5px #bf8037}
+.brushRow .other{color:#1a333c}
+.brushRow.stones button{display:flex;gap:7px;justify-content:center;aspect-ratio:auto;font:600 15px/1.5 sans-serif;padding:9px}
+.marble{border-radius:50%;width:23px;height:23px;background:radial-gradient(circle at 28% 24%,#7e7f80,#141414 70%);box-shadow:0 2px 3px #0003}
+.marble.white{background:radial-gradient(circle at 30% 25%,#fff 20%,#dedfdd 75%);border:1px solid #ccc}
+#tools,#actions,#basics,.captureTools{display:flex;gap:6px;margin-top:10px}
+#tools button,#actions button,#basics button,.captureTools button{flex:1}
+#actions .primary{flex:1.9}
+#actions{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+#actions button{padding-block:12px}
+#tools #erase{flex:1.4}
+#basics button{background:transparent;color:var(--accent);border:1px solid var(--line)}
+#templates{border-radius:16px;background:#144f40;color:white;padding:13px 16px;display:grid;gap:9px}
+#templates>div{display:flex;gap:6px;align-items:center}
+#templates span{font-size:12px;color:#c9e9db}
+#templates strong{margin-right:auto;font-size:15px}
+#templates button{color:white;background:#ffffff19;border:1px solid #ffffff23;flex:1;padding:8px 2px;font-size:14px}
+#templates button:hover{background:#ffffff32}
+#trackRecord #storage{font-size:13px;line-height:1.55;margin-top:10px}
+#storage.warn,#feedback{color:#983d19}
+#feedback{margin-top:8px;line-height:1.55}
+#sourceGame{display:block;width:100%;font-size:14px;margin-top:4px;text-overflow:ellipsis}
+#miniWrap{display:grid;justify-items:center;margin:12px auto 4px}
+#mini{width:min(100%,calc(max(162px,100dvh - 405px)*var(--ratio)),380px)}
+#ply{font-size:14px;justify-content:center;color:var(--accent);font-weight:600}
+#sheet #moment{padding:0;cursor:pointer;accent-color:var(--accent)}
+#jumps{justify-content:center;margin-bottom:10px}
+#jumps+small{color:var(--mute);font-size:12px}
+@media(max-width:400px){#jumps button{padding:8px 10px}}
+#sheet textarea,#sheet input{display:block;font:inherit;background:var(--bg);color:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);width:100%;margin:7px 0 12px}
+#sheet textarea{font:15px/1.5 Consolas,monospace;resize:vertical}
+#sheet label{font-size:14px;color:var(--mute)}
+#sheet #details{margin-top:14px}
+#sheet #details p{line-height:1.65}
+#sheet .saved{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.saved button{flex-shrink:0;padding:8px 12px;font-size:14px}
+.saved div{flex:1;min-width:0;overflow-wrap:anywhere}
+.saved small{display:block;color:var(--mute);font-size:12px}
+.saved b{font-size:15px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.buttons button{font-size:14px;padding:9px 14px}
+#toast{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);padding:11px 18px;background:#123e34;color:white;border-radius:18px;z-index:9;max-width:94%;font-size:14px;pointer-events:none}
+@media(max-height:800px),(max-width:780px){
+ #studio.editing{margin:10px auto;row-gap:8px}
+ #studio.editing #lesson{padding:12px}
+ #master{margin-bottom:9px}
+ #tools button,#basics button,#actions button,.captureTools button{padding:8px 4px;font-size:13px}
+ #tools,#basics,#actions{margin-top:8px}
+ #actions{padding-top:9px}
+ #studio.editing #trackRecord{margin:10px 1px}
+ #templates{padding:10px 12px}
+ #studio.editing .stage{--boardSize:max(276px,100dvh - 171px)}
+}
+@media(max-width:780px){
+ #studio.editing .stage{position:static;--boardSize:max(202px,100dvh - 468px)}
+ .dailyHead #lab{font-size:12px}
+ #master label{font-size:13px}
+ #brushes{gap:5px;padding:7px}
+ .brushRow button{max-height:50px;font-size:clamp(17px,5.6vw,23px);padding:3px;aspect-ratio:auto}
+ .brushRow .token,.brushRow img{width:min(100%,40px)}
+ #studio.editing #north,#studio.editing #south{font-size:13px}
+ #templates button{font-size:13px}
+ #master select,#master button{font-size:13px;padding:5px 9px}
+}
+@media(max-width:374px){
+ .dailyHead #lab{display:none}
+ #shelf{margin-left:auto!important}
+ #studio.editing #lesson{padding:8px}
+ #master{gap:5px}
+ #tools button,#basics button,#actions button{font-size:12px}
+ .brushRow{gap:4px}
+ .brushRow button{border-radius:7px;padding:2px}
+ .saved button{padding:7px}
+}
+@media(max-height:680px) and (max-width:649px){
+ #studio.editing{gap:4px;margin-top:5px}
+ #studio.editing .stage{--boardSize:max(197px,100dvh - 431px)}
+ #master{margin-bottom:5px}
+ #studio.editing #north button,#master button{padding-block:3px}
+ #studio.editing #south{padding-block:2px}
+ #studio.editing #actions{border:0;padding-top:0}
+ .brushRow button{max-height:36px;padding:2px}
+ .brushRow img,.brushRow .token{width:min(100%,30px)}
+ #studio.editing #lesson{padding:7px}
+ #actions,#tools,#basics{margin-top:5px}
+ #actions{padding-top:5px}
+ #brushes{padding:5px}
+ #tools button,#actions button,#basics button{padding-block:6px}
+ #subjects button{padding:4px 0}
+}
+@media(min-width:510px) and (max-height:560px){
+ #studio.editing,#studio.dueling{grid-template-columns:minmax(249px,1.1fr) 1fr;gap:6px 11px;margin:5px auto;max-width:1030px}
+ #studio.editing .stage,#studio.dueling .stage{grid-column:2;grid-row:1/span 2;align-self:start;position:sticky;top:6px;--boardSize:max(178px,100dvh - 135px)}
+ #studio.editing #lesson{padding:8px}
+ .dailyHead{padding-block:5px}
+ #subjects button{font-size:12px;padding:4px 0}
+ .brushRow button{aspect-ratio:auto;max-height:36px;padding:2px;font-size:17px}
+ .brushRow img,.brushRow .token{width:min(100%,30px)}
+ #brushes{padding:5px;gap:5px}
+ #master{gap:4px;margin-bottom:6px}
+ #master select,#master button,#tools button,#actions button,#basics button{font-size:12px;padding:5px}
+ #actions,#tools,#basics{margin-top:5px}
+ #actions{padding-top:5px}
+ #templates button{font-size:12px}
+ #studio.editing #south{font-size:12px}
+ #studio.editing #north{font-size:12px}
+ #studio.editing #north button{font-size:12px;padding:3px 5px}
+}

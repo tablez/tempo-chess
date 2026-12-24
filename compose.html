@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四棋自摆局面 · Z·Chess</title>
+<link rel="icon" href="wN.svg">
+<link rel="stylesheet" href="lobby.css?rev=zc11">
+<link rel="stylesheet" href="room.css?rev=zc14">
+<link rel="stylesheet" href="daily.css?rev=zc11">
+<link rel="stylesheet" href="lab.css?rev=zc23">
+<link rel="stylesheet" href="compose.css?rev=zc28">
+</head>
+<body>
+<header class="dailyHead labHead">
+ <a class="logo" href="./?hall=1"><i></i>Z·Chess</a><a href="./?hall=1">‹ 大厅</a>
+ <strong>自摆局面</strong><a id="lab" href="lab.html?rev=zc28">实战训练</a>
+ <button id="shelf">我的局面</button><button id="guide">说明</button>
+</header>
+<main id="studio" class="academy editing">
+ <div class="lessonTools">
+  <nav id="subjects" aria-label="选择棋种"></nav>
+  <div id="caption"><div class="dailyTitle"><span id="gameLabel"></span><b id="stepLabel"></b></div><div id="context"></div></div>
+ </div>
+ <section class="stage">
+  <div id="north" class="spread"></div>
+  <div id="board"></div>
+  <div id="south" class="spread" aria-live="polite"></div>
+ </section>
+ <div id="desk"><section id="lesson" class="panel">正在准备棋盘…</section><section id="trackRecord"></section></div>
+</main>
+<dialog id="sheet"><div class="spread"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="details"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script src="lobby.js?rev=zc27"></script>
+<script src="chess.js?rev=history1"></script>
+<script type="module">
+import('./compose.js?rev=zc28').catch(e=>{
+ console.error(e)
+ document.getElementById('lesson').innerHTML='棋盘暂时无法载入。<a href="">重试</a>'
+})
+</script>
+</body></html>

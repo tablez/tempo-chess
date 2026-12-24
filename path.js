@@ -222,7 +222,7 @@ function oldProgress(){
 }
 function gateway(){
  const home=k==='chess'?'chess.html?rev=zc12':'./?play='+k
- return '<div class="links"><a href="tactic.html?rev=zc25&game='+k+'">连招实训 ↗</a><a href="'+home+'#academy">基础教程 ↗</a><a href="lines.html?rev=zc13&game='+k+'">开局研究室 ↗</a><a href="daily.html?game='+k+'">每日题 ↗</a><a href="'+home+'#resume=active">去实战 ↗</a></div><small>'+oldProgress()+'　·　学堂另计</small>'
+ return '<div class="links"><a id="setupLink" href="compose.html?rev=zc28&game='+k+'">自摆局面 ↗</a><a href="tactic.html?rev=zc25&game='+k+'">连招实训 ↗</a><a href="'+home+'#academy">基础教程 ↗</a><a href="lines.html?rev=zc13&game='+k+'">开局研究室 ↗</a><a href="daily.html?game='+k+'">每日题 ↗</a><a href="'+home+'#resume=active">去实战 ↗</a></div><small>'+oldProgress()+'　·　学堂另计</small>'
 }
 function road(){
  q('road').innerHTML='<div class="spread"><b>学习路线</b><button id="summary">已掌握 '+book.total(k)+' / 4　小结 ›</button></div><div class="routes">'+syllabus[k].map(([title],a)=>'<button data-step="'+a+'" aria-pressed="'+(a===i)+'"><span>'+(book.mastered(k,a)?'✓':a+1)+'</span>'+title+'</button>').join('')+'</div>'+gateway()

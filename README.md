@@ -2,6 +2,15 @@
 
 [打开训练室](https://tablez.github.io/tempo-chess/)
 
+## 四棋自摆局面与 AI 续练
+
+从「实战训练」或「四棋学堂」进入，也可直接打开[国际象棋](https://tablez.github.io/tempo-chess/compose.html?rev=zc28&game=chess)、[中国象棋](https://tablez.github.io/tempo-chess/compose.html?rev=zc28&game=xiang)、[围棋](https://tablez.github.io/tempo-chess/compose.html?rev=zc28&game=go)或[五子棋](https://tablez.github.io/tempo-chess/compose.html?rev=zc28&game=five)。
+
+- 选「模板」载入教学局面，「从战绩」拖到想研究的一手，或在个人题库打开题目，点「用这个局面摆棋」。也可以从初始棋盘或空盘摆起。点击棋子再点空格摆子，重复点同种子移除。国际象棋和中国象棋可以拖动换位。
+- 指定轮到哪一方走，红圈或说明会指出需要调整的位置。选「与 AI 对练」设置执方与强度，可看提示、退回合改走、切换新旧路线，或另存某一步。退出回到原草稿。「从这步接着摆」会把当前局面带回编辑页。对练只在本标签页暂存，不改变实战档案、评测和题库分数。
+- 每种棋分别保存本机草稿和最多 60 个命名局面。用「导入导出」迁移单个局面 JSON。国际象棋还可使用标准六段 FEN。手动修改棋子或先手将重置易位、吃过路兵权与计数。
+- 练习从指定局面开始。仅做基本规则检查，无法证明所有摆局历史可达。围棋不继承之前的劫、提子和停着，双方停着后按盘面估算，未判死子。五子棋允许指定先手。重复与长将等按练习开始后计算。
+
 ## 飞行棋、跳棋与斗兽棋新手教程
 
 从各游戏的「新手教程」进入，或直接打开[飞行棋](https://tablez.github.io/tempo-chess/starter.html?rev=zc27&game=flight)、[跳棋](https://tablez.github.io/tempo-chess/starter.html?rev=zc27&game=star)、[斗兽棋](https://tablez.github.io/tempo-chess/starter.html?rev=zc27&game=jungle)。每款六课，先在真实棋盘上跟练，再独立做一道变式。看示范不会记为独立通过。看走前、重播走法可对照路线。飞行棋使用固定教学点数，实战仍然随机掷骰。

@@ -6,10 +6,10 @@ const levels=['入门','标准','挑战']
 const q=id=>document.getElementById(id)
 const on=(id,fn)=>{if(q(id))q(id).onclick=fn}
 const clearPointers=el=>{el.onpointerdown=el.onpointermove=el.onpointerup=el.onpointercancel=null}
-const key='tempo.lab.duel'
 const moves=line=>line.slice(1).map(rawStep)
 const clamp=(n,line)=>Number.isInteger(n)&&n>=0&&n<line.length?n:line.length-1
-export function spar({task,card,paths,resume,demo,dialog,button,esc,entered,exit}){
+export function spar({task,card,paths,resume,demo,dialog,button,esc,entered,exit,custom}){
+ const key=custom?.key||'tempo.lab.duel'
  const {k,g}=task,model=simulation(task,card,Chess)
  const {root,side,note}=model
  const ai=opponent(k)
@@ -163,7 +163,7 @@ export function spar({task,card,paths,resume,demo,dialog,button,esc,entered,exit
   const status=f.limited?'练习已达上限':f.end?f.win===0?'和棋':f.win===player?'对练获胜':'AI 获胜':busy?busy==='hint'?'寻找建议…':'AI 思考中…':failure==='reply'?'AI 暂不可用':mine?'轮到你走':'轮到 AI'
   q('north').innerHTML='<b id="dStatus">'+status+(f.end?'':' · '+side(s.t))+'</b>'+button('flip','翻转 ⇅')
   on('flip',()=>{flip=!flip;persist();draw()})
-  q('south').innerHTML='<small>'+(step?'第 '+(card.moves.length+step-1)+' 手':'原题 · 第 '+card.moves.length+' 手前')+'</small><b id="dLast">'+esc(step?f.label:'起始局面')+'</b>'
+  q('south').innerHTML='<small>'+(step?'第 '+(card.moves.length+step-1)+' 手':custom?'自摆起点':'原题 · 第 '+card.moves.length+' 手前')+'</small><b id="dLast">'+esc(step?f.label:'起始局面')+'</b>'
   q('gameLabel').textContent=Tempo.catalog[k][0]+' · AI 对练'
   q('stepLabel').textContent='你执'+side(player)
   q('context').textContent=card.theme+'　·　'+(k==='chess'?'Stockfish 10':'本机 AI')+' · '+levels[level]
@@ -180,7 +180,7 @@ export function spar({task,card,paths,resume,demo,dialog,button,esc,entered,exit
   const undo=()=>{let i=step-1;while(i>0&&line[i].state.t!==player)i--;visit(i)}
   main.append(action('dUndo','退回合',undo,!step))
   if(busy)main.append(action('dStop','停止计算',()=>{cancel();draw()}))
-  else if(f.end)main.append(action('dRestart',demo?'再挑战':'回原题',()=>visit(0),!step,'primary'))
+  else if(f.end)main.append(action('dRestart',demo?'再挑战':custom?'回起点':'回原题',()=>visit(0),!step,'primary'))
   else if(!mine)main.append(action('dGo',failure?'重试应手':review?'AI 改走':'AI 续走',()=>request('reply'),false,'primary'))
   else{
    if(k==='go')main.append(action('dPass','停着',()=>pick(-1,-1)))
@@ -213,8 +213,8 @@ export function spar({task,card,paths,resume,demo,dialog,button,esc,entered,exit
 
   const ribbon=q('dSteps'),start=Math.max(0,Math.min(step-2,line.length-5))
   for(let i=start;i<Math.min(line.length,start+5);i++){
-   const b=action('dAt'+i,i?line[i].label:'原题',()=>visit(i),false,i===step?'current':'')
-   b.title=i?'第 '+(card.moves.length+i-1)+' 手':'原题'
+   const b=action('dAt'+i,i?line[i].label:custom?'起点':'原题',()=>visit(i),false,i===step?'current':'')
+   b.title=i?'第 '+(card.moves.length+i-1)+' 手':custom?'起点':'原题'
    b.setAttribute('aria-current',i===step?'step':'false')
    ribbon.append(b)
   }
@@ -237,7 +237,13 @@ export function spar({task,card,paths,resume,demo,dialog,button,esc,entered,exit
   panel.innerHTML='<select aria-label="AI 强度" id="dStrength">'+levels.map((v,i)=>'<option value="'+i+'" '+(level===i?'selected':'')+'>AI · '+v+'</option>').join('')+'</select>'
   q('dStrength').onchange=e=>{cancel();level=+e.target.value;update(true)}
   panel.append(action('dCoach',coach?'隐藏讲解':'显示讲解',()=>{coach=!coach;persist();draw()}))
-  if(coach&&step){
+  if(custom){
+   const controls=document.createElement('div')
+   controls.className='captureTools'
+   controls.append(action('dKeep','另存当前局面',()=>custom.keep(f,flip),!!busy),
+    action('dEdit','从这步接着摆',()=>{stop();custom.edit(f,flip)},!!busy))
+   main.after(controls)
+  }else if(coach&&step){
    const compare=q('dInsight'),original=task.played?.frames||task.lines[0].frames
    const label=task.played?'原局':'原手试算'
    const rows=[['本次',line.slice(0,step+1)]]

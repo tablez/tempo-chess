@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "cc5a64d240c2",
+ "version": "5517e1447d38",
  "files": {
   "app.js": [
    "4b8394ce0de5ca709286fd32f9d73bf88a72dfc40d446ba6bed24a1a10ba9ef3",
@@ -90,6 +90,26 @@
    "1a4a9ae757da295f6e318bc5e3db8c7a7fe2a060138e4e5a5d4750b9813498b4",
    4284
   ],
+  "compose-model.js": [
+   "ee74952c72920f1687aa901f96ad2cf28b1f42900ac6ba3d3aab4595170f73ab",
+   6200
+  ],
+  "compose-records.js": [
+   "925a6c07f6466e76ff1678ac0cc2043bdd7ddcc33899e57db9121a5d2efe08f9",
+   5217
+  ],
+  "compose.css": [
+   "ca37760897e6535eb46a1864e59c51150571f700f823b79f2d4a1cf869f02b23",
+   8668
+  ],
+  "compose.html": [
+   "93dfdb24581bf746873345a64ed06022fccfc92d225c82b8c430d02b32f1b893",
+   1820
+  ],
+  "compose.js": [
+   "8b51b81bc79ad8feb2d773652d9919784bc4fe4f2169759f5dc5feb61e4a99be",
+   14971
+  ],
   "course-data.js": [
    "7a8565fcb9d694bad458256edb5490b7d0c86d100bf773d704c7e33cbfa04a17",
    7950
@@ -139,8 +159,8 @@
    4331
   ],
   "duel.js": [
-   "20a5fe90e7e03e1cef00038b5f595bd7afcbb1fe0433f3519c152ec88e26ef24",
-   12752
+   "f1c51feb158183417c392906ffdc562292624be910f2df4235a5543830d644ad",
+   13145
   ],
   "engine.js": [
    "91d0b63e85045c2941c9e3a28d769ad05fc1791e734b97875de8c4b8c80ca1d5",
@@ -191,11 +211,11 @@
    18827
   ],
   "hall.js": [
-   "8ace521b70a059471cda91543ea6ed0aa26ecf86bf75b78502d72734c88db780",
+   "1a2b47f33b3566e0c3daf6bf50a564231c6dc035e4d774ec537580679b605a0a",
    10828
   ],
   "index.html": [
-   "35d839611d78d57546641accac50cf0ad7c89d10241682dad3ab4dad12820caa",
+   "c357ec2bfbc9281e300d0b83578c167e12edffe6af66ccec834a9fa20668d9ae",
    627
   ],
   "interaction.js": [
@@ -207,8 +227,8 @@
    3945
   ],
   "lab-position.js": [
-   "48d54c1e67b068ac64645fea8e8b2a639ff20c97c06f566e41c8923944f376a1",
-   4359
+   "0be2ec7697524824321ad58ec9779c247b035c390d829fbc456d8552d9f836eb",
+   4502
   ],
   "lab-store.js": [
    "5d6ab339644a26cba2619e06dcaa3cd2dac4281dcbdea40b14c4ba4064979159",
@@ -219,12 +239,12 @@
    11421
   ],
   "lab.html": [
-   "12d4fe73a64d5b18dd6112d01de2a8161ed0780a4893a52150c90e7b95d2127c",
-   2784
+   "7c8e2e8645405bac7b9c5f49d3d77da43a129505832bf216084c3c1e174ddfb5",
+   2867
   ],
   "lab.js": [
-   "b48a4ded60ee5cbb9f679d80d6e73434ded528e4c4ef83a01ce43f18ba28d11b",
-   22693
+   "efe6fe2f8b0d82dcf12c626b3de18b32a1e738bb8eb9d162910836e213e068d2",
+   23197
   ],
   "lesson-board.js": [
    "4d835eb672926130470e855e0cc95109eebf251c1e7a5c0196b46539124263c6",
@@ -271,7 +291,7 @@
    1896
   ],
   "lobby.js": [
-   "f082a36dfad6b779ed890c3b0216c4fc81f45032ad3042a463faec67ca6a030d",
+   "1ab6914ef446ecd113b2f0893a225eb08e42ef30eff4af9f499f270417c4a200",
    6702
   ],
   "look.js": [
@@ -315,12 +335,12 @@
    9039
   ],
   "path.html": [
-   "7a2f42afb77abfe919b8dcf6896bca6c402b1118f59c4c6bff016671b1fd4eab",
+   "f53a1fb8a2226f18be80f8719a532959ec11f30ed8da48fc73db09328026d08a",
    2016
   ],
   "path.js": [
-   "9cd5da1dbd3a281360642a3a911343dff095f9049590fed73c16a7eea8d0f4b7",
-   16104
+   "927f11be2518dc56d6d368db649a2dcd7939e41df18f9cab399c647d87fae97c",
+   16182
   ],
   "profile-archive.js": [
    "13037c0fabf313772b431ee78c7b005d88e166d13b46e4437c0a8f0ee46c7048",
